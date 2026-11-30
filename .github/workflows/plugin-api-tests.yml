@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Lua sandbox and memory regressions
-        run: python3 ci/test_lua.py --patch patches/voidgram-big-update.patch
+        run: python3 ci/test_lua.py --patch patches/voidgram-port.patch
 
   prelude:
     runs-on: ubuntu-latest
@@ -43,4 +43,4 @@ jobs:
         working-directory: tools/mock-runner
         env:
           FUZZ_ITERATIONS: "20000"
-        run: node --test prelude.test.ts fuzz.test.ts
+        run: node --test prelude.test.ts fuzz.test.ts api276.test.ts

@@ -1,20 +1,20 @@
 # Native build baseline
 
-Local host is Windows 10.0.26100. Git and the downloaded/checksum-verified GitHub CLI are operational. The bundled Python runtime successfully syntax-checked the CI scripts and modified Make.py. Native compilation is delegated to GitHub Actions; results are tracked in TEST_RESULTS.md.
+The iOS port targets Telegram-iOS 13.2 at commit `24638bc69bd083981b178dd1e7f921eebbf7fc46`. Source preparation and portable checks were verified on Linux on 2026-11-30. Native compilation requires macOS and Xcode; results are tracked in TEST_RESULTS.md.
 
 ## Configured GitHub pipeline
 
 Repository: https://github.com/neosay-dev/VoidGram . The pipeline uses the xcode-27 ARM runner and explicitly selects Xcode_27.1.app. The runner-images manifest lists macOS 27 and Xcode 27.1; the actual job independently checks these versions.
 
-Run `Native iOS port` from Actions. It tests the actual settings-store source, parses changed Swift, then builds baseline app sources and the patched app. Device debug_arm64 is the default; debug_sim_arm64 is available manually. The user's own TELEGRAM_API_ID and TELEGRAM_API_HASH are stored in Actions Secrets. Signing certificates/profiles have not been configured. Outputs are unsigned native compilation artifacts, not verified installable releases.
+Run `Native iOS port` from Actions. It applies the port, runs Python tests, checks changed Swift and actual model sources, then builds the patched app. Device release_arm64 is the default; debug_arm64 and debug_sim_arm64 are available manually. Changes to the port on main also trigger the release build. TELEGRAM_API_ID and TELEGRAM_API_HASH must be configured in Actions Secrets. Outputs are unsigned native compilation artifacts; installation requires a separate signing process.
 
-The repository contains upstream.json plus patches/voidgram-ghost-mode.patch; ci/prepare.py checks the pinned commit before applying it. The baseline uses only a build-level no-provisioning Bazel flag. Port Make.py additionally exposes that existing flag through --disableProvisioningProfiles.
+The repository contains upstream.json plus the consolidated patches/voidgram-port.patch; ci/prepare.py checks the pinned commit before applying it and copies the app resources. The patch replaces the earlier sequence of feature patches. Port Make.py exposes unsigned packaging through --disableProvisioningProfiles.
 
 For unsigned device compilation, ci/build.py applies unsigned-build-rules.patch to the exact pinned rules_apple submodule. An explicit `ayu_unsigned_compilation` feature skips profile embedding, paired with rules_apple's existing `disable_legacy_signing` feature. Normal signed builds do not enable these features. App sources remain unchanged in the baseline, but its packaging is deliberately unsigned. No fabricated provisioning profile is generated. iOS still requires legitimate signing for installation.
 
 ## Exact current upstream pins
 
-`Telegram-iOS/versions.json`: app 13.1.1, Xcode 27.1, macOS 27, Bazel 9.2.0. Bazel pin includes SHA-256 `dd466352a3e4d3581b8898740ee1ff208866ccbe25f8d367c5dcb950219587e6`. `Telegram/BUILD` sets minimum iOS to 15.0. Availability of a matching cloud machine has not been verified. Do not use version-check overrides as evidence of compatibility.
+`versions.json` at the pinned upstream commit: app 13.2, Xcode 27.1, macOS 27, Bazel 9.2.0. Bazel pin includes SHA-256 `dd466352a3e4d3581b8898740ee1ff208866ccbe25f8d367c5dcb950219587e6`. `Telegram/BUILD` sets minimum iOS to 15.0. Do not use version-check overrides as evidence of compatibility.
 
 ## Own configuration
 

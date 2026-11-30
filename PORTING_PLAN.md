@@ -2,6 +2,11 @@
 
 Date: 2026-10-23. Status: first native Ghost Mode implementation written; cloud verification pending.
 
+Update 2026-11-30: the current iOS build pin is Telegram-iOS 13.2 at
+`24638bc69bd083981b178dd1e7f921eebbf7fc46`, with a consolidated native patch.
+See TEST_RESULTS.md for fresh-checkout preparation and portable verification.
+The investigation and snapshot table below describe the original baseline.
+
 ## Current implementation update
 
 The user selected Ghost Mode and authorized GitHub builds. The existing repository is https://github.com/neosay-dev/VoidGram. It stores a pinned upstream reference plus the native patch, avoiding a duplicated vendored source tree. GitHub CLI is authenticated; the user's own Telegram API credentials are stored as repository Actions secrets, not source files.

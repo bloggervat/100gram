@@ -22,7 +22,7 @@ The next development block reorganizes **VoidGram Preferences** into categories 
 
 Development source after Release 3 adds **Settings → VoidGram → Plugins**, native `.plugin` import/export and actions, a reviewed partial Search+ 2.6.1 adapter, and puzzle-piece icons. See [supported operations, conversion limits and verification](docs/PLUGINS.md). The already published Release 3 IPA does not contain this block.
 
-This repository contains a reproducible native source patch against Telegram-iOS commit `fb0e62ba8a147f0821da6aa63c09da7d79a10111`. `ci/prepare.py` checks the exact commit before applying it. The complete upstream client supplies authentication, chats, media and calls; these still require regression testing for this port.
+This repository contains a native source patch against Telegram-iOS **13.2**, commit `24638bc69bd083981b178dd1e7f921eebbf7fc46`. `ci/prepare.py` checks the exact commit before applying it. The complete upstream client supplies authentication, chats, media and calls; these still require regression testing for this port.
 
 If you would like to support the repository authors, you can send a contribution to our TRC20 wallets or mono
 
@@ -132,7 +132,7 @@ For local macOS preparation:
 
 ```sh
 git clone https://github.com/TelegramMessenger/Telegram-iOS.git telegram
-git -C telegram checkout fb0e62ba8a147f0821da6aa63c09da7d79a10111
+git -C telegram checkout 24638bc69bd083981b178dd1e7f921eebbf7fc46
 python3 ci/prepare.py telegram
 ```
 
