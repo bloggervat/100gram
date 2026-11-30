@@ -137,7 +137,7 @@ jobs:
           # the new notes; otherwise it is created.
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" files/* --clobber
-            gh release edit "v${VERSION}" --title "VoidGram ${VERSION}" --notes-file release-notes.md --latest
+            gh release edit "v${VERSION}" --title "VoidGram ${VERSION}" --notes-file release-notes.md --draft=false --latest
           else
             gh release create "v${VERSION}" files/* --target "$GITHUB_SHA" --title "VoidGram ${VERSION}" --notes-file release-notes.md --latest
           fi
