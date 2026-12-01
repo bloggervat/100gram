@@ -121,7 +121,7 @@ with zipfile.ZipFile(ipa) as archive:
         alternate_icons = info.get("CFBundleIcons", {}).get("CFBundleAlternateIcons", {})
         expected_icons = {path.stem for path in (source / "Telegram/Telegram-iOS").glob("Ayu*.icon")}
         if not expected_icons.issubset(alternate_icons):
-            raise SystemExit("Built IPA is missing the declared VoidGram alternate icons")
+            raise SystemExit("Built IPA is missing the declared 100gram alternate icons")
     binary = archive.read("Payload/Telegram.app/" + info["CFBundleExecutable"])
     if binary[:4] != b"\xcf\xfa\xed\xfe":
         raise SystemExit("Expected a 64-bit Mach-O executable")
@@ -143,7 +143,7 @@ with zipfile.ZipFile(ipa) as archive:
         raise SystemExit(f"Wrong Mach-O platform: expected {expected_platform}, found {platform_id}")
     if any(name.endswith("embedded.mobileprovision") for name in archive.namelist()):
         raise SystemExit("Unsigned compilation artifact unexpectedly contains provisioning material")
-ipa = ipa.rename(artifacts / "VoidGram.ipa")
+ipa = ipa.rename(artifacts / "100gram.ipa")
 manifest = dict(phase=args.phase, configuration=args.configuration, xcode=actual_xcode, macos=macos,
                 ipa_bytes=ipa.stat().st_size, bundle_bytes=bundle_bytes, asset_catalog_bytes=asset_catalog_bytes,
                 native_arm64=True, macho_platform=platform_id,

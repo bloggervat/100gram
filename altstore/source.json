@@ -1,17 +1,17 @@
 {
-  "name": "VoidGram",
+  "name": "100gram",
   "identifier": "one.ayugram.unofficial.ios.source",
-  "subtitle": "VoidGram — Telegram client with ghost mode, message history and plugins.",
-  "website": "https://github.com/neosay-dev/VoidGram",
+  "subtitle": "100gram — Telegram client with ghost mode, message history and plugins.",
+  "website": "https://github.com/bloggervat/100gram",
   "tintColor": "8E5CF7",
   "apps": [
     {
-      "name": "VoidGram",
+      "name": "100gram",
       "bundleIdentifier": "one.ayugram.unofficial.ios",
-      "developerName": "murk-sus & neosay-dev",
+      "developerName": "bloggervat",
       "subtitle": "Telegram with ghost mode, history and plugins.",
-      "localizedDescription": "VoidGram: ghost mode, saved deleted and edited messages, JavaScript, Python and Rust plugins, glass and themes, decoy mode and more. Unofficial client; sideload with AltStore or SideStore.",
-      "iconURL": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/altstore/icon.png",
+      "localizedDescription": "100gram: ghost mode, saved deleted and edited messages, JavaScript, Python and Rust plugins, glass and themes, decoy mode and more. Unofficial client; sideload with AltStore or SideStore.",
+      "iconURL": "https://raw.githubusercontent.com/bloggervat/100gram/main/altstore/icon.png",
       "tintColor": "8E5CF7",
       "category": "social",
       "screenshots": [],
@@ -21,7 +21,7 @@
           "buildVersion": "88",
           "date": "2026-10-31T21:51:39Z",
           "localizedDescription": "Glass and bubbles, messages section, tools (VirusTotal, AI, voice changer, icon packs), gifts catalog and accountChange for plugins.",
-          "downloadURL": "https://github.com/neosay-dev/VoidGram/releases/download/build-88-branch/AyuGramm-IOS-27.0.2.ipa",
+          "downloadURL": "https://github.com/bloggervat/100gram/releases/download/build-88-branch/100gram-27.0.2.ipa",
           "size": 156144315,
           "minOSVersion": "15.0"
         }

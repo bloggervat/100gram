@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: VoidGram version, e.g. 27.8.3
+        description: 100gram version, e.g. 27.8.3
         required: true
       run_id:
         description: ID of the successful "Native iOS port" run whose IPA to publish (empty means a desktop-only release)
@@ -51,7 +51,7 @@ jobs:
         with:
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
-          pattern: VoidGram-ios-*
+          pattern: 100gram-ios-*
           path: artifact/ios
       - if: inputs.windows_run != ''
         uses: actions/download-artifact@v4
@@ -101,9 +101,9 @@ jobs:
           if [ -n "$RUN_ID" ]; then
             ipa=$(find artifact/ios -name '*.ipa' | head -n 1)
             test -n "$ipa" || { echo "::error::run $RUN_ID has no IPA"; exit 1; }
-            cp "$ipa" "files/VoidGram-${VERSION}.ipa"
+            cp "$ipa" "files/100gram-${VERSION}.ipa"
             tipa=$(find artifact/ios -name '*.tipa' | head -n 1)
-            if [ -n "$tipa" ]; then cp "$tipa" "files/VoidGram-${VERSION}-TrollStore.tipa"; fi
+            if [ -n "$tipa" ]; then cp "$tipa" "files/100gram-${VERSION}-TrollStore.tipa"; fi
           fi
           find artifact/android -type f -name '*.apk' -exec cp {} files/ \; 2>/dev/null || true
           find artifact/windows artifact/arch artifact/linux artifact/macos -type f \( -name '*.zip' -o -name '*.tar.zst' -o -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) -exec cp {} files/ \; 2>/dev/null || true
@@ -137,7 +137,7 @@ jobs:
           # the new notes; otherwise it is created.
           if gh release view "v${VERSION}" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" files/* --clobber
-            gh release edit "v${VERSION}" --title "VoidGram ${VERSION}" --notes-file release-notes.md --draft=false --latest
+            gh release edit "v${VERSION}" --title "100gram ${VERSION}" --notes-file release-notes.md --draft=false --latest
           else
-            gh release create "v${VERSION}" files/* --target "$GITHUB_SHA" --title "VoidGram ${VERSION}" --notes-file release-notes.md --latest
+            gh release create "v${VERSION}" files/* --target "$GITHUB_SHA" --title "100gram ${VERSION}" --notes-file release-notes.md --latest
           fi

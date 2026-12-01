@@ -124,4 +124,4 @@ for wallpaper in sorted((root / "assets" / "wallpapers").glob("VoidGramWallpaper
 missing = missing_port_sources(source)
 if missing:
     raise SystemExit("Port patch is missing required native source files:\n" + "\n".join(missing))
-print("Applied native VoidGram changes to " + actual)
+print("Applied native 100gram changes to " + actual)

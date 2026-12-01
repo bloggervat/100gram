@@ -1,9 +1,9 @@
 // ==AyuPlugin==
 // @id bookmarks
 // @name Закладки
-// @author VoidGram
+// @author 100gram
 // @version 1.0.0
-// @description Пункт «В закладки» в меню сообщения. Закладки с тегами открываются в Настройки → VoidGram → Инструменты → Закладки.
+// @description Пункт «В закладки» в меню сообщения. Закладки с тегами открываются в Настройки → 100gram → Инструменты → Закладки.
 // @permissions menu, ui, messages
 // ==/AyuPlugin==
 

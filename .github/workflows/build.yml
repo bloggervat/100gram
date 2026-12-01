@@ -103,7 +103,7 @@ jobs:
           key: ayu-bazel-${{ env.CONFIGURATION }}-${{ hashFiles('upstream.json') }}-${{ github.sha }}
           restore-keys: |
             ayu-bazel-${{ env.CONFIGURATION }}-${{ hashFiles('upstream.json') }}-
-      - name: Build native VoidGram port
+      - name: Build native 100gram port
         if: github.event_name == 'push' || inputs.native_build
         run: python3 -u ci/build.py telegram --phase port --configuration "$CONFIGURATION"
       - name: TrollStore package
@@ -116,11 +116,11 @@ jobs:
           python3 ci/trollstore.py "$ipa" "${ipa%.ipa}-TrollStore.tipa" one.ayugram.unofficial.ios AYUCOMPILE
       - name: Show errors on the run page
         if: failure()
-        run: python3 ci/annotate_failure.py "VoidGram build failed" "$RUNNER_TEMP/ayu-checks.log" telegram/artifacts/port/build.log
+        run: python3 ci/annotate_failure.py "100gram build failed" "$RUNNER_TEMP/ayu-checks.log" telegram/artifacts/port/build.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: VoidGram-ios-${{ env.CONFIGURATION }}-unsigned-${{ github.run_number }}
+          name: 100gram-ios-${{ env.CONFIGURATION }}-unsigned-${{ github.run_number }}
           path: |
             telegram/artifacts/port/*.ipa
             telegram/artifacts/port/*.tipa

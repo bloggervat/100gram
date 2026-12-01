@@ -5,22 +5,22 @@
     {
       "id": "bookmarks",
       "name": "Закладки",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
-      "description": "Пункт «В закладки» в меню сообщения. Закладки с тегами открываются в Настройки → VoidGram → Инструменты → Закладки.",
+      "description": "Пункт «В закладки» в меню сообщения. Закладки с тегами открываются в Настройки → 100gram → Инструменты → Закладки.",
       "tags": [
         "menu"
       ],
       "kind": "js",
       "category": "messages",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/bookmarks/plugin.ayu.js",
-      "sha256": "d88d31533672cd9826388ed644c91c2ddb52956a9ef4e9d85d283176c6011a9d",
-      "size": 1181
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/bookmarks/plugin.ayu.js",
+      "sha256": "b39e9e0bc1d2fc02a6ac5885b28bbcada255eb9b6bffde07a30324e838f11925",
+      "size": 1201
     },
     {
       "id": "chat-statistics",
       "name": "Статистика чата (вся история)",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
       "description": "Пункт «Статистика чата» в меню сообщения: авторы, слова, часы и дни активности по всем сообщениям чата, сохранённым на устройстве.",
       "tags": [
@@ -28,14 +28,14 @@
       ],
       "kind": "js",
       "category": "messages",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/chat-statistics/plugin.ayu.js",
-      "sha256": "d770ec1e06b50dd7c5e2cdcb4f19af2c7e3275f59fb3c022e6d7298e4167b9c0",
-      "size": 818
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/chat-statistics/plugin.ayu.js",
+      "sha256": "cd1ec1fc5218192909b941d0dd194c89fbc88af7825961d8ca6ae31f26d931a4",
+      "size": 834
     },
     {
       "id": "describe-photo",
       "name": "Описать фото",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
       "description": "Пункт «Описать фото» в меню сообщения с фото: что на снимке и какой на нём текст. Распознаётся на устройстве, фото никуда не отправляется.",
       "tags": [
@@ -43,14 +43,14 @@
       ],
       "kind": "js",
       "category": "media",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/describe-photo/plugin.ayu.js",
-      "sha256": "31f3824a6c46e8529c84a941fd07da18781ab727baca71ed5e35af06d62c81b5",
-      "size": 1019
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/describe-photo/plugin.ayu.js",
+      "sha256": "ce782ebee3466d9917d92ed825d3f4bc3e0d8ccb7551a5125f86ba27289da68c",
+      "size": 1037
     },
     {
       "id": "download-all-media",
       "name": "Скачать все медиа",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
       "description": "Пункт «Скачать все медиа» в меню сообщения: сохраняет фото, видео и файлы чата (до 500 последних) в одну папку.",
       "tags": [
@@ -58,14 +58,14 @@
       ],
       "kind": "js",
       "category": "media",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/download-all-media/plugin.ayu.js",
-      "sha256": "776367183c281fdcc5b96f8595e4f9ed3f4a320bd12149102f45c2723f0bb486",
-      "size": 798
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/download-all-media/plugin.ayu.js",
+      "sha256": "4bf3075eef38a3a09ea6e926ae44ed0a28236287689bde8eec67aebc668de8af",
+      "size": 814
     },
     {
       "id": "make-sticker",
       "name": "Сделать стикер",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
       "description": "Пункт «Сделать стикер» в меню сообщения с фото: вырезает объект с фото и отправляет его стикером в открытый чат. Нужна iOS 17.",
       "tags": [
@@ -73,14 +73,14 @@
       ],
       "kind": "js",
       "category": "media",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/make-sticker/plugin.ayu.js",
-      "sha256": "5c55d88c9a899cb9a4220a676199fe372a3d6bcdfa6283186812732df6c79127",
-      "size": 806
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/make-sticker/plugin.ayu.js",
+      "sha256": "5210b4130a21050ab5add5e6a9a0f9f5b3fb895596ed311b41dc2cd2466941d2",
+      "size": 822
     },
     {
       "id": "year-in-review",
       "name": "Итоги года",
-      "author": "VoidGram",
+      "author": "100gram",
       "version": "1.0.0",
       "description": "Пункт «Итоги года» в меню сообщения: сколько вы переписывались в этом чате с 1 января, самые активные месяцы и дни.",
       "tags": [
@@ -88,9 +88,9 @@
       ],
       "kind": "js",
       "category": "fun",
-      "url": "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/year-in-review/plugin.ayu.js",
-      "sha256": "c85c38b5f867e92b9f0d3877874e80a0120958e75e7bc22974087fc7d003124e",
-      "size": 750
+      "url": "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/year-in-review/plugin.ayu.js",
+      "sha256": "14d837683209e25417ce99f331cbc1c81c8ccb3bc3170d60759b9df4a608a01c",
+      "size": 766
     }
   ]
 }

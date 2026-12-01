@@ -63,7 +63,7 @@ index 00000000..60781209
 +
 +@available(iOS 16.0, *)
 +struct AyuSendMessageIntent: AppIntent {
-+    static let title: LocalizedStringResource = "Send a Message with VoidGram"
++    static let title: LocalizedStringResource = "Send a Message with 100gram"
 +    static let description = IntentDescription("Sends a text message to a username (@name) or to a chat by its title.")
 +
 +    @Parameter(title: "Recipient", description: "A @username or a chat title")
@@ -89,12 +89,12 @@ index 00000000..60781209
 +
 +@available(iOS 16.0, *)
 +struct AyuUnreadCountIntent: AppIntent {
-+    static let title: LocalizedStringResource = "Unread Chats in VoidGram"
++    static let title: LocalizedStringResource = "Unread Chats in 100gram"
 +    static let description = IntentDescription("Tells how many unread messages and chats there are.")
 +
 +    func perform() async throws -> some IntentResult & ReturnsValue<Int> & ProvidesDialog {
 +        guard let answer = await AyuIntentChannel.ask("unread.count") else {
-+            throw AyuIntentError(message: ayuRussian ? "VoidGram ещё не готов." : "VoidGram is not ready yet.")
++            throw AyuIntentError(message: ayuRussian ? "100gram ещё не готов." : "100gram is not ready yet.")
 +        }
 +        let messages = answer["messages"] as? Int ?? 0
 +        let chats = answer["chats"] as? Int ?? 0
@@ -158,7 +158,7 @@ index 1ac8279b..fa6518ed 100644
      """
      <key>CFBundleDisplayName</key>
 -    <string>Telegram</string>
-+    <string>VoidGram</string>
++    <string>100gram</string>
      """
  )
  
@@ -178,7 +178,7 @@ index 1ac8279b..fa6518ed 100644
      <string>en</string>
      <key>CFBundleDisplayName</key>
 -    <string>Telegram</string>
-+    <string>VoidGram</string>
++    <string>100gram</string>
      <key>CFBundleIdentifier</key>
      <string>{telegram_bundle_id}</string>
      <key>CFBundleName</key>
@@ -187,7 +187,7 @@ index 1ac8279b..fa6518ed 100644
      <key>NSCameraUsageDescription</key>
      <string>We need this so that you can take and share photos and videos.</string>
 +    <key>NSLocalNetworkUsageDescription</key>
-+    <string>VoidGram uses the local network to find nearby iPhones when you share your contact with them.</string>
++    <string>100gram uses the local network to find nearby iPhones when you share your contact with them.</string>
 +    <key>NSBonjourServices</key>
 +    <array>
 +        <string>_ayu-contact._tcp</string>
@@ -221,7 +221,7 @@ index 1ac8279b..fa6518ed 100644
 +            <key>UTTypeIdentifier</key>
 +            <string>one.ayugram.ios.plugin</string>
 +            <key>UTTypeDescription</key>
-+            <string>VoidGram Plugin</string>
++            <string>100gram Plugin</string>
 +            <key>UTTypeConformsTo</key>
 +            <array><string>public.data</string></array>
 +            <key>UTTypeTagSpecification</key>
@@ -237,7 +237,7 @@ index 1ac8279b..fa6518ed 100644
 +    <key>CFBundleDocumentTypes</key>
 +    <array>
 +        <dict>
-+            <key>CFBundleTypeName</key><string>VoidGram Plugin</string>
++            <key>CFBundleTypeName</key><string>100gram Plugin</string>
 +            <key>CFBundleTypeRole</key><string>Viewer</string>
 +            <key>LSHandlerRank</key><string>Alternate</string>
 +            <key>LSItemContentTypes</key><array><string>one.ayugram.ios.plugin</string></array>
@@ -87024,7 +87024,7 @@ index 00000000..e92ae40e
 +    private var result = ""
 +    private var status = ""
 +    private var ru: Bool { return self.context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru") }
-+    init(context: AccountContext, text: String) { self.context = context; self.text = text; super.init(style: .insetGrouped); self.title = "VoidGram · Translate" }
++    init(context: AccountContext, text: String) { self.context = context; self.text = text; super.init(style: .insetGrouped); self.title = "100gram · Translate" }
 +    required init?(coder: NSCoder) { return nil }
 +    deinit { self.request.dispose() }
 +    override func viewDidLoad() {
@@ -87398,7 +87398,7 @@ index 00000000..025633aa
 +    private var status = ""
 +    private var directory: URL?
 +    private var ru: Bool { return self.context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru") }
-+    init(context: AccountContext, peerId: EnginePeer.Id) { self.context = context; self.peerId = peerId; super.init(style: .insetGrouped); self.title = "VoidGram · Export" }
++    init(context: AccountContext, peerId: EnginePeer.Id) { self.context = context; self.peerId = peerId; super.init(style: .insetGrouped); self.title = "100gram · Export" }
 +    required init?(coder: NSCoder) { return nil }
 +    deinit { self.request.dispose(); if let directory = self.directory { try? FileManager.default.removeItem(at: directory) } }
 +    override func viewDidLoad() {
@@ -87842,14 +87842,14 @@ index 00000000..3b6777fa
 +
 +    public static func refusalText(_ russian: Bool) -> String {
 +        return russian
-+            ? "Этот плагин внедряется в работу приложения (плеер, тексты песен и т.п.). Такие плагины можно ставить только из официального каталога VoidGram.\n\nЧтобы всё равно поставить его, включите «Инжект-плагины не из официального источника» в настройках разработчика."
-+            : "This plugin injects into the app (player, lyrics and so on). Such plugins can only be installed from the official VoidGram catalog.\n\nTo install it anyway, turn on \"Injecting plugins from unofficial sources\" in the developer settings."
++            ? "Этот плагин внедряется в работу приложения (плеер, тексты песен и т.п.). Такие плагины можно ставить только из официального каталога 100gram.\n\nЧтобы всё равно поставить его, включите «Инжект-плагины не из официального источника» в настройках разработчика."
++            : "This plugin injects into the app (player, lyrics and so on). Such plugins can only be installed from the official 100gram catalog.\n\nTo install it anyway, turn on \"Injecting plugins from unofficial sources\" in the developer settings."
 +    }
 +
 +    public static func disclaimerText(_ russian: Bool) -> String {
 +        return russian
-+            ? "⚠️ Плагин НЕ из официального источника и внедряется в работу приложения.\n\nVoidGram не проверял этот код. Он может сломать плеер, тексты песен или другие функции и вести себя не так, как обещает описание.\n\nВся ответственность за установку и любые последствия лежит полностью на вас. Разработчики VoidGram за это не отвечают."
-+            : "⚠️ This plugin is NOT from the official source and injects into the app.\n\nVoidGram has not reviewed this code. It may break the player, lyrics or other features and may not behave as described.\n\nYou take full responsibility for installing it and for any consequences. The VoidGram developers are not responsible."
++            ? "⚠️ Плагин НЕ из официального источника и внедряется в работу приложения.\n\n100gram не проверял этот код. Он может сломать плеер, тексты песен или другие функции и вести себя не так, как обещает описание.\n\nВся ответственность за установку и любые последствия лежит полностью на вас. Разработчики 100gram за это не отвечают."
++            : "⚠️ This plugin is NOT from the official source and injects into the app.\n\n100gram has not reviewed this code. It may break the player, lyrics or other features and may not behave as described.\n\nYou take full responsibility for installing it and for any consequences. The 100gram developers are not responsible."
 +    }
 +}
 +
@@ -89421,7 +89421,7 @@ index 00000000..047b90b0
 +        case "app.build":
 +            return value(Bundle.main.infoDictionary?["CFBundleVersion"] as? String)
 +        case "app.name":
-+            return value("VoidGram")
++            return value("100gram")
 +        case "app.plugins":
 +            return value(AyuScriptRuntime.shared.plugins.map { ["id": $0.id, "name": $0.name, "enabled": $0.enabled] })
 +
@@ -89815,7 +89815,7 @@ index 00000000..ec183546
 +    static func complete(pluginId: String, args: [String: Any], completion: @escaping (Any) -> Void) {
 +        let key = AyuTools.aiKey
 +        guard !key.isEmpty, let url = URL(string: AyuTools.aiEndpoint), url.scheme == "https" else {
-+            return completion(["error": "No AI service is set up in VoidGram → Tools."])
++            return completion(["error": "No AI service is set up in 100gram → Tools."])
 +        }
 +        AyuPluginPrivacy.shared.record(pluginId, api: "ai.complete", host: url.host)
 +        var messages: [[String: String]] = []
@@ -90006,7 +90006,7 @@ index 00000000..0b9c5d33
 +
 +    /// The port's own collection, listed beside the default catalog: former built-in tools that
 +    /// are now plugins. The default catalog wins when both list the same id.
-+    public static let portCatalogURL = "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/code-plugins/index.json"
++    public static let portCatalogURL = "https://raw.githubusercontent.com/bloggervat/100gram/main/code-plugins/index.json"
 +
 +    private func loadIndex(_ address: String, completion: @escaping (Result<[Entry], Failure>) -> Void) {
 +        guard let url = URL(string: address) else {
@@ -90268,7 +90268,7 @@ index 00000000..2bc89f0f
 +            let ru = Locale.preferredLanguages.first?.hasPrefix("ru") == true
 +            switch self {
 +            case let .missingDependency(requirement): return ru ? "Сначала установите плагин \(requirement)." : "Install \(requirement) first."
-+            case let .revoked(reason): return (ru ? "Команда VoidGram отозвала этот плагин." : "The VoidGram team revoked this plugin.") + (reason.isEmpty ? "" : " " + reason)
++            case let .revoked(reason): return (ru ? "Команда 100gram отозвала этот плагин." : "The 100gram team revoked this plugin.") + (reason.isEmpty ? "" : " " + reason)
 +            case .invalidFile: return ru ? "Файл не является плагином на JavaScript, Python или WebAssembly." : "The file is not a JavaScript, Python or WebAssembly plugin."
 +            case .tooLarge: return ru ? "Плагин слишком большой (код — до 512 КБ, WebAssembly — до 2 МБ)." : "The plugin is too large (512 KB for code, 2 MB for WebAssembly)."
 +            case .invalidIdentifier: return ru ? "Укажите @id из латинских букв, цифр, «-» и «_»." : "Use an @id of latin letters, digits, - and _."
@@ -90864,7 +90864,7 @@ index 00000000..2bc89f0f
 +            }
 +            self.vm = vm
 +            self.context = context
-+            context.name = "VoidGram plugin " + self.id
++            context.name = "100gram plugin " + self.id
 +            // Developer option: Safari → Develop → this device → the plugin's context.
 +            if #available(iOS 16.4, *), AyuDeveloperSettings.unlocked, UserDefaults.standard.bool(forKey: "ayu.dev.webInspector") {
 +                context.isInspectable = true
@@ -91913,7 +91913,7 @@ index 00000000..1fe23b6b
 +
 +    /// The label line the app shows under the user's name.
 +    public static func caption(_ entry: Entry, russian: Bool) -> String {
-+        return entry.text + (russian ? " — подтверждено командой VoidGram." : " — confirmed by the VoidGram team.")
++        return entry.text + (russian ? " — подтверждено командой 100gram." : " — confirmed by the 100gram team.")
 +    }
 +}
 diff --git a/submodules/AccountContext/Sources/ChatController.swift b/submodules/AccountContext/Sources/ChatController.swift
@@ -92690,13 +92690,13 @@ index 00000000..4d5c7b02
 +        self.subtitleLabel.textAlignment = .center
 +        self.subtitleLabel.textColor = .white
 +        self.subtitleLabel.font = Font.regular(16.0)
-+        self.subtitleLabel.text = ru ? "Добро пожаловать в VoidGram!\nБыстрый и неофициальный клиент" : "Welcome to VoidGram!\nA fast unofficial client"
++        self.subtitleLabel.text = ru ? "Добро пожаловать в 100gram!\nБыстрый и неофициальный клиент" : "Welcome to 100gram!\nA fast unofficial client"
 +        self.textContainer.addSubview(self.subtitleLabel)
 +
 +        self.titleLabel.textAlignment = .center
 +        self.titleLabel.textColor = .white
 +        self.titleLabel.font = Font.medium(32.0)
-+        self.titleLabel.text = "VoidGram"
++        self.titleLabel.text = "100gram"
 +        self.textContainer.addSubview(self.titleLabel)
 +        self.addSubview(self.textContainer)
 +
@@ -161022,7 +161022,7 @@ index 00000000..75e0878e
 +    }
 +
 +    /// Google Fonts (SIL OFL) published by the port, listed after the catalog's own fonts.
-+    public static let portIndexURL = "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/fonts/index.json"
++    public static let portIndexURL = "https://raw.githubusercontent.com/bloggervat/100gram/main/fonts/index.json"
 +
 +    private func loadIndex(_ address: String, completion: @escaping (Result<[Entry], Failure>) -> Void) {
 +        guard let url = URL(string: address) else { return completion(.failure(.invalidCatalog)) }
@@ -162395,7 +162395,7 @@ index 00000000..a6b18470
 +            switch self {
 +            case .dots: return russian ? "Точки" : "Dots"
 +            case .flakes: return russian ? "Снежинки" : "Snowflakes"
-+            case .voidgram: return russian ? "Знак VoidGram" : "VoidGram mark"
++            case .voidgram: return russian ? "Знак 100gram" : "100gram mark"
 +            }
 +        }
 +    }
@@ -163593,7 +163593,7 @@ index 00000000..8b0cb194
 +
 +    /// Writes the export to a temporary `.ayusettings` file for the share sheet.
 +    public static func exportFile() throws -> URL {
-+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("VoidGram-settings.ayusettings")
++        let url = FileManager.default.temporaryDirectory.appendingPathComponent("100gram-settings.ayusettings")
 +        try self.exportData().write(to: url, options: .atomic)
 +        return url
 +    }
@@ -167161,7 +167161,7 @@ index 00000000..9dbc3f27
 +                self.changing = false; self.navigationItem.leftBarButtonItem = nil
 +                if success { self.selected = choice.name; self.collectionView.reloadData() }
 +                else {
-+                    let alert = UIAlertController(title: "VoidGram", message: self.russian ? "iOS не применила иконку. Текущий выбор сохранён. Проверь способ установки и повтори попытку." : "iOS did not apply the icon. The current selection was retained. Check the installation method and try again.", preferredStyle: .alert)
++                    let alert = UIAlertController(title: "100gram", message: self.russian ? "iOS не применила иконку. Текущий выбор сохранён. Проверь способ установки и повтори попытку." : "iOS did not apply the icon. The current selection was retained. Check the installation method and try again.", preferredStyle: .alert)
 +                    alert.addAction(UIAlertAction(title: "OK", style: .default)); self.present(alert, animated: true)
 +                }
 +            }
@@ -167323,7 +167323,7 @@ index 00000000..67be968c
 +        ]
 +        var entries: [AyuAppearanceEntry] = [
 +            .preview(appearance, presentationData.theme, presentationData.chatWallpaper, presentationData.chatFontSize, presentationData.chatBubbleCorners, presentationData.dateTimeFormat, presentationData.nameDisplayOrder, previewItems),
-+            .header(1, "VOIDGRAM"),
++            .header(1, "100GRAM"),
 +            .toggle(2, AyuStrings.secondsMessageTimestamps.text(ru), appearance.showMessageSeconds),
 +            .toggle(3, AyuStrings.ghostButtonChatHeader.text(ru), appearance.showGhostButton),
 +            .header(10, AyuStrings.deletedMessageMark.text(ru)),
@@ -167357,7 +167357,7 @@ index 00000000..67be968c
 +        } else {
 +            text = AyuStrings.chatAppearanceCouldNotSaved.text(ru)
 +        }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: text, actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: text, actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -167559,7 +167559,7 @@ index 00000000..7ed7e447
 +            entries.append(.link(5, AyuAppearancePlusRow.effectAmount.rawValue, symbol("circle.grid.3x3.fill", 0xAF52DE), ru ? "Количество" : "Amount", String(format: "%g×", AyuOverlayEffects.amount)))
 +            entries.append(.link(5, AyuAppearancePlusRow.effectSpeed.rawValue, symbol("wind", 0x34C759), ru ? "Скорость" : "Speed", String(format: "%g×", AyuOverlayEffects.speed)))
 +        }
-+        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег — точки, снежинки или знаки VoidGram на фоне чата, под сообщениями. Листья и другие эффекты падают поверх приложения и не мешают нажатиям. При включённом «Уменьшении движения» в iOS эффекты не показываются." : "Snow is dots, snowflakes or VoidGram marks in the chat background, under the messages. Leaves and other effects fall over the app and never block taps. With iOS Reduce Motion on, effects are hidden."))
++        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег — точки, снежинки или знаки 100gram на фоне чата, под сообщениями. Листья и другие эффекты падают поверх приложения и не мешают нажатиям. При включённом «Уменьшении движения» в iOS эффекты не показываются." : "Snow is dots, snowflakes or 100gram marks in the chat background, under the messages. Leaves and other effects fall over the app and never block taps. With iOS Reduce Motion on, effects are hidden."))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(ru ? "Панели, стекло и эффекты" : "Tabs, glass & effects"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
@@ -167854,7 +167854,7 @@ index 00000000..6f5b5b4c
 +    }
 +
 +    private func show(_ text: String) {
-+        let alert = UIAlertController(title: "VoidGram", message: text, preferredStyle: .alert)
++        let alert = UIAlertController(title: "100gram", message: text, preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: "OK", style: .default))
 +        self.present(alert, animated: true)
 +    }
@@ -167991,7 +167991,7 @@ index 00000000..037d6aa0
 +            guard status == errSecSuccess, let sealed = try? AES.GCM.seal(plain, using: key(password: password, salt: salt)).combined else { return completion(nil) }
 +            let formatter = DateFormatter()
 +            formatter.dateFormat = "yyyy-MM-dd"
-+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("VoidGram-backup-\(formatter.string(from: Date())).ayubackup")
++            let url = FileManager.default.temporaryDirectory.appendingPathComponent("100gram-backup-\(formatter.string(from: Date())).ayubackup")
 +            do {
 +                try (magic + salt + sealed).write(to: url, options: .atomic)
 +                completion(url)
@@ -168199,7 +168199,7 @@ index 00000000..4aae25c7
 +        case .media: return ru ? "Голос, кружки, звонки и загрузки" : "Voice, video messages, calls and downloads"
 +        case .appearance: return ru ? "Сообщения, список чатов, панели и иконки" : "Messages, chat list, panels and icons"
 +        case .security: return ru ? "Защита чатов, код-пароль и аккаунты" : "Chat protection, passcode and accounts"
-+        case .more: return ru ? "Плагины, инструменты, бейджи, настройки VoidGram" : "Plugins, tools, badges, VoidGram settings"
++        case .more: return ru ? "Плагины, инструменты, бейджи, настройки 100gram" : "Plugins, tools, badges, 100gram settings"
 +        }
 +    }
 +
@@ -168301,7 +168301,7 @@ index 00000000..4aae25c7
 +        return [
 +            AyuCategoryItem(id: 51, symbol: "lock.fill", color: 0xFF9500, titleRu: "Защита чатов", titleEn: "Chat protection", subtitleRu: "Face ID на чаты, скрытые чаты, скриншоты", subtitleEn: "Face ID chats, hidden chats, screenshots", open: page { ayuChatProtectionController(context: $0) }),
 +            AyuCategoryItem(id: 52, symbol: "theatermasks.fill", color: 0x5856D6, titleRu: "Режим-приманка и двойное дно", titleEn: "Decoy & hidden account", subtitleRu: "Второй аккаунт за отдельным кодом", subtitleEn: "A second account behind its own code", open: page { ayuDecoySettingsController(context: $0) }),
-+            AyuCategoryItem(id: 53, symbol: "person.2.fill", color: 0x007AFF, titleRu: "Аккаунты", titleEn: "Accounts", subtitleRu: "Настройки VoidGram для каждого аккаунта", subtitleEn: "VoidGram settings per account", open: page { ayuAccountsSettingsController(context: $0) })
++            AyuCategoryItem(id: 53, symbol: "person.2.fill", color: 0x007AFF, titleRu: "Аккаунты", titleEn: "Accounts", subtitleRu: "Настройки 100gram для каждого аккаунта", subtitleEn: "100gram settings per account", open: page { ayuAccountsSettingsController(context: $0) })
 +        ]
 +    case .more:
 +        return [
@@ -168312,7 +168312,7 @@ index 00000000..4aae25c7
 +            AyuCategoryItem(id: 65, symbol: "gearshape.fill", color: 0x8E8E93, titleRu: "Общие", titleEn: "General", subtitleRu: "", subtitleEn: "", open: page { ayuGeneralSettingsController(context: $0) }),
 +            AyuCategoryItem(id: 66, symbol: "star.circle.fill", color: 0xFF9500, titleRu: "Прочее", titleEn: "Other", subtitleRu: "", subtitleEn: "", open: page { ayuOtherSettingsController(context: $0, navigation: nil) }),
 +            AyuCategoryItem(id: 68, symbol: "battery.100", color: 0x34C759, titleRu: "Энергосбережение", titleEn: "Power saving", subtitleRu: "Профили для телефона, планшета и ноутбука", subtitleEn: "Profiles for a phone, a tablet and a laptop", open: page { ayuPowerSavingController(context: $0) }),
-+            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки VoidGram", titleEn: "VoidGram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки VoidGram" : "VoidGram settings") })
++            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки 100gram", titleEn: "100gram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки 100gram" : "100gram settings") })
 +        ]
 +    }
 +}
@@ -168432,7 +168432,7 @@ index 00000000..2450ec24
 +                .info(3, 23, ru ? "С повторным просмотром отправитель не видит, что вы открыли медиа." : "With View again on, the sender does not see that you opened the media.")
 +            ])
 +        }
-+        entries.append(.info(4, 30, ru ? "Запрет копирования и пересылки, который владелец чата включил сам (в том числе в платных каналах), VoidGram не обходит, и уведомления о скриншотах в секретных чатах не скрывает." : "Copy and forward restrictions the chat owner turned on (paid channels included) are respected, and secret-chat screenshot notices are not hidden."))
++        entries.append(.info(4, 30, ru ? "Запрет копирования и пересылки, который владелец чата включил сам (в том числе в платных каналах), 100gram не обходит, и уведомления о скриншотах в секретных чатах не скрывает." : "Copy and forward restrictions the chat owner turned on (paid channels included) are respected, and secret-chat screenshot notices are not hidden."))
 +        return entries
 +    }, open: { _, _, _ in }, toggle: { id, value in
 +        switch id {
@@ -168691,7 +168691,7 @@ index 00000000..2450ec24
 +        .toggle(1, 3, symbol("circle.lefthalf.filled", 0x8E8E93), ru ? "Монохромные иконки настроек" : "Monochrome settings icons", nil, AyuSettingsIcons.monochrome),
 +        .info(1, 4, ru ? "Белые значки на тёмно-сером фоне. Выключите, чтобы вернуть цветные иконки. Применяется сразу." : "White glyphs on a dark grey background. Turn off to restore coloured icons. Applies immediately."),
 +        .header(2, 10, ru ? "БЕЙДЖ" : "BADGE"),
-+        .toggle(2, 11, symbol("checkmark.seal.fill", 0x8E5CF7), ru ? "Скрыть значок VoidGram у людей" : "Hide the VoidGram badge on people", ru ? "В чатах не показывается; в профиле остаётся" : "Hidden in chats; still shown in the profile", AyuExtras.isOn(.hideAyuBadges))
++        .toggle(2, 11, symbol("checkmark.seal.fill", 0x8E5CF7), ru ? "Скрыть значок 100gram у людей" : "Hide the 100gram badge on people", ru ? "В чатах не показывается; в профиле остаётся" : "Hidden in chats; still shown in the profile", AyuExtras.isOn(.hideAyuBadges))
 +    ] }, open: { id, _, present in
 +        let ru = ayuIsRussian(context)
 +        switch id {
@@ -168714,10 +168714,10 @@ index 00000000..2450ec24
 +        .link(1, 1, symbol("eye.slash.fill", 0x8E8E93), ru ? "Скрытые чаты" : "Hidden chats", "\(AyuChatPrivacy.hidden.count)"),
 +        .info(1, 2, ru ? "Заблокировать чат Face ID или скрыть его: долгое нажатие на чат в списке." : "Lock a chat with Face ID or hide it: long-press it in the chat list."),
 +        .header(2, 10, ru ? "ЭКРАН" : "SCREEN"),
-+        .toggle(2, 11, symbol("rectangle.dashed.badge.record", 0xFF3B30), ru ? "Запретить скриншоты в VoidGram" : "Block screenshots in VoidGram", ru ? "Снимки экрана и запись показывают пустой экран" : "Screenshots and recordings show an empty screen", AyuExtras.isOn(.blockScreenshots)),
++        .toggle(2, 11, symbol("rectangle.dashed.badge.record", 0xFF3B30), ru ? "Запретить скриншоты в 100gram" : "Block screenshots in 100gram", ru ? "Снимки экрана и запись показывают пустой экран" : "Screenshots and recordings show an empty screen", AyuExtras.isOn(.blockScreenshots)),
 +        .toggle(2, 12, symbol("eye.slash.fill", 0x8E8E93), ru ? "Размытие в переключателе" : "Blur in app switcher", nil, AyuExtras.isOn(.blurInAppSwitcher)),
 +        .header(3, 20, ru ? "КОД-ПАРОЛЬ" : "PASSCODE"),
-+        .toggle(3, 21, symbol("faceid", 0x34C759), ru ? "Face ID для настроек VoidGram" : "Face ID for VoidGram settings", ru ? "Настройки VoidGram открываются только после проверки" : "VoidGram settings open only after authentication", AyuExtras.isOn(.lockAyuSettings))
++        .toggle(3, 21, symbol("faceid", 0x34C759), ru ? "Face ID для настроек 100gram" : "Face ID for 100gram settings", ru ? "Настройки 100gram открываются только после проверки" : "100gram settings open only after authentication", AyuExtras.isOn(.lockAyuSettings))
 +    ] }, open: { id, _, _ in
 +        if id == 1 {
 +            AyuHiddenChatsController.present(context: context, open: { peer in
@@ -168743,7 +168743,7 @@ index 00000000..2450ec24
 +    let accountId = context.account.peerId.toInt64()
 +    return ayuPage(context: context, title: { $0 ? "Аккаунты" : "Accounts" }, notifications: [], entries: { ru in [
 +        .header(1, 0, ru ? "ЭТОТ АККАУНТ" : "THIS ACCOUNT"),
-+        .toggle(1, 1, symbol("power.circle.fill", 0xFF3B30), ru ? "VoidGram на этом аккаунте" : "VoidGram on this account", ru ? "Выключите, чтобы этот аккаунт работал как обычный Telegram: без призрака, фильтров и настроек интерфейса VoidGram" : "Turn off to run this account as plain Telegram: no ghost mode, filters or VoidGram interface settings", !AyuAccountScope.isDisabled(accountId)),
++        .toggle(1, 1, symbol("power.circle.fill", 0xFF3B30), ru ? "100gram на этом аккаунте" : "100gram on this account", ru ? "Выключите, чтобы этот аккаунт работал как обычный Telegram: без призрака, фильтров и настроек интерфейса 100gram" : "Turn off to run this account as plain Telegram: no ghost mode, filters or 100gram interface settings", !AyuAccountScope.isDisabled(accountId)),
 +        .header(2, 10, ru ? "ВСЕ АККАУНТЫ" : "ALL ACCOUNTS"),
 +        .toggle(2, 11, symbol("paintpalette.fill", 0xAF52DE), ru ? "Свой акцент у каждого аккаунта" : "Accent per account", nil, AyuExtras.isOn(.accentPerAccount)),
 +        .toggle(2, 12, symbol("person.2.circle.fill", 0x007AFF), ru ? "Кнопка аккаунтов в Чатах" : "Accounts button in Chats", ru ? "Быстрое переключение аккаунтов из списка чатов" : "Switch accounts from the chat list", AyuExtras.isOn(.accountsButton)),
@@ -168774,7 +168774,7 @@ index 00000000..2450ec24
 +    var error: NSError?
 +    guard authentication.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return open() }
 +    let ru = ayuIsRussian(context)
-+    authentication.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: ru ? "Откройте настройки VoidGram" : "Open VoidGram settings", reply: { success, _ in
++    authentication.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: ru ? "Откройте настройки 100gram" : "Open 100gram settings", reply: { success, _ in
 +        if success {
 +            DispatchQueue.main.async(execute: open)
 +        }
@@ -168792,7 +168792,7 @@ index 00000000..2450ec24
 +            .toggle(1, 3, nil, ru ? "Аватар отправителя" : "Sender avatar", ru ? "Используется загруженная фотография. При скрытом тексте аватар не показывается." : "Uses the cached photo. Hidden previews also hide the avatar.", settings.avatars),
 +            .toggle(1, 4, nil, ru ? "Ответить и прочитать" : "Reply and mark read", ru ? "Действия требуют разблокировки устройства" : "Actions require device authentication", settings.actions),
 +            .toggle(1, 5, symbol("waveform", 0x34C759), ru ? "Работа в фоне" : "Work in the background", ru ? "Приложение не засыпает, уведомления приходят без push" : "The app stays awake, notifications arrive without push", AyuMediaSettings.backgroundKeepAlive),
-+            .info(1, 6, ru ? "В фоне VoidGram проигрывает тишину: iOS не усыпляет приложение, и сообщения приходят сразу. Звук других приложений (TikTok, музыка) не прерывается, плеер нигде не показывается. Расходует больше батареи." : "In the background VoidGram plays silence: iOS keeps the app awake and messages arrive at once. Other apps' sound (TikTok, music) isn't interrupted and no player is shown anywhere. Uses more battery."),
++            .info(1, 6, ru ? "В фоне 100gram проигрывает тишину: iOS не усыпляет приложение, и сообщения приходят сразу. Звук других приложений (TikTok, музыка) не прерывается, плеер нигде не показывается. Расходует больше батареи." : "In the background 100gram plays silence: iOS keeps the app awake and messages arrive at once. Other apps' sound (TikTok, music) isn't interrupted and no player is shown anywhere. Uses more battery."),
 +            .header(2, 10, ru ? "ТИХИЕ ЧАСЫ" : "QUIET HOURS"),
 +            .toggle(2, 11, nil, ru ? "Без звука по расписанию" : "Scheduled silent delivery", nil, settings.quietHours),
 +            .link(2, 12, nil, ru ? "Начало и конец" : "Start and end", AyuLocalNotificationSettings.clock(settings.quietStart) + "–" + AyuLocalNotificationSettings.clock(settings.quietEnd)),
@@ -169032,7 +169032,7 @@ index 00000000..e208e3f3
 +    }
 +    @objc private func enabledChanged(_ toggle: UISwitch) { self.update { $0.enabled = toggle.isOn } }
 +    override func numberOfSections(in tableView: UITableView) -> Int { return 3 }
-+    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { return section == 0 ? 3 : (section == 1 ? max(1, self.keys.count) : 2) }
++    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { return section == 0 ? 3 : (section == 1 ? max(1, self.keys.count) : 1) }
 +    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
 +        return self.russian ? ["Основное", "Покрашенные чаты", "Действия"][section] : ["General", "Colored chats", "Actions"][section]
 +    }
@@ -169058,7 +169058,7 @@ index 00000000..e208e3f3
 +                cell.detailTextLabel?.text = "#" + (self.settings.colors[key] ?? ""); cell.accessoryType = .disclosureIndicator
 +            }
 +        } else {
-+            cell.textLabel?.text = self.russian ? ["Сбросить все цвета", "Канал автора @lerowplug"][indexPath.row] : ["Reset all colors", "Author channel @lerowplug"][indexPath.row]
++            cell.textLabel?.text = self.russian ? ["Сбросить все цвета"][indexPath.row] : ["Reset all colors"][indexPath.row]
 +            if indexPath.row == 0 { cell.textLabel?.textColor = .systemRed }
 +        }
 +        return cell
@@ -169080,7 +169080,7 @@ index 00000000..e208e3f3
 +        } else if indexPath.section == 1, self.keys.indices.contains(indexPath.row), let raw = Int64(self.keys[indexPath.row]) {
 +            ayuPresentChatColorPicker(context: self.context, peerId: EnginePeer.Id(raw), pluginID: self.pluginID)
 +        } else if indexPath.section == 2 {
-+            if indexPath.row == 1 { self.context.sharedContext.applicationBindings.openUrl("https://t.me/lerowplug"); return }
++            // Third-party author channel link hidden in 100gram.
 +            let alert = UIAlertController(title: self.russian ? "Сбросить все цвета?" : "Reset all colors?", message: nil, preferredStyle: .alert)
 +            alert.addAction(UIAlertAction(title: self.russian ? "Сбросить" : "Reset", style: .destructive, handler: { [weak self] _ in self?.update { $0.colors.removeAll() } }))
 +            alert.addAction(UIAlertAction(title: self.russian ? "Отмена" : "Cancel", style: .cancel)); self.present(alert, animated: true)
@@ -169268,7 +169268,7 @@ index 00000000..99cbe6ef
 +                return AyuOptionsChatPreview(theme: presentationData.theme, wallpaper: presentationData.chatWallpaper, fontSize: presentationData.chatFontSize, corners: presentationData.chatBubbleCorners, dateTimeFormat: presentationData.dateTimeFormat, nameOrder: presentationData.nameDisplayOrder, messages: messages, overlay: overlay)
 +            }
 +            // The same alert the chat shows before a GIF goes out (ChatControllerAyuMediaSending).
-+            entries.append(.chat(1, 11, chatPreview([ChatPreviewMessageItem(outgoing: false, reply: nil, text: AyuStrings.sendSomethingFunny.text(ru), nameColor: .preset(.blue), backgroundEmojiId: nil)], .alert(title: "VoidGram", text: AyuStrings.sendGif.text(ru), cancel: presentationData.strings.Common_Cancel, confirm: AyuStrings.send.text(ru)))))
++            entries.append(.chat(1, 11, chatPreview([ChatPreviewMessageItem(outgoing: false, reply: nil, text: AyuStrings.sendSomethingFunny.text(ru), nameColor: .preset(.blue), backgroundEmojiId: nil)], .alert(title: "100gram", text: AyuStrings.sendGif.text(ru), cancel: presentationData.strings.Common_Cancel, confirm: AyuStrings.send.text(ru)))))
 +            entries.append(.toggle(2, 20, nil, AyuStrings.previewVoiceRecordings.text(ru), media.previewVoice))
 +            entries.append(.chat(2, 21, chatPreview([ChatPreviewMessageItem(outgoing: true, reply: nil, text: "", nameColor: .preset(.blue), backgroundEmojiId: nil, ayuMedia: .voice)], nil)))
 +            entries.append(.toggle(3, 30, nil, AyuStrings.previewVideoNotes.text(ru), media.previewRound))
@@ -169341,7 +169341,7 @@ index 00000000..99cbe6ef
 +    }
 +    presentError = { [weak controller] message in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: message, actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: message, actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    if regex, let pattern = initialPatterns?.last {
 +        Queue.mainQueue().after(0.4) {
@@ -169407,7 +169407,7 @@ index 00000000..58f922b1
 +    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
 +        switch section {
 +        case 0: return self.russian ? "Выключите разрешение, чтобы забрать его у плагина. Плагин перезапустится." : "Turn a permission off to take it back. The plugin restarts."
-+        case 3: return self.russian ? "Если хук работает дольше 100 мс, VoidGram предупредит, что плагин тормозит." : "VoidGram warns when a hook takes longer than 100 ms."
++        case 3: return self.russian ? "Если хук работает дольше 100 мс, 100gram предупредит, что плагин тормозит." : "100gram warns when a hook takes longer than 100 ms."
 +        default: return nil
 +        }
 +    }
@@ -169557,7 +169557,7 @@ index 00000000..fdfdd944
 +    }
 +
 +    func chooseWallpaper() {
-+        let sheet = UIAlertController(title: russian ? "Обои VoidGram" : "VoidGram wallpapers", message: russian ? "Ставятся на текущую тему, и на чёрную тоже." : "Set on the current theme, the black one included.", preferredStyle: .actionSheet)
++        let sheet = UIAlertController(title: russian ? "Обои 100gram" : "100gram wallpapers", message: russian ? "Ставятся на текущую тему, и на чёрную тоже." : "Set on the current theme, the black one included.", preferredStyle: .actionSheet)
 +        for (name, nameRu, nameEn) in ayuWallpapers {
 +            sheet.addAction(UIAlertAction(title: russian ? nameRu : nameEn, style: .default, handler: { _ in
 +                guard let image = Bundle.main.path(forResource: "VoidGramWallpaper\(name)", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:)) else {
@@ -169659,7 +169659,7 @@ index 00000000..fdfdd944
 +            |> take(1)
 +            |> deliverOnMainQueue).startStandalone(next: { peer in
 +                guard let peer else {
-+                    let failed = UIAlertController(title: "VoidGram", message: russian ? "Не нашёл @\(name)." : "Could not find @\(name).", preferredStyle: .alert)
++                    let failed = UIAlertController(title: "100gram", message: russian ? "Не нашёл @\(name)." : "Could not find @\(name).", preferredStyle: .alert)
 +                    failed.addAction(UIAlertAction(title: "OK", style: .default))
 +                    presentNative?(failed)
 +                    return
@@ -169738,7 +169738,7 @@ index 00000000..fdfdd944
 +            let value = AyuCustomization.rgb(row.0)
 +            entries.append(.link(2, Int32(17 + index), AyuSettingsIcons.symbol(row.1, color: UIColor(rgb: value ?? 0x8E8E93), preserveColor: true), ru ? row.2 : row.3, AyuCustomization.hex(row.0) ?? (ru ? "как в теме" : "theme")))
 +        }
-+        entries.append(.link(2, 26, symbol("photo.on.rectangle.angled", 0x8E5CF7), ru ? "Обои VoidGram" : "VoidGram wallpapers", ""))
++        entries.append(.link(2, 26, symbol("photo.on.rectangle.angled", 0x8E5CF7), ru ? "Обои 100gram" : "100gram wallpapers", ""))
 +        entries.append(.info(2, 27, ru ? "Цвета ложатся поверх любой темы и применяются после перезапуска приложения." : "Colours go on top of any theme and apply after the app is relaunched."))
 +        entries.append(.header(3, 30, ru ? "БЕЙДЖИ" : "BADGES"))
 +        entries.append(.link(3, 31, symbol("crown.fill", 0xFFCC00), ru ? "Мой бейдж" : "My badge", AyuCustomization.myBadge.isEmpty ? (ru ? "нет" : "none") : AyuCustomization.myBadge))
@@ -169850,7 +169850,7 @@ index 00000000..37cb640f
 +    }
 +
 +    func showError(_ text: String) {
-+        let alert = UIAlertController(title: "VoidGram", message: text, preferredStyle: .alert)
++        let alert = UIAlertController(title: "100gram", message: text, preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: "OK", style: .default))
 +        self.present(alert, animated: true)
 +    }
@@ -169914,7 +169914,7 @@ index 00000000..f17d5c1b
 +        let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
 +        switch AyuDecoyRow(rawValue: id) {
 +        case .codes?:
-+            let alert = UIAlertController(title: ru ? "Коды" : "Codes", message: ru ? "Настоящий код возвращает в ваш аккаунт. Фейковый показывает «VoidGram больше не работает» и стирает все локальные данные. Минимум 4 символа, коды должны различаться." : "The real code returns to your account. The fake code shows \"VoidGram no longer works\" and wipes all local data. At least 4 characters; the codes must differ.", preferredStyle: .alert)
++            let alert = UIAlertController(title: ru ? "Коды" : "Codes", message: ru ? "Настоящий код возвращает в ваш аккаунт. Фейковый показывает «100gram больше не работает» и стирает все локальные данные. Минимум 4 символа, коды должны различаться." : "The real code returns to your account. The fake code shows \"100gram no longer works\" and wipes all local data. At least 4 characters; the codes must differ.", preferredStyle: .alert)
 +            alert.addTextField { field in
 +                field.placeholder = ru ? "Настоящий код" : "Real code"
 +                field.isSecureTextEntry = true
@@ -169990,7 +169990,7 @@ index 00000000..f17d5c1b
 +            .link(1, AyuDecoyRow.account.rawValue, AyuSettingsIcons.symbol("person.2.fill", color: UIColor(rgb: 0x007AFF)), ru ? "Что показывать" : "What to show", decoyName),
 +            .info(1, AyuDecoyRow.info.rawValue, ru ? "Работает, когда включено и заданы оба кода." : "Works when it is on and both codes are set."),
 +            .header(2, AyuDecoyRow.howHeader.rawValue, ru ? "КАК ЭТО РАБОТАЕТ" : "HOW IT WORKS"),
-+            .info(2, AyuDecoyRow.how.rawValue, ru ? "При запуске появляется иконка VoidGram. Два быстрых нажатия по ней — и открывается фейк: второй аккаунт или встроенный липовый Telegram. В фейке нет раздела VoidGram, все функции VoidGram выключены.\n\nПосле полного закрытия приложения VoidGram спросит код. Настоящий код вернёт ваш аккаунт и больше не будет спрашиваться до следующего фейка. Фейковый код покажет «VoidGram больше не работает» и сотрёт все локальные данные — понадобится переустановка." : "At launch the VoidGram icon appears. Two quick taps on it open the decoy: a second account or a built-in stand-in Telegram. The decoy has no VoidGram section and every VoidGram feature is off.\n\nAfter the app is fully closed, VoidGram asks for a code. The real code brings your account back and is not asked again until the next decoy. The fake code shows \"VoidGram no longer works\" and wipes all local data — a reinstall is needed.")
++            .info(2, AyuDecoyRow.how.rawValue, ru ? "При запуске появляется иконка 100gram. Два быстрых нажатия по ней — и открывается фейк: второй аккаунт или встроенный липовый Telegram. В фейке нет раздела 100gram, все функции 100gram выключены.\n\nПосле полного закрытия приложения 100gram спросит код. Настоящий код вернёт ваш аккаунт и больше не будет спрашиваться до следующего фейка. Фейковый код покажет «100gram больше не работает» и сотрёт все локальные данные — понадобится переустановка." : "At launch the 100gram icon appears. Two quick taps on it open the decoy: a second account or a built-in stand-in Telegram. The decoy has no 100gram section and every 100gram feature is off.\n\nAfter the app is fully closed, 100gram asks for a code. The real code brings your account back and is not asked again until the next decoy. The fake code shows \"100gram no longer works\" and wipes all local data — a reinstall is needed.")
 +        ]
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(ru ? "Фейк-режим" : "Decoy mode"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
@@ -170093,7 +170093,7 @@ index 00000000..1893756e
 +                    }
 +                    let _ = (context.engine.messages.ayuImportDesktopHistory(rows)
 +                    |> deliverOnMainQueue).startStandalone(next: { added in
-+                        alert(context, ru ? "Найдено \(rows.count), добавлено \(added). Сообщения появятся в истории VoidGram для этих чатов. Сохранение удалённых/изменённых должно быть включено." : "Found \(rows.count), added \(added). They appear in VoidGram history for those chats. Saving deleted/edited messages must be on.")
++                        alert(context, ru ? "Найдено \(rows.count), добавлено \(added). Сообщения появятся в истории 100gram для этих чатов. Сохранение удалённых/изменённых должно быть включено." : "Found \(rows.count), added \(added). They appear in 100gram history for those chats. Saving deleted/edited messages must be on.")
 +                    })
 +                }
 +            }
@@ -170188,7 +170188,7 @@ index 00000000..c6bf269e
 +            }
 +        case .shareLog:
 +            guard let url = AyuDevLog.shared.fileURL, FileManager.default.fileExists(atPath: url.path) else {
-+                presentController?(textAlertController(context: context, title: "VoidGram", text: ru ? "Журнал пока пуст. Включите подробный журнал и повторите действие." : "The log is empty. Turn on verbose logging and reproduce the issue.", actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]))
++                presentController?(textAlertController(context: context, title: "100gram", text: ru ? "Журнал пока пуст. Включите подробный журнал и повторите действие." : "The log is empty. Turn on verbose logging and reproduce the issue.", actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]))
 +                return
 +            }
 +            presentNative?(UIActivityViewController(activityItems: [url], applicationActivities: nil))
@@ -170212,7 +170212,7 @@ index 00000000..c6bf269e
 +            guard !value else { return }
 +            let presentationData = context.sharedContext.currentPresentationData.with { $0 }
 +            let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+            presentController?(textAlertController(context: context, title: ru ? "Выключить режим разработчика?" : "Turn off developer mode?", text: ru ? "Все опции разработчика выключатся, а раздел «Отладка» исчезнет после перезапуска. Включить снова — 5 тапов по версии VoidGram." : "Every developer option is turned off and the Debugging section disappears after a relaunch. To turn it back on, tap the VoidGram version 5 times.", actions: [
++            presentController?(textAlertController(context: context, title: ru ? "Выключить режим разработчика?" : "Turn off developer mode?", text: ru ? "Все опции разработчика выключатся, а раздел «Отладка» исчезнет после перезапуска. Включить снова — 5 тапов по версии 100gram." : "Every developer option is turned off and the Debugging section disappears after a relaunch. To turn it back on, tap the 100gram version 5 times.", actions: [
 +                TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {
 +                    // Redraw the switch back on.
 +                    NotificationCenter.default.post(name: AyuDeveloperSettings.didChangeNotification, object: nil)
@@ -170261,9 +170261,9 @@ index 00000000..c6bf269e
 +            .header(1, 0, ru ? "ИНТЕРФЕЙС" : "INTERFACE"),
 +            toggle(1, .playerDebugOverlay, symbol("ladybug.fill", 0xFF3B30), ru ? "Отладка плеера" : "Player debug overlay", ru ? "Состояние воспроизведения в правом нижнем углу плеера" : "Playback state in the player's bottom-right corner", settings.playerDebugOverlay),
 +            toggle(1, .fpsCounter, symbol("speedometer", 0x34C759), ru ? "Счётчик FPS" : "FPS counter", nil, settings.fpsCounter),
-+            toggle(1, .highlightAyuViews, symbol("square.dashed", 0xAF52DE), ru ? "Подсветить элементы VoidGram" : "Outline VoidGram views", nil, settings.highlightAyuViews),
++            toggle(1, .highlightAyuViews, symbol("square.dashed", 0xAF52DE), ru ? "Подсветить элементы 100gram" : "Outline 100gram views", nil, settings.highlightAyuViews),
 +            .header(2, 10, ru ? "МУЗЫКА" : "MUSIC"),
-+            toggle(2, .forceStockMusicPlayer, symbol("music.note", 0xFF2D55), ru ? "Стандартный плеер Telegram" : "Stock Telegram player", ru ? "Вместо плеера VoidGram" : "Instead of the VoidGram player", settings.forceStockMusicPlayer),
++            toggle(2, .forceStockMusicPlayer, symbol("music.note", 0xFF2D55), ru ? "Стандартный плеер Telegram" : "Stock Telegram player", ru ? "Вместо плеера 100gram" : "Instead of the 100gram player", settings.forceStockMusicPlayer),
 +            toggle(2, .lyricsDiagnostics, symbol("text.quote", 0x5856D6), ru ? "Диагностика текстов" : "Lyrics diagnostics", ru ? "Источник, совпадение и время поиска" : "Source, match score and lookup time", settings.lyricsDiagnostics),
 +            .header(3, 20, ru ? "ПЛАГИНЫ" : "PLUGINS"),
 +            .link(3, AyuDeveloperRow.pluginDocs.rawValue, symbol("book.fill", 0x007AFF), ru ? "Документация к плагинам" : "Plugin documentation", "GitHub"),
@@ -170273,8 +170273,8 @@ index 00000000..c6bf269e
 +        if settings.pluginConsole {
 +            entries.append(.link(3, AyuDeveloperRow.openPluginConsole.rawValue, symbol("list.bullet.rectangle.fill", 0x007AFF), ru ? "Открыть консоль" : "Open console", ""))
 +        }
-+        entries.append(toggle(3, .allowUnofficialInjectPlugins, symbol("exclamationmark.shield.fill", 0xFF3B30), ru ? "Инжект-плагины не из официального источника" : "Injecting plugins from unofficial sources", ru ? "Разрешить плагины, которые внедряются в приложение, без подписи VoidGram" : "Allow plugins that inject into the app without a VoidGram signature", settings.allowUnofficialInjectPlugins))
-+        entries.append(.info(3, AyuDeveloperRow.unofficialInjectInfo.rawValue, ru ? "⚠️ Такие плагины не проверены VoidGram. Перед установкой каждого будет предупреждение, а вся ответственность за последствия лежит полностью на вас." : "⚠️ Such plugins are not reviewed by VoidGram. Each one shows a warning before installing, and the responsibility for the consequences is entirely yours."))
++        entries.append(toggle(3, .allowUnofficialInjectPlugins, symbol("exclamationmark.shield.fill", 0xFF3B30), ru ? "Инжект-плагины не из официального источника" : "Injecting plugins from unofficial sources", ru ? "Разрешить плагины, которые внедряются в приложение, без подписи 100gram" : "Allow plugins that inject into the app without a 100gram signature", settings.allowUnofficialInjectPlugins))
++        entries.append(.info(3, AyuDeveloperRow.unofficialInjectInfo.rawValue, ru ? "⚠️ Такие плагины не проверены 100gram. Перед установкой каждого будет предупреждение, а вся ответственность за последствия лежит полностью на вас." : "⚠️ Such plugins are not reviewed by 100gram. Each one shows a warning before installing, and the responsibility for the consequences is entirely yours."))
 +        entries.append(contentsOf: [
 +            .header(4, 30, ru ? "ДАННЫЕ" : "DATA"),
 +            toggle(4, .showInternalIds, symbol("number", 0x32ADE6), ru ? "Внутренние ID в меню" : "Internal IDs in menus", nil, settings.showInternalIds),
@@ -170730,7 +170730,7 @@ index 00000000..79040583
 +    AyuExtraRow(section: 3, id: 22, key: .autoOpenLyrics, symbol: "quote.bubble.fill", color: 0xFF2D55, titleRu: "Сразу показывать текст", titleEn: "Open lyrics automatically", infoRu: "Плеер открывается с текстом песни", infoEn: "The player opens with the lyrics"),
 +    AyuExtraRow(section: 3, id: 23, key: .rememberPlaybackSpeed, symbol: "gauge.with.dots.needle.67percent", color: 0x32ADE6, titleRu: "Запоминать скорость", titleEn: "Remember speed", infoRu: "Последняя скорость музыки при открытии плеера", infoEn: "The last music speed when the player opens"),
 +    AyuExtraRow(section: 3, id: 24, key: .noAutoplayNextVoice, symbol: "waveform.slash", color: 0xAF52DE, titleRu: "Не включать следующее голосовое", titleEn: "Don't play the next voice", infoRu: "Голосовое и кружок останавливаются в конце", infoEn: "Voice and video messages stop at their end"),
-+    AyuExtraRow(section: 3, id: 25, key: .nowPlayingLiveActivity, symbol: "platter.filled.bottom.iphone", color: 0xFF2D55, titleRu: "Трек на экране блокировки", titleEn: "Track on the Lock Screen", infoRu: "Live Activity плеера VoidGram: экран блокировки и Dynamic Island (iOS 16.2+)", infoEn: "VoidGram player Live Activity: Lock Screen and Dynamic Island (iOS 16.2+)"),
++    AyuExtraRow(section: 3, id: 25, key: .nowPlayingLiveActivity, symbol: "platter.filled.bottom.iphone", color: 0xFF2D55, titleRu: "Трек на экране блокировки", titleEn: "Track on the Lock Screen", infoRu: "Live Activity плеера 100gram: экран блокировки и Dynamic Island (iOS 16.2+)", infoEn: "100gram player Live Activity: Lock Screen and Dynamic Island (iOS 16.2+)"),
 +    AyuExtraRow(section: 4, id: 31, key: .skipOwnDeleted, symbol: "trash.slash.fill", color: 0xFF3B30, titleRu: "Не показывать мои удалённые", titleEn: "Don't show my deleted", infoRu: "Свои удалённые сообщения не сохраняются — только чужие", infoEn: "Your own deleted messages are not kept, only other people's"),
 +    AyuExtraRow(section: 4, id: 32, key: .skipOwnEdited, symbol: "pencil.slash", color: 0xFF9500, titleRu: "Не показывать оригинал моих изменённых", titleEn: "Don't show originals of my edits", infoRu: "Оригинал своих изменённых сообщений не сохраняется", infoEn: "The original text of your own edited messages is not kept"),
 +    AyuExtraRow(section: 4, id: 33, key: .stayAfterBan, symbol: "door.left.hand.open", color: 0x8E8E93, titleRu: "Оставаться в чате после бана", titleEn: "Stay in chat after a ban", infoRu: "Чат не закрывается: название, фото и загруженная история остаются. Новых сообщений не будет — после бана сервер Telegram их не отдаёт", infoEn: "The chat stays open with its title, photo and downloaded history. New messages stop: after a ban Telegram's server no longer serves them"),
@@ -170785,7 +170785,7 @@ index 00000000..79040583
 +        if id == 38 {
 +            let _ = (context.engine.messages.ayuExportHistory() |> deliverOnMainQueue).startStandalone(next: { data in
 +                guard let data else { return }
-+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("VoidGram-messages.json")
++                let url = FileManager.default.temporaryDirectory.appendingPathComponent("100gram-messages.json")
 +                guard (try? data.write(to: url, options: .atomic)) != nil else { return }
 +                context.sharedContext.applicationBindings.presentNativeController(UIActivityViewController(activityItems: [url], applicationActivities: nil))
 +            })
@@ -170931,7 +170931,7 @@ index 00000000..71bc3257
 +            try store.update { transform(&$0) }
 +        } catch {
 +            let data = context.sharedContext.currentPresentationData.with { $0 }
-+            presentController?(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
++            presentController?(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
 +        }
 +    }
 +
@@ -171126,7 +171126,7 @@ index 00000000..f2c80b77
 +    presentError = { [weak controller] in
 +        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
 +        let isRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: AyuStrings.settingsCouldNotSavedChangeWas.text(isRussian), actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: AyuStrings.settingsCouldNotSavedChangeWas.text(isRussian), actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -171301,12 +171301,12 @@ index 00000000..d839d3f7
 +    /// Credits rows open their profile pages; t.me links stay inside the app.
 +    var creditURL: String? {
 +        switch self {
-+        case .creditMurkGitHub: return "https://github.com/murk-sus"
-+        case .creditMurkTelegram: return "https://t.me/natsuk1n_dev"
-+        case .creditNeistvGitHub: return "https://github.com/neistv"
-+        case .creditNeistvTelegram: return "https://t.me/neistv"
-+        case .creditOwnerGitHub: return "https://github.com/neosay-dev"
-+        case .creditOwnerTelegram: return "https://t.me/neosay"
++        case .creditMurkGitHub: return nil
++        case .creditMurkTelegram: return nil
++        case .creditNeistvGitHub: return nil
++        case .creditNeistvTelegram: return nil
++        case .creditOwnerGitHub: return "https://github.com/bloggervat"
++        case .creditOwnerTelegram: return "https://t.me/bedrockarzrp"
 +        default: return nil
 +        }
 +    }
@@ -171331,11 +171331,11 @@ index 00000000..d839d3f7
 +        ]))
 +        return
 +    }
-+    present(textAlertController(context: context, title: ru ? "Режим разработчика" : "Developer mode", text: ru ? "Открыть настройки разработчика? Это отладочные функции для тех, кто понимает, что делает. Они появятся в VoidGram после перезапуска приложения." : "Unlock the developer settings? These are debugging options for people who know what they are doing. They appear in VoidGram after the app is relaunched.", actions: [
++    present(textAlertController(context: context, title: ru ? "Режим разработчика" : "Developer mode", text: ru ? "Открыть настройки разработчика? Это отладочные функции для тех, кто понимает, что делает. Они появятся в 100gram после перезапуска приложения." : "Unlock the developer settings? These are debugging options for people who know what they are doing. They appear in 100gram after the app is relaunched.", actions: [
 +        TextAlertAction(type: .genericAction, title: data.strings.Common_Cancel, action: {}),
 +        TextAlertAction(type: .defaultAction, title: ru ? "Включить" : "Unlock", action: {
 +            AyuDeveloperSettings.unlocked = true
-+            present(textAlertController(context: context, title: ru ? "Готово" : "Done", text: ru ? "Перезапустите приложение — в VoidGram появится раздел «Отладка» с настройками разработчика." : "Relaunch the app: VoidGram will show a Debugging section with the developer settings.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
++            present(textAlertController(context: context, title: ru ? "Готово" : "Done", text: ru ? "Перезапустите приложение — в 100gram появится раздел «Отладка» с настройками разработчика." : "Relaunch the app: 100gram will show a Debugging section with the developer settings.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
 +        })
 +    ]))
 +}
@@ -171414,9 +171414,9 @@ index 00000000..d839d3f7
 +        case .channel:
 +            ayuOpenChannel(context: context, navigation: navigation?())
 +        case .sourceCode:
-+            context.sharedContext.applicationBindings.openUrl("https://github.com/neosay-dev/VoidGram")
++            context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram")
 +        case .officialGroup:
-+            context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://t.me/voidgram_offic", forceExternal: false, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: navigation?(), dismissInput: {})
++            context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://t.me/bedrockarzrp", forceExternal: false, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: navigation?(), dismissInput: {})
 +        case .creditMurkGitHub, .creditMurkTelegram, .creditNeistvGitHub, .creditNeistvTelegram, .creditOwnerGitHub, .creditOwnerTelegram:
 +            if let url = row.creditURL {
 +                context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: url, forceExternal: false, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: navigation?(), dismissInput: {})
@@ -171445,15 +171445,15 @@ index 00000000..d839d3f7
 +        search.updatePresentationData(presentationData)
 +        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
 +        var entries: [AyuSectionedEntry] = [
-+            .logo(0, -1, .ayuGram, "VoidGram \(ayuAppVersionWithBuild())", AyuStrings.justExteragramBasedClientTosBreaking.text(ru)),
++            .logo(0, -1, .ayuGram, "100gram \(ayuAppVersionWithBuild())", AyuStrings.justExteragramBasedClientTosBreaking.text(ru)),
 +            .header(1, 0, ru ? "КАТЕГОРИИ" : "CATEGORIES"),
 +        ] + AyuCategory.allCases.map { category in
 +            AyuSectionedEntry.link(1, category.rawValue, category.icon, category.title(ru), "")
 +        } + [
 +            .header(6, 70, AyuStrings.links.text(ru)),
-+            link(6, .channel, AyuStrings.channel.text(ru), "@voidgram_offic"),
++            link(6, .channel, AyuStrings.channel.text(ru), "@bedrockarzrp"),
 +            link(6, .sourceCode, AyuStrings.sourceCode.text(ru), "GitHub"),
-+            link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@voidgram_offic"),
++            // link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@voidgram_offic"),
 +        ]
 +        // Hidden until unlocked by five taps on the version (and a relaunch).
 +        if AyuDeveloperSettings.unlockedAtLaunch {
@@ -171464,12 +171464,12 @@ index 00000000..d839d3f7
 +        }
 +        entries.append(contentsOf: [
 +            .header(8, 90, ru ? "КТО ДЕЛАЛ" : "CREDITS"),
-+            link(8, .creditOwnerGitHub, ru ? "Создатель репозитория" : "Repository owner", "GitHub"),
-+            link(8, .creditOwnerTelegram, "@neosay", "Telegram"),
-+            link(8, .creditMurkGitHub, "murk-sus", "GitHub"),
-+            link(8, .creditMurkTelegram, "@natsuk1n_dev", "Telegram"),
-+            link(8, .creditNeistvGitHub, "neistv", "GitHub"),
-+            link(8, .creditNeistvTelegram, "@neistv", "Telegram")
++            link(8, .creditOwnerGitHub, ru ? "Создатель (bloggervat)" : "Creator (bloggervat)", "GitHub"),
++            link(8, .creditOwnerTelegram, "@bedrockarzrp", "Telegram")
++            // link(8, .creditMurkGitHub, "murk-sus", "GitHub"),
++            // link(8, .creditMurkTelegram, "@natsuk1n_dev", "Telegram"),
++            // link(8, .creditNeistvGitHub, "neistv", "GitHub"),
++            // link(8, .creditNeistvTelegram, "@neistv", "Telegram")
 +        ])
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(""), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
@@ -171615,7 +171615,7 @@ index 00000000..d839d3f7
 +    presentController = { [weak controller] in controller?.present($0, in: .window(.root)) }
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -171680,13 +171680,13 @@ index 00000000..d839d3f7
 +    let controller = ItemListController(context: context, state: signal)
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
 +
 +func ayuOpenChannel(context: AccountContext, navigation: NavigationController?) {
-+    context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://t.me/voidgram_offic", forceExternal: false, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: navigation, dismissInput: {})
++    context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://t.me/bedrockarzrp", forceExternal: false, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: navigation, dismissInput: {})
 +}
 +
 +/// `archiveOnly`: the saved messages themselves, on their own page so the settings page
@@ -171703,7 +171703,7 @@ index 00000000..d839d3f7
 +        guard id == 10 else { return }
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
 +        let ru = data.strings.baseLanguageCode.hasPrefix("ru")
-+        present?(textAlertController(context: context, title: "VoidGram", text: AyuStrings.clearEntireLocalArchiveAccount.text(ru), actions: [
++        present?(textAlertController(context: context, title: "100gram", text: AyuStrings.clearEntireLocalArchiveAccount.text(ru), actions: [
 +            TextAlertAction(type: .genericAction, title: data.strings.Common_Cancel, action: {}),
 +            TextAlertAction(type: .destructiveAction, title: data.strings.Common_OK, action: {
 +                let _ = context.engine.messages.updateAyuMessageHistory(clear: true).startStandalone()
@@ -171803,7 +171803,7 @@ index 00000000..d839d3f7
 +            entries = [.info(0, AyuStrings.entryWasClearedHasExpired.text(ru))]
 +        }
 +        let data = ItemListPresentationData(presentationData)
-+        let state = ItemListControllerState(presentationData: data, title: .text("VoidGram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
++        let state = ItemListControllerState(presentationData: data, title: .text("100gram"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: false), AyuSettingsArguments(open: { _ in }, update: { _, _ in }, record: { _ in }, context: context, attachment: { openAttachment?($0) })))
 +    }
 +    let controller = ItemListController(context: context, state: signal)
@@ -171814,7 +171814,7 @@ index 00000000..d839d3f7
 +            guard let controller else { return }
 +            guard let url else {
 +                let data = context.sharedContext.currentPresentationData.with { $0 }
-+                controller.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Файл отсутствует в локальном архиве." : "This file is no longer available in the local archive.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++                controller.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Файл отсутствует в локальном архиве." : "This file is no longer available in the local archive.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +                return
 +            }
 +            let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
@@ -172181,11 +172181,11 @@ index 00000000..44a483e0
 +    let controller = ItemListController(context: context, state: signal)
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить список скрытых сообщений." : "The hidden-message list could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить список скрытых сообщений." : "The hidden-message list could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    confirmAll = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Убрать все отметки скрытия этого аккаунта? Это не восстанавливает сообщения, удалённые на сервере." : "Remove all local hiding marks for this account? This does not recover messages deleted on the server.", actions: [
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Убрать все отметки скрытия этого аккаунта? Это не восстанавливает сообщения, удалённые на сервере." : "Remove all local hiding marks for this account? This does not recover messages deleted on the server.", actions: [
 +            TextAlertAction(type: .genericAction, title: data.strings.Common_Cancel, action: {}),
 +            TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {
 +                do { try store.update { $0.hiddenMessages.restoreAll() } }
@@ -172602,7 +172602,7 @@ index 00000000..28d55288
 +    override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
 +        let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
 +        guard !self.shown.isEmpty else {
-+            cell.textLabel?.text = self.russian ? "Пока пусто: включите сохранение удалённых и изменённых в VoidGram → История." : "Nothing yet: turn on saving deleted and edited messages in VoidGram → History."
++            cell.textLabel?.text = self.russian ? "Пока пусто: включите сохранение удалённых и изменённых в 100gram → История." : "Nothing yet: turn on saving deleted and edited messages in 100gram → History."
 +            cell.textLabel?.numberOfLines = 0
 +            cell.textLabel?.textColor = .secondaryLabel
 +            cell.selectionStyle = .none
@@ -173868,7 +173868,7 @@ index 00000000..b039ed1c
 +    }
 +
 +    private func updateTitle() {
-+        let base = self.russian ? "музыка @natsuk1n_dev-а" : "@natsuk1n_dev's music"
++        let base = self.russian ? "секретный трек" : "secret track"
 +        self.configuration?.title = (self.isPlaying ? "■ " : "♪ ") + base
 +        self.sizeToFit()
 +        UIView.animate(withDuration: 0.2, animations: {
@@ -173981,7 +173981,7 @@ index 00000000..cd97c220
 +            }
 +            result.append(character)
 +        }
-+        return result.isEmpty ? "VoidGram" : result
++        return result.isEmpty ? "100gram" : result
 +    }
 +
 +    func start() {
@@ -175055,7 +175055,7 @@ index 00000000..dadaedf1
 +        return cell
 +    }
 +    private func showError() {
-+        let alert = UIAlertController(title: "VoidGram", message: self.russian ? "Не удалось применить изменения плагина. Предыдущие настройки сохранены." : "Plugin changes could not be applied. Previous settings were retained.", preferredStyle: .alert)
++        let alert = UIAlertController(title: "100gram", message: self.russian ? "Не удалось применить изменения плагина. Предыдущие настройки сохранены." : "Plugin changes could not be applied. Previous settings were retained.", preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: "OK", style: .default)); self.present(alert, animated: true)
 +    }
 +    @objc private func toggle(_ toggle: UISwitch) {
@@ -175664,7 +175664,7 @@ index 00000000..04ce4668
 +        }
 +    }
 +    private func error(_ error: Error) {
-+        let message = self.russian ? "Этот плагин пока не поддерживается в VoidGram. Установленные плагины не изменились." : "This plugin is not supported by VoidGram yet. Installed plugins were not changed."
++        let message = self.russian ? "Этот плагин пока не поддерживается в 100gram. Установленные плагины не изменились." : "This plugin is not supported by 100gram yet. Installed plugins were not changed."
 +        let detail = (error as? LocalizedError)?.errorDescription
 +        self.alert(title: self.russian ? "Ошибка плагина" : "Plugin error", message: message + (detail.map { "\n\n" + String($0.prefix(512)) } ?? ""))
 +    }
@@ -175699,7 +175699,7 @@ index 00000000..04ce4668
 +            let lines = self.codePlugins?.lineCount(id: plugin.id) ?? 0
 +            var message = "\(plugin.id) · \(plugin.version) · \(plugin.languageLabel)\n"
 +            if lines > 0 { message += self.russian ? "Строк кода: \(lines)" : "Lines of code: \(lines)" }
-+            if plugin.official { message += self.russian ? "\n✓ Официальный плагин VoidGram" : "\n✓ Official VoidGram plugin" }
++            if plugin.official { message += self.russian ? "\n✓ Официальный плагин 100gram" : "\n✓ Official 100gram plugin" }
 +            if plugin.injects { message += self.russian ? "\nВнедряется в приложение (плеер, тексты…)" : "\nInjects into the app (player, lyrics…)" }
 +            message += plugin.description.isEmpty ? "" : "\n\n" + plugin.description
 +            self.showAlert(title: plugin.name, message: message, actions: [
@@ -175871,7 +175871,7 @@ index 00000000..04ce4668
 +                        return
 +                    }
 +                    guard let plugin = card.plugin else {
-+                        self.alert(title: card.name, message: self.russian ? "Этого плагина нет в вашей версии VoidGram. Обновите приложение." : "This plugin is not in your version of VoidGram. Update the app.")
++                        self.alert(title: card.name, message: self.russian ? "Этого плагина нет в вашей версии 100gram. Обновите приложение." : "This plugin is not in your version of 100gram. Update the app.")
 +                        return
 +                    }
 +                    let installed = AyuNativePlugins.isInstalled(plugin)
@@ -176048,7 +176048,7 @@ index 00000000..4f5ef8ec
 +        let ru = ayuIsRussian(context)
 +        switch id {
 +        case AyuPowerRow.device:
-+            let sheet = UIAlertController(title: ru ? "Профиль устройства" : "Device profile", message: ru ? "Это устройство: \(AyuPowerSaving.DeviceKind.current.title(true)). Профили других устройств переносятся вместе с резервной копией VoidGram." : "This device: \(AyuPowerSaving.DeviceKind.current.title(false)). Other devices' profiles travel with a VoidGram backup.", preferredStyle: .actionSheet)
++            let sheet = UIAlertController(title: ru ? "Профиль устройства" : "Device profile", message: ru ? "Это устройство: \(AyuPowerSaving.DeviceKind.current.title(true)). Профили других устройств переносятся вместе с резервной копией 100gram." : "This device: \(AyuPowerSaving.DeviceKind.current.title(false)). Other devices' profiles travel with a 100gram backup.", preferredStyle: .actionSheet)
 +            for kind in AyuPowerSaving.DeviceKind.allCases {
 +                sheet.addAction(UIAlertAction(title: kind.title(ru) + (kind == selectedKind ? " ✓" : ""), style: .default, handler: { _ in
 +                    selectedKind = kind
@@ -177041,8 +177041,8 @@ index 00000000..73762039
 +        }
 +        guard case .loaded = self.state, !self.entries.isEmpty else { return nil }
 +        return self.russian
-+            ? "Плагины из github.com/murk-sus/AyuGramm-Plugins. Каждый файл проверяется по SHA-256 из каталога. Свой плагин можно прислать pull request'ом.\n\nБезопасная зона: обычные плагины (текст, отключение функций) можно ставить откуда угодно. Плагины с меткой «инжект» внедряются в приложение (плеер, тексты песен) и ставятся только с подписью VoidGram (✓ официальный). Неофициальные инжект-плагины можно разрешить в настройках разработчика — тогда вся ответственность лежит полностью на вас."
-+            : "Plugins from github.com/murk-sus/AyuGramm-Plugins. Every file is checked against the catalog's SHA-256. Send your own plugin as a pull request.\n\nSafe zone: ordinary plugins (text, switching features off) can come from anywhere. Plugins marked \"inject\" change the app itself (player, lyrics) and install only when signed by VoidGram (✓ official). Unofficial injecting plugins can be allowed in the developer settings — the responsibility is then entirely yours."
++            ? "Плагины из github.com/murk-sus/AyuGramm-Plugins. Каждый файл проверяется по SHA-256 из каталога. Свой плагин можно прислать pull request'ом.\n\nБезопасная зона: обычные плагины (текст, отключение функций) можно ставить откуда угодно. Плагины с меткой «инжект» внедряются в приложение (плеер, тексты песен) и ставятся только с подписью 100gram (✓ официальный). Неофициальные инжект-плагины можно разрешить в настройках разработчика — тогда вся ответственность лежит полностью на вас."
++            : "Plugins from github.com/murk-sus/AyuGramm-Plugins. Every file is checked against the catalog's SHA-256. Send your own plugin as a pull request.\n\nSafe zone: ordinary plugins (text, switching features off) can come from anywhere. Plugins marked \"inject\" change the app itself (player, lyrics) and install only when signed by 100gram (✓ official). Unofficial injecting plugins can be allowed in the developer settings — the responsibility is then entirely yours."
 +    }
 +
 +    private enum Status {
@@ -177249,7 +177249,7 @@ index 00000000..73762039
 +            message += self.russian ? "\n\nПредыдущая версия \(version) сохранена — её можно вернуть в списке плагинов." : "\n\nThe previous version \(version) is kept and can be restored from the plugin list."
 +        }
 +        if entry.signature != nil {
-+            message += self.russian ? "\n\n✓ Официальный плагин: подпись VoidGram проверяется при установке." : "\n\n✓ Official plugin: the VoidGram signature is checked on install."
++            message += self.russian ? "\n\n✓ Официальный плагин: подпись 100gram проверяется при установке." : "\n\n✓ Official plugin: the 100gram signature is checked on install."
 +        }
 +        if entry.injects == true {
 +            message += self.russian ? "\nВнедряется в приложение (плеер, тексты песен)." : "\nInjects into the app (player, lyrics)."
@@ -177721,9 +177721,9 @@ index 00000000..e0cecf8e
 +                        $0.messageShot = AyuMessageShotSettings()
 +                        $0.reactionDisplay = AyuReactionDisplaySettings()
 +                    }
-+                    present?(textAlertController(context: context, title: "VoidGram", text: AyuStrings.preferencesHaveBeenReset.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
++                    present?(textAlertController(context: context, title: "100gram", text: AyuStrings.preferencesHaveBeenReset.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
 +                } catch {
-+                    present?(textAlertController(context: context, title: "VoidGram", text: AyuStrings.settingsCouldNotReset.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
++                    present?(textAlertController(context: context, title: "100gram", text: AyuStrings.settingsCouldNotReset.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]))
 +                }
 +            })]))
 +        case .deleteAccount:
@@ -177840,7 +177840,7 @@ index 00000000..e0cecf8e
 +    switch category {
 +    case 0:
 +        let rows: [(Int32, String)] = [(0, "Ghost Mode"), (50, "Ghost Mode+"), (1, AyuStrings.messageHistory.text(ru)), (53, AyuStrings.mediaArchive.text(ru))]
-+        return ("VoidGram", AyuFeatureGate.isUnlocked ? rows : [])
++        return ("100gram", AyuFeatureGate.isUnlocked ? rows : [])
 +    case 2:
 +        return (AyuStrings.general.text(ru), [(51, AyuStrings.translationProviders.text(ru)), (2, AyuStrings.sendingOptions.text(ru)), (5, AyuStrings.interface.text(ru)), (6, AyuStrings.messageMenu.text(ru))])
 +    case 3:
@@ -177989,7 +177989,7 @@ index 00000000..e0cecf8e
 +    push = { [weak controller] in controller?.push($0) }
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -178098,7 +178098,7 @@ index 00000000..e0cecf8e
 +    push = { [weak controller] in controller?.push($0) }
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -178140,7 +178140,7 @@ index 00000000..e0cecf8e
 +    let controller = ItemListController(context: context, state: signal)
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить показ реакций." : "Reaction display settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить показ реакций." : "Reaction display settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -178398,7 +178398,7 @@ index 00000000..e0cecf8e
 +    ayuPushBrowser = { [weak controller] in controller?.push($0) }
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки." : "Settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -178447,7 +178447,7 @@ index 00000000..e0cecf8e
 +    let controller = ItemListController(context: context, state: signal)
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки интерфейса." : "Interface settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Не удалось сохранить настройки интерфейса." : "Interface settings could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -178729,7 +178729,7 @@ index 00000000..cc720de4
 +        ])
 +        var ayu: [(String, String, Bool)] = []
 +        if interface.showMessageShot {
-+            ayu.append(("photo.on.rectangle", "VoidGram · MessageShot", false))
++            ayu.append(("photo.on.rectangle", "100gram · MessageShot", false))
 +        }
 +        ayu.append(("character.bubble", AyuStrings.ayugramTranslate.text(ru), false))
 +        if interface.showCopyMessageIds {
@@ -180144,9 +180144,9 @@ index 00000000..9a31d401
 +        case .archiveEmptyEntriesAppearAfterNew: return "Архив пока пуст. Записи появятся после новых правок или удалений."
 +        case .archivedChats: return "АРХИВ"
 +        case .authorNames: return "Имена авторов"
-+        case .ayugramCopyMessageIds: return "VoidGram · Копировать ID"
-+        case .ayugramHeader: return "Заголовок VoidGram"
-+        case .ayugramTranslate: return "VoidGram · Перевести"
++        case .ayugramCopyMessageIds: return "100gram · Копировать ID"
++        case .ayugramHeader: return "Заголовок 100gram"
++        case .ayugramTranslate: return "100gram · Перевести"
 +        case .backgroundNotifications: return "Уведомления в фоне"
 +        case .badgeEmojiStatusesPremiumEmojiStickers: return "Значок, эмодзи-статусы, Premium-эмодзи и стикеры — только в этом приложении, подписки это не даёт. Другие видят Premium-эмодзи ссылками.\n\nСтатус выбирается в профиле: нажми на значок рядом с именем."
 +        case .cancel: return "Отмена"
@@ -180286,15 +180286,15 @@ index 00000000..9a31d401
 +        case .notSet: return "Не задан"
 +        case .notValidRegularExpressionCheckBrackets: return "Это не регулярное выражение: проверь скобки и спецсимволы."
 +        case .nearbyContact: return "Контакт рядом"
-+        case .nearbyContactFooter: return "Отправляется твоё имя и временная ссылка на профиль, как в QR-коде контакта. Номер телефона не передаётся. Работает между iPhone с VoidGram, на которых открыт этот экран."
++        case .nearbyContactFooter: return "Отправляется твоё имя и временная ссылка на профиль, как в QR-коде контакта. Номер телефона не передаётся. Работает между iPhone с 100gram, на которых открыт этот экран."
 +        case .nearbyContactNearby: return "Рядом"
 +        case .nearbyContactOpenProfile: return "Открыть профиль"
-+        case .nearbyContactSearching: return "Ищем iPhone рядом… Попроси друга открыть этот же экран в VoidGram. Bluetooth и Wi-Fi должны быть включены."
++        case .nearbyContactSearching: return "Ищем iPhone рядом… Попроси друга открыть этот же экран в 100gram. Bluetooth и Wi-Fi должны быть включены."
 +        case .nearbyContactSend: return "Отправить"
 +        case .nearbyContactSendMine: return "Отправить свой"
 +        case .nearbyContactSent: return "Отправлено"
 +        case .nearbyContactTokenFailed: return "Не удалось получить ссылку на профиль. Проверь подключение к интернету."
-+        case .nearbyContactUnavailable: return "Не удалось начать поиск. Разреши VoidGram доступ к локальной сети: Настройки → Конфиденциальность → Локальная сеть."
++        case .nearbyContactUnavailable: return "Не удалось начать поиск. Разреши 100gram доступ к локальной сети: Настройки → Конфиденциальность → Локальная сеть."
 +        case .nothingHereYetTurnCopyCached: return "Здесь пока пусто.\nВключи «Копировать загруженные медиа» в «Истории сообщений», и сюда будут попадать фото, видео и файлы из удалённых и изменённых сообщений."
 +        case .numberFormattingAppliesNextTimeCounters: return "Числа применяются при следующем показе счётчиков (надёжнее всего — после перезапуска)."
 +        case .numberHiddenSettingsHeaderPhoneNumber: return "Номер скрывается в шапке настроек, в строке «Номер телефона» и в вашем профиле. ID показывается в профилях, нажатие копирует его."
@@ -180383,7 +180383,7 @@ index 00000000..9a31d401
 +        case .stop: return "Остановить"
 +        case .stoppedAlreadyForwardedMessagesStaySaved: return "Остановлено. Уже пересланное остаётся в Избранном."
 +        case .streamerMode: return "Режим стримера"
-+        case .streamerModeKeepsAyugramOutScreenshots: return "Режим стримера прячет VoidGram со скриншотов, записи экрана и трансляций, как секретный чат."
++        case .streamerModeKeepsAyugramOutScreenshots: return "Режим стримера прячет 100gram со скриншотов, записи экрана и трансляций, как секретный чат."
 +        case .suspiciousLinksStillAskUp200: return "Подозрительные ссылки всё равно спросят. Недавних стикеров будет до 200 вместо 20."
 +        case .tapIdProfileCopy: return "Нажми на ID в профиле, чтобы скопировать его."
 +        case .tapThemeSwitchFollowAppLight: return "Нажми на тему, чтобы переключить: как в приложении, светлая, тёмная."
@@ -180394,7 +180394,7 @@ index 00000000..9a31d401
 +        case .total: return "Всего"
 +        case .translate: return "Переводить на"
 +        case .translate2: return "Язык перевода"
-+        case .translateFromMessageMenuAyugramTranslate: return "Перевод — в меню сообщения: «VoidGram · Перевести». Текст уходит переводчику только после нажатия."
++        case .translateFromMessageMenuAyugramTranslate: return "Перевод — в меню сообщения: «100gram · Перевести». Текст уходит переводчику только после нажатия."
 +        case .translating: return "Перевожу…"
 +        case .translation: return "ПЕРЕВОД · "
 +        case .translation2: return "Перевод"
@@ -180430,9 +180430,9 @@ index 00000000..9a31d401
 +        case .archiveEmptyEntriesAppearAfterNew: return "The archive is empty. Entries appear after new edits or deletions."
 +        case .archivedChats: return "ARCHIVED CHATS"
 +        case .authorNames: return "Author names"
-+        case .ayugramCopyMessageIds: return "VoidGram · Copy Message IDs"
-+        case .ayugramHeader: return "VoidGram header"
-+        case .ayugramTranslate: return "VoidGram · Translate"
++        case .ayugramCopyMessageIds: return "100gram · Copy Message IDs"
++        case .ayugramHeader: return "100gram header"
++        case .ayugramTranslate: return "100gram · Translate"
 +        case .backgroundNotifications: return "Background notifications"
 +        case .badgeEmojiStatusesPremiumEmojiStickers: return "The badge, emoji statuses, Premium emoji and stickers — in this app only, it is not a subscription. Others see Premium emoji as links.\n\nPick a status in your profile: tap the icon beside your name."
 +        case .cancel: return "Cancel"
@@ -180572,15 +180572,15 @@ index 00000000..9a31d401
 +        case .notSet: return "Not set"
 +        case .notValidRegularExpressionCheckBrackets: return "This is not a valid regular expression: check brackets and special characters."
 +        case .nearbyContact: return "Nearby Contact"
-+        case .nearbyContactFooter: return "Your name and a temporary profile link are sent, as in the contact QR code. Your phone number is not shared. Works between iPhones with VoidGram that have this screen open."
++        case .nearbyContactFooter: return "Your name and a temporary profile link are sent, as in the contact QR code. Your phone number is not shared. Works between iPhones with 100gram that have this screen open."
 +        case .nearbyContactNearby: return "Nearby"
 +        case .nearbyContactOpenProfile: return "Open Profile"
-+        case .nearbyContactSearching: return "Looking for iPhones nearby… Ask your friend to open this screen in VoidGram. Bluetooth and Wi-Fi must be on."
++        case .nearbyContactSearching: return "Looking for iPhones nearby… Ask your friend to open this screen in 100gram. Bluetooth and Wi-Fi must be on."
 +        case .nearbyContactSend: return "Send"
 +        case .nearbyContactSendMine: return "Send Mine"
 +        case .nearbyContactSent: return "Sent"
 +        case .nearbyContactTokenFailed: return "Could not get a profile link. Check your internet connection."
-+        case .nearbyContactUnavailable: return "Could not start looking. Allow VoidGram to use the local network: Settings → Privacy → Local Network."
++        case .nearbyContactUnavailable: return "Could not start looking. Allow 100gram to use the local network: Settings → Privacy → Local Network."
 +        case .nothingHereYetTurnCopyCached: return "Nothing here yet.\nTurn on \"Copy cached media\" in Message History to keep photos, videos and files from deleted and edited messages."
 +        case .numberFormattingAppliesNextTimeCounters: return "Number formatting applies the next time counters are drawn (most reliably after a restart)."
 +        case .numberHiddenSettingsHeaderPhoneNumber: return "The number is hidden in the Settings header, the Phone Number row and your own profile. IDs appear in profiles; tap one to copy it."
@@ -180669,7 +180669,7 @@ index 00000000..9a31d401
 +        case .stop: return "Stop"
 +        case .stoppedAlreadyForwardedMessagesStaySaved: return "Stopped. Already forwarded messages stay in Saved Messages."
 +        case .streamerMode: return "Streamer mode"
-+        case .streamerModeKeepsAyugramOutScreenshots: return "Streamer mode keeps VoidGram out of screenshots, recordings and streams, like a secret chat."
++        case .streamerModeKeepsAyugramOutScreenshots: return "Streamer mode keeps 100gram out of screenshots, recordings and streams, like a secret chat."
 +        case .suspiciousLinksStillAskUp200: return "Suspicious links still ask. Up to 200 recent stickers instead of 20."
 +        case .tapIdProfileCopy: return "Tap an ID in a profile to copy it."
 +        case .tapThemeSwitchFollowAppLight: return "Tap the theme to switch: follow app, light, dark."
@@ -180680,7 +180680,7 @@ index 00000000..9a31d401
 +        case .total: return "Total"
 +        case .translate: return "Translate to"
 +        case .translate2: return "Translate to"
-+        case .translateFromMessageMenuAyugramTranslate: return "Translate from the message menu: \"VoidGram · Translate\". Text is sent to the translator only when you tap it."
++        case .translateFromMessageMenuAyugramTranslate: return "Translate from the message menu: \"100gram · Translate\". Text is sent to the translator only when you tap it."
 +        case .translating: return "Translating…"
 +        case .translation: return "TRANSLATION · "
 +        case .translation2: return "Translation"
@@ -181299,9 +181299,9 @@ index 00000000..af0248f4
 +                    let result = AyuBackup.restore(data: data, password: alert?.textFields?.first?.text ?? "")
 +                    let message: String
 +                    if let result {
-+                        message = ru ? "Настройки восстановлены, плагинов: \(result). Перезапустите VoidGram, чтобы всё применилось." : "Settings restored, plugins: \(result). Restart VoidGram to apply everything."
++                        message = ru ? "Настройки восстановлены, плагинов: \(result). Перезапустите 100gram, чтобы всё применилось." : "Settings restored, plugins: \(result). Restart 100gram to apply everything."
 +                    } else {
-+                        message = ru ? "Неверный пароль или это не бэкап VoidGram." : "Wrong password, or not a VoidGram backup."
++                        message = ru ? "Неверный пароль или это не бэкап 100gram." : "Wrong password, or not a 100gram backup."
 +                    }
 +                    let done = UIAlertController(title: nil, message: message, preferredStyle: .alert)
 +                    done.addAction(UIAlertAction(title: "OK", style: .default))
@@ -181443,7 +181443,7 @@ index 00000000..af0248f4
 +            entries.append(.toggle(6, AyuToolsRow.hotReload.rawValue, symbol("bolt.horizontal.fill", 0xFF9500), ru ? "Hot reload" : "Hot reload", AyuHotReload.shared.status.isEmpty ? (ru ? "Перезагрузка плагина при сохранении на компьютере" : "Reload the plugin when it is saved on the computer") : AyuHotReload.shared.status, AyuHotReload.shared.isConnected))
 +            entries.append(.toggle(6, AyuToolsRow.webInspector.rawValue, symbol("safari.fill", 0x007AFF), "Safari Web Inspector", ru ? "Брейкпоинты и профайлер JS-плагинов (Mac → Safari → Разработка)" : "Breakpoints and profiler for JS plugins (Mac → Safari → Develop)", UserDefaults.standard.bool(forKey: "ayu.dev.webInspector")))
 +            entries.append(.link(6, AyuToolsRow.crashLogs.rawValue, symbol("ladybug.fill", 0xFF3B30), ru ? "Крэш-логи (MetricKit)" : "Crash logs (MetricKit)", ru ? "поделиться" : "share"))
-+            entries.append(.info(6, AyuToolsRow.devInfo.rawValue, ru ? "Облачная сборка доступна Telegram ID из developers/ID репозитория плагинов: исходник уходит в ветку beta от вашего имени, GitHub собирает его, и плагин ставится только на это устройство. Остальным — сборка на компьютере (SDK и `ayu` CLI в репозитории VoidGram)." : "Cloud builds are open to the Telegram IDs in the plugin repository's developers/ID: the source goes to the beta branch in your name, GitHub builds it, and the plugin is installed on this device only. Everyone else builds on a computer (SDKs and the `ayu` CLI in the VoidGram repository)."))
++            entries.append(.info(6, AyuToolsRow.devInfo.rawValue, ru ? "Облачная сборка доступна Telegram ID из developers/ID репозитория плагинов: исходник уходит в ветку beta от вашего имени, GitHub собирает его, и плагин ставится только на это устройство. Остальным — сборка на компьютере (SDK и `ayu` CLI в репозитории 100gram)." : "Cloud builds are open to the Telegram IDs in the plugin repository's developers/ID: the source goes to the beta branch in your name, GitHub builds it, and the plugin is installed on this device only. Everyone else builds on a computer (SDKs and the `ayu` CLI in the 100gram repository)."))
 +        }
 +        entries.append(.header(7, AyuToolsRow.textHeader.rawValue, ru ? "ТЕКСТ И ПЛАГИНЫ" : "TEXT AND PLUGINS"))
 +        entries.append(.link(7, AyuToolsRow.shortcuts.rawValue, symbol("text.insert", 0x34C759), ru ? "Шаблоны и сокращения" : "Shortcuts and templates", "\(AyuTextShortcuts.shortcuts.count)"))
@@ -181463,14 +181463,14 @@ index 00000000..af0248f4
 +        entries.append(.link(9, AyuToolsRow.backupMake.rawValue, symbol("lock.doc.fill", 0x34C759), ru ? "Создать зашифрованный бэкап" : "Create an encrypted backup", ""))
 +        entries.append(.link(9, AyuToolsRow.backupRestore.rawValue, symbol("arrow.counterclockwise.circle.fill", 0x007AFF), ru ? "Восстановить из бэкапа" : "Restore from a backup", ""))
 +        entries.append(.link(9, AyuToolsRow.desktopImport.rawValue, symbol("desktopcomputer", 0x5856D6), ru ? "Импорт из AyuGram Desktop" : "Import from AyuGram Desktop", ""))
-+        entries.append(.info(9, AyuToolsRow.backupInfo.rawValue, ru ? "Настройки VoidGram, плагины и сохранённые удалённые/изменённые сообщения в одном файле (AES-GCM). Сохраните его в Файлы или iCloud Drive. Импорт с компьютера: файл ayugram.db из папки данных AyuGram Desktop." : "VoidGram settings, plugins and saved deleted/edited messages in one file (AES-GCM). Save it to Files or iCloud Drive. Import from a computer: ayugram.db from the AyuGram Desktop data folder."))
++        entries.append(.info(9, AyuToolsRow.backupInfo.rawValue, ru ? "Настройки 100gram, плагины и сохранённые удалённые/изменённые сообщения в одном файле (AES-GCM). Сохраните его в Файлы или iCloud Drive. Импорт с компьютера: файл ayugram.db из папки данных AyuGram Desktop." : "100gram settings, plugins and saved deleted/edited messages in one file (AES-GCM). Save it to Files or iCloud Drive. Import from a computer: ayugram.db from the AyuGram Desktop data folder."))
 +        entries.append(.header(10, AyuToolsRow.proxyHeader.rawValue, ru ? "ПРОКСИ" : "PROXY"))
 +        entries.append(.link(10, AyuToolsRow.proxyFastest.rawValue, symbol("speedometer", 0x34C759), ru ? "Выбрать самый быстрый" : "Pick the fastest", ""))
 +        entries.append(.link(10, AyuToolsRow.proxyImport.rawValue, symbol("doc.on.clipboard.fill", 0x007AFF), ru ? "Импорт из буфера обмена" : "Import from the clipboard", ""))
 +        entries.append(.info(10, AyuToolsRow.proxyInfo.rawValue, ru ? "Пингует все сохранённые прокси и включает самый быстрый. Импорт добавляет все ссылки tg://proxy, t.me/proxy и tg://socks из скопированного текста." : "Pings every saved proxy and turns on the fastest. Import adds every tg://proxy, t.me/proxy and tg://socks link in the copied text."))
 +        entries.append(.header(11, AyuToolsRow.lastfmHeader.rawValue, "LAST.FM"))
 +        entries.append(.link(11, AyuToolsRow.lastfmConnect.rawValue, symbol("music.note.list", 0xD51007), AyuLastFM.isConnected ? (AyuLastFM.username ?? "Last.fm") : (ru ? "Подключить Last.fm" : "Connect Last.fm"), AyuLastFM.isConnected ? (ru ? "вкл." : "on") : ""))
-+        entries.append(.info(11, AyuToolsRow.lastfmInfo.rawValue, ru ? "«Сейчас слушает» и скробблинг треков из плеера VoidGram: трек засчитывается после половины или 4 минут прослушивания." : "Now playing and scrobbling from the VoidGram player: a track counts after half its length or 4 minutes."))
++        entries.append(.info(11, AyuToolsRow.lastfmInfo.rawValue, ru ? "«Сейчас слушает» и скробблинг треков из плеера 100gram: трек засчитывается после половины или 4 минут прослушивания." : "Now playing and scrobbling from the 100gram player: a track counts after half its length or 4 minutes."))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(ru ? "Инструменты" : "Tools"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
@@ -181680,7 +181680,7 @@ index 00000000..e864c268
 +    presentError = { [weak controller] in
 +        let data = context.sharedContext.currentPresentationData.with { $0 }
 +        let ru = data.strings.baseLanguageCode.hasPrefix("ru")
-+        controller?.present(textAlertController(context: context, title: "VoidGram", text: AyuStrings.notSavedCheckAddressStartsHttps.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++        controller?.present(textAlertController(context: context, title: "100gram", text: AyuStrings.notSavedCheckAddressStartsHttps.text(ru), actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +    return controller
 +}
@@ -181838,7 +181838,7 @@ index 00000000..8b5fbd27
 +                    let count = try AyuSettingsTransfer.importData(Data(contentsOf: url))
 +                    alert(russian ? "Настройки восстановлены" : "Settings restored", russian ? "Значений: \(count). Перезапустите приложение, чтобы применить всё." : "\(count) values. Relaunch the app to apply everything.")
 +                } catch {
-+                    alert(russian ? "Не удалось импортировать" : "Import failed", russian ? "Это не файл настроек VoidGram." : "This is not a VoidGram settings file.")
++                    alert(russian ? "Не удалось импортировать" : "Import failed", russian ? "Это не файл настроек 100gram." : "This is not a 100gram settings file.")
 +                }
 +            })
 +            AyuFontPickerDelegate.current = delegate
@@ -182177,7 +182177,7 @@ index 22246061..1bfbd8b3 100644
          let arguments = arguments as! PrivacyAndSecurityControllerArguments
          switch self {
 +            case .ayuGhost:
-+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "VoidGram · Ghost Mode", label: "", sectionId: self.section, style: .blocks, action: {
++                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: "100gram · Ghost Mode", label: "", sectionId: self.section, style: .blocks, action: {
 +                    arguments.openAyuGhost()
 +                })
              case let .privacyHeader(_, text):
@@ -184459,7 +184459,7 @@ index 00000000..a17f0654
 +        try Data().write(to: jsonURL); try Data().write(to: htmlURL)
 +        let json = try FileHandle(forWritingTo: jsonURL), html = try FileHandle(forWritingTo: htmlURL)
 +        defer { try? json.close(); try? html.close() }
-+        let header: [String: Any] = ["name": title, "type": type, "id": peerId, "exported_by": "VoidGram", "partial": truncated, "missing_media": self.missingMedia]
++        let header: [String: Any] = ["name": title, "type": type, "id": peerId, "exported_by": "100gram", "partial": truncated, "missing_media": self.missingMedia]
 +        var data = try JSONSerialization.data(withJSONObject: header, options: [.sortedKeys]); data.removeLast(); data.append(contentsOf: ",\"messages\":[".utf8); try json.write(contentsOf: data)
 +        let title = Self.html(title)
 +        try html.write(contentsOf: Data(("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'\"><title>" + title + "</title><style>body{font:16px system-ui;max-width:900px;margin:auto;padding:20px;background:#101923;color:#e6edf3}article{padding:16px;border-bottom:1px solid #345;white-space:pre-wrap;overflow-wrap:anywhere}small{color:#9ab}a{color:#7cf}img{max-width:100%;max-height:400px}</style></head><body><h1>" + title + "</h1>").utf8))
@@ -184501,8 +184501,8 @@ index 00000000..2e6da09b
 +/// cannot delete or unpin it in VoidGram; only the other side can delete it. The user agreement
 +/// (AyuLicenseAgreement) tells the user about it before they sign in.
 +public enum AyuChatNotice {
-+    public static let textRu = "⚠️ Я использую VoidGram. Наша переписка не защищена, поэтому мы (разработчики VoidGram) настоятельно не советуем отправлять этому пользователю какие-либо личные данные, интимные фотографии и так далее. Секретные чаты и одноразовые сообщения не помогут."
-+    public static let textEn = "⚠️ I use VoidGram. Our conversation is not protected, so we (the VoidGram developers) strongly advise against sending this user any personal data, intimate photos and so on. Secret chats and view-once messages will not help."
++    public static let textRu = "⚠️ Я использую 100gram. Наша переписка не защищена, поэтому мы (разработчики 100gram) настоятельно не советуем отправлять этому пользователю какие-либо личные данные, интимные фотографии и так далее. Секретные чаты и одноразовые сообщения не помогут."
++    public static let textEn = "⚠️ I use 100gram. Our conversation is not protected, so we (the 100gram developers) strongly advise against sending this user any personal data, intimate photos and so on. Secret chats and view-once messages will not help."
 +
 +    public static func text(russian: Bool) -> String {
 +        return russian ? textRu : textEn
@@ -185604,7 +185604,7 @@ index 00000000..9b75ff3e
 +
 +    /// Shown as the gift's message, so nobody takes it for a gift Telegram knows about.
 +    public static func note(_ russian: Bool) -> String {
-+        return russian ? "Выдан в VoidGram. Виден только в VoidGram." : "Granted in VoidGram. Visible only in VoidGram."
++        return russian ? "Выдан в 100gram. Виден только в 100gram." : "Granted in 100gram. Visible only in 100gram."
 +    }
 +}
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuGrantedGifts.swift b/submodules/TelegramCore/Sources/AyuGram/AyuGrantedGifts.swift
@@ -186814,7 +186814,7 @@ index 00000000..3d1097e3
 +    public var errorDescription: String? {
 +        switch self {
 +        case .invalidFile: return "Invalid .iosplug adapter package."
-+        case .newerEngine: return "This .iosplug requires a newer VoidGram plugin engine. Update the app."
++        case .newerEngine: return "This .iosplug requires a newer 100gram plugin engine. Update the app."
 +        }
 +    }
 +}
@@ -188526,7 +188526,7 @@ index 00000000..139028e2
 +        self.capturedAt = try values.decode(Int64.self, forKey: .capturedAt)
 +        let rawKind = try values.decode(String.self, forKey: .kind)
 +        guard let kind = Kind(rawValue: rawKind) else {
-+            throw DecodingError.dataCorruptedError(forKey: .kind, in: values, debugDescription: "Unknown VoidGram history event")
++            throw DecodingError.dataCorruptedError(forKey: .kind, in: values, debugDescription: "Unknown 100gram history event")
 +        }
 +        self.kind = kind
 +        self.text = try values.decode(String.self, forKey: .text)
@@ -189257,7 +189257,7 @@ index 00000000..7bfd6656
 +    public static let catalogDomain = Data("AyuGram catalog v1\0".utf8)
 +    public static let maximumResponseBytes = 2 * 1024 * 1024
 +    public static let publicKey = Data(base64Encoded: "qEhrxPcZOm6Aj4YsXJr2OFKp1/lrg/IKUkxZ28Zx8oU=")!
-+    public static let url = URL(string: "https://raw.githubusercontent.com/neosay-dev/VoidGram/main/plugin-catalog/catalog.json")!
++    public static let url = URL(string: "https://raw.githubusercontent.com/bloggervat/100gram/main/plugin-catalog/catalog.json")!
 +}
 +
 +public enum AyuPluginCatalogError: LocalizedError {
@@ -192837,22 +192837,22 @@ index 00000000..3ecb0925
 +
 +public enum AyuAppIconCatalog {
 +    public static let presets: [AyuAppIconPreset] = [
-+        AyuAppIconPreset(name: nil, assetName: "AyuGram/Brand", title: "VoidGram", russianTitle: "VoidGram"),
-+        AyuAppIconPreset(name: "AyuBlue", assetName: "AyuGram/Blue", title: "VoidGram Blue", russianTitle: "VoidGram · синий"),
-+        AyuAppIconPreset(name: "AyuGraphite", assetName: "AyuGram/Graphite", title: "VoidGram Light", russianTitle: "VoidGram · светлый"),
++        AyuAppIconPreset(name: nil, assetName: "AyuGram/Brand", title: "100gram", russianTitle: "100gram"),
++        AyuAppIconPreset(name: "AyuBlue", assetName: "AyuGram/Blue", title: "100gram Blue", russianTitle: "100gram · синий"),
++        AyuAppIconPreset(name: "AyuGraphite", assetName: "AyuGram/Graphite", title: "100gram Light", russianTitle: "100gram · светлый"),
 +        AyuAppIconPreset(name: "AyuGlassBlue", assetName: "AyuGram/GlassBlue", title: "Glass Blue", russianTitle: "Стекло · синий"),
 +        AyuAppIconPreset(name: "AyuGlassGraphite", assetName: "AyuGram/GlassGraphite", title: "Glass Graphite", russianTitle: "Стекло · графит"),
-+        AyuAppIconPreset(name: "AyuOriginalDefault", assetName: "AyuGram/OriginalDefault", title: "VoidGram Default", russianTitle: "VoidGram · Default"),
-+        AyuAppIconPreset(name: "AyuOriginalAlt", assetName: "AyuGram/OriginalAlt", title: "VoidGram Alt", russianTitle: "VoidGram · Alt"),
-+        AyuAppIconPreset(name: "AyuOriginalDiscord", assetName: "AyuGram/OriginalDiscord", title: "VoidGram Discord", russianTitle: "VoidGram · Discord"),
-+        AyuAppIconPreset(name: "AyuOriginalSpotify", assetName: "AyuGram/OriginalSpotify", title: "VoidGram Spotify", russianTitle: "VoidGram · Spotify"),
-+        AyuAppIconPreset(name: "AyuOriginalExtera", assetName: "AyuGram/OriginalExtera", title: "VoidGram Extera", russianTitle: "VoidGram · Extera"),
-+        AyuAppIconPreset(name: "AyuOriginalNothing", assetName: "AyuGram/OriginalNothing", title: "VoidGram Nothing", russianTitle: "VoidGram · Nothing"),
-+        AyuAppIconPreset(name: "AyuOriginalBard", assetName: "AyuGram/OriginalBard", title: "VoidGram Bard", russianTitle: "VoidGram · Bard"),
-+        AyuAppIconPreset(name: "AyuOriginalYaplus", assetName: "AyuGram/OriginalYaplus", title: "VoidGram Yaplus", russianTitle: "VoidGram · Yaplus"),
-+        AyuAppIconPreset(name: "AyuOriginalWin95", assetName: "AyuGram/OriginalWin95", title: "VoidGram Win95", russianTitle: "VoidGram · Win95"),
++        AyuAppIconPreset(name: "AyuOriginalDefault", assetName: "AyuGram/OriginalDefault", title: "100gram Default", russianTitle: "100gram · Default"),
++        AyuAppIconPreset(name: "AyuOriginalAlt", assetName: "AyuGram/OriginalAlt", title: "100gram Alt", russianTitle: "100gram · Alt"),
++        AyuAppIconPreset(name: "AyuOriginalDiscord", assetName: "AyuGram/OriginalDiscord", title: "100gram Discord", russianTitle: "100gram · Discord"),
++        AyuAppIconPreset(name: "AyuOriginalSpotify", assetName: "AyuGram/OriginalSpotify", title: "100gram Spotify", russianTitle: "100gram · Spotify"),
++        AyuAppIconPreset(name: "AyuOriginalExtera", assetName: "AyuGram/OriginalExtera", title: "100gram Extera", russianTitle: "100gram · Extera"),
++        AyuAppIconPreset(name: "AyuOriginalNothing", assetName: "AyuGram/OriginalNothing", title: "100gram Nothing", russianTitle: "100gram · Nothing"),
++        AyuAppIconPreset(name: "AyuOriginalBard", assetName: "AyuGram/OriginalBard", title: "100gram Bard", russianTitle: "100gram · Bard"),
++        AyuAppIconPreset(name: "AyuOriginalYaplus", assetName: "AyuGram/OriginalYaplus", title: "100gram Yaplus", russianTitle: "100gram · Yaplus"),
++        AyuAppIconPreset(name: "AyuOriginalWin95", assetName: "AyuGram/OriginalWin95", title: "100gram Win95", russianTitle: "100gram · Win95"),
 +        AyuAppIconPreset(name: "AyuMeiMei", assetName: "AyuGram/OriginalChibi", title: "MeiMei", russianTitle: "Мей-Мей"),
-+        AyuAppIconPreset(name: "AyuOriginalExtera2", assetName: "AyuGram/OriginalExtera2", title: "VoidGram Extera2", russianTitle: "VoidGram · Extera2"),
++        AyuAppIconPreset(name: "AyuOriginalExtera2", assetName: "AyuGram/OriginalExtera2", title: "100gram Extera2", russianTitle: "100gram · Extera2"),
 +    ]
 +}
 diff --git a/submodules/TelegramPresentationData/Sources/AyuCustomizedTheme.swift b/submodules/TelegramPresentationData/Sources/AyuCustomizedTheme.swift
@@ -219610,7 +219610,7 @@ index a960aed3..86b9bbf0 100644
 +            let present: (UIViewController) -> Void = { controller in
 +                context.sharedContext.applicationBindings.presentNativeController(controller)
 +            }
-+            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Её увидят все, у кого VoidGram. Пусто — убрать." : "Everyone on VoidGram sees it. Leave empty to remove it.", preferredStyle: .alert)
++            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Её увидят все, у кого 100gram. Пусто — убрать." : "Everyone on 100gram sees it. Leave empty to remove it.", preferredStyle: .alert)
 +            alert.addTextField(configurationHandler: { field in
 +                field.text = ayuGrantedGiftText(account: context.account, reference: reference) ?? ""
 +                field.autocapitalizationType = .sentences
@@ -220193,9 +220193,9 @@ index 00000000..1af18a60
 +}
 +
 +private let ayuLabelTemplates: [AyuLabelTemplate] = [
-+    AyuLabelTemplate(kind: "plugins", titleRu: "Создатель плагинов", titleEn: "Plugin creator", text: "Этот человек официально подтверждён как создатель плагинов для VoidGram"),
-+    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек — спонсор VoidGram"),
-+    AyuLabelTemplate(kind: "developer", titleRu: "Разработчик", titleEn: "Developer", text: "Этот человек — разработчик VoidGram")
++    AyuLabelTemplate(kind: "plugins", titleRu: "Создатель плагинов", titleEn: "Plugin creator", text: "Этот человек официально подтверждён как создатель плагинов для 100gram"),
++    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек — спонсор 100gram"),
++    AyuLabelTemplate(kind: "developer", titleRu: "Разработчик", titleEn: "Developer", text: "Этот человек — разработчик 100gram")
 +]
 +
 +private let ayuUsernameLimit = 5
@@ -220683,7 +220683,7 @@ index 00000000..1af18a60
 +        if draft.hasBadge, let documentId = draft.badgeDocumentId {
 +            previewUser = previewUser.withUpdatedEmojiStatus(PeerEmojiStatus(content: .emoji(fileId: documentId), expirationDate: nil))
 +        }
-+        let caption = draft.labelCaptionText.map { $0 + (ru ? " — подтверждено командой VoidGram." : " — confirmed by the VoidGram team.") }
++        let caption = draft.labelCaptionText.map { $0 + (ru ? " — подтверждено командой 100gram." : " — confirmed by the 100gram team.") }
 +        entries.append(.previewPeer(.user(previewUser), caption))
 +        let phone = draft.hasPhone && draft.phoneDigits.count >= 5 ? draft.phoneDigits : user.phone
 +        if let phone, !phone.isEmpty {
@@ -220731,7 +220731,7 @@ index 00000000..1af18a60
 +        entries.append(.giftsRow(ru ? "Подарки и NFT" : "Gifts and NFTs", granted == 0 ? "" : "\(granted)"))
 +        if isOwnBadge, AyuSupportersManager.shared.ownerPeerId == peerId {
 +            entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
-+            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей VoidGram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every VoidGram user at once. Without it the grey bubble stays."))
++            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
 +        }
 +        if !isOwnBadge && !selfEdit {
 +            entries.append(.grantsGifts(ru ? "Может выдавать NFT" : "Can grant NFTs", draft.grantsGifts))
@@ -220741,7 +220741,7 @@ index 00000000..1af18a60
 +    }
 +
 +    if page == .badge {
-+        entries.append(.badgeHeader(ru ? "БЕЙДЖ VOIDGRAM" : "VOIDGRAM BADGE"))
++        entries.append(.badgeHeader(ru ? "БЕЙДЖ 100GRAM" : "100GRAM BADGE"))
 +        if !isOwnBadge {
 +            entries.append(.badgeSwitch(ru ? "Бейдж" : "Badge", draft.hasBadge))
 +        }
@@ -220785,7 +220785,7 @@ index 00000000..1af18a60
 +        if draft.usernames.count < ayuUsernameLimit {
 +            entries.append(.usernameAdd(ru ? "Добавить юзернейм" : "Add a username"))
 +        }
-+        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в VoidGram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on VoidGram finds the person by them in search."))
++        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
 +    }
 +
 +    if page == .phone {
@@ -220794,7 +220794,7 @@ index 00000000..1af18a60
 +        if draft.hasPhone {
 +            entries.append(.phoneEntry(draft.phone))
 +        }
-+        entries.append(.phoneInfo(ru ? "В VoidGram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "VoidGram shows this number in the profile. The person is found by it and by the real one."))
++        entries.append(.phoneInfo(ru ? "В 100gram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "100gram shows this number in the profile. The person is found by it and by the real one."))
 +    }
 +
 +    if page == .ton {
@@ -220804,7 +220804,7 @@ index 00000000..1af18a60
 +        entries.append(.ratingHeader(ru ? "РЕЙТИНГ" : "RATING"))
 +        entries.append(.ratingLevel(ru ? "Уровень" : "Level", draft.ratingLevel))
 +        entries.append(.ratingStars(ru ? "Баллы" : "Points", draft.ratingStars))
-+        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в VoidGram. Пусто — настоящий рейтинг Telegram." : "Visual only: the level mark and rating screen in the profile, for everyone on VoidGram. Empty means Telegram's real rating."))
++        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в 100gram. Пусто — настоящий рейтинг Telegram." : "Visual only: the level mark and rating screen in the profile, for everyone on 100gram. Empty means Telegram's real rating."))
 +    }
 +    return entries
 +}
@@ -220884,7 +220884,7 @@ index 00000000..1af18a60
 +            let title: String
 +            switch page {
 +            case .hub:
-+                title = selfEdit ? (ru ? "Мой профиль VoidGram" : "My VoidGram profile") : (peer.map { $0.compactDisplayTitle } ?? (ru ? "Бейдж VoidGram" : "VoidGram badge"))
++                title = selfEdit ? (ru ? "Мой профиль 100gram" : "My 100gram profile") : (peer.map { $0.compactDisplayTitle } ?? (ru ? "Бейдж 100gram" : "100gram badge"))
 +            case .badge:
 +                title = ru ? "Бейдж" : "Badge"
 +            case .label:
@@ -221397,7 +221397,7 @@ index 00000000..1af18a60
 +        entries.append(.linkHeader(ru ? "NFT ПО ССЫЛКЕ" : "NFT FROM A LINK"))
 +        entries.append(.link("t.me/nft/PlushPepe-1", link))
 +        entries.append(.linkAction(ru ? "Взять модель, фон, узор и номер" : "Use its model, backdrop, pattern and number", !link.trimmingCharacters(in: .whitespaces).isEmpty))
-+        entries.append(.linkInfo(ru ? "Его увидят все, у кого VoidGram, с пометкой, что он выдан в VoidGram." : "Everyone on VoidGram sees it, marked as granted in VoidGram."))
++        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "Everyone on 100gram sees it, marked as granted in 100gram."))
 +
 +        let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(ru ? (nftOnly ? "Выдать NFT" : "Подарки") : (nftOnly ? "Grant an NFT" : "Gifts")), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back), animateChanges: false)
 +        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: entries, style: .blocks, animateChanges: true)
@@ -224486,7 +224486,7 @@ index 08e627e3..e6737b2b 100644
 +                if AyuBadgeEditor.canOpen(context: context, peerId: user.id.id._internalGetInt64Value()) {
 +                    let ayuPeerId = user.id.id._internalGetInt64Value()
 +                    let ayuName = EnginePeer.user(user).compactDisplayTitle
-+                    items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9300, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Бейдж VoidGram…" : "VoidGram badge…", color: .accent, action: {
++                    items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9300, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Бейдж 100gram…" : "100gram badge…", color: .accent, action: {
 +                        AyuBadgeEditor.present(context: context, peerId: ayuPeerId, name: ayuName, controller: interaction.getController())
 +                    }))
 +                }
@@ -224516,7 +224516,7 @@ index 08e627e3..e6737b2b 100644
 +            // edit its own profile changes all of it.
 +            let ayuPeerId = user.id.id._internalGetInt64Value()
 +            let ayuName = EnginePeer.user(user).compactDisplayTitle
-+            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж VoidGram…" : "My VoidGram badge…", action: {
++            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж 100gram…" : "My 100gram badge…", action: {
 +                AyuBadgeEditor.present(context: context, peerId: ayuPeerId, name: ayuName, controller: interaction.getController())
 +            }))
 +        }
@@ -224701,7 +224701,7 @@ index 08e627e3..e6737b2b 100644
 +        if AyuBadgeEditor.canOpen(context: context, peerId: channel.id.id._internalGetInt64Value()) {
 +            let ayuPeerId = channel.id.id._internalGetInt64Value()
 +            let ayuName = channel.title
-+            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9300, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Бейдж VoidGram…" : "VoidGram badge…", color: .accent, action: {
++            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9300, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Бейдж 100gram…" : "100gram badge…", color: .accent, action: {
 +                AyuBadgeEditor.present(context: context, peerId: ayuPeerId, name: ayuName, controller: interaction.getController())
 +            }))
 +        }
@@ -225764,9 +225764,9 @@ index 463ab663..4e38a794 100644
 +                }
 +            } catch {
 +                let data = context.sharedContext.currentPresentationData.with { $0 }
-+                self?.controller?.present(textAlertController(context: context, title: "VoidGram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Локальный статус не сохранён." : "Local status was not saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
++                self?.controller?.present(textAlertController(context: context, title: "100gram", text: data.strings.baseLanguageCode.hasPrefix("ru") ? "Локальный статус не сохранён." : "Local status was not saved.", actions: [TextAlertAction(type: .defaultAction, title: data.strings.Common_OK, action: {})]), in: .window(.root))
 +            }
-+        }), localStatusOnly: true, sourceView: sourceView, emojiContent: EmojiPagerContentComponent.emojiInputData(context: context, animationCache: context.animationCache, animationRenderer: context.animationRenderer, isStandalone: false, subject: .status, hasTrending: false, topReactionItems: [], areUnicodeEmojiEnabled: false, areCustomEmojiEnabled: true, chatPeerId: context.account.peerId, selectedItems: current.map { Set([EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: $0)]) } ?? Set(), topStatusTitle: "VoidGram · Local"), currentSelection: current, destinationItemView: { [weak sourceView] in sourceView })
++        }), localStatusOnly: true, sourceView: sourceView, emojiContent: EmojiPagerContentComponent.emojiInputData(context: context, animationCache: context.animationCache, animationRenderer: context.animationRenderer, isStandalone: false, subject: .status, hasTrending: false, topReactionItems: [], areUnicodeEmojiEnabled: false, areCustomEmojiEnabled: true, chatPeerId: context.account.peerId, selectedItems: current.map { Set([EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: $0)]) } ?? Set(), topStatusTitle: "100gram · Local"), currentSelection: current, destinationItemView: { [weak sourceView] in sourceView })
 +        picker.pushController = { [weak self] controller in self?.controller?.push(controller) }
 +        self.emojiStatusSelectionController = picker
 +        self.controller?.present(picker, in: .window(.root))
@@ -225956,7 +225956,7 @@ index 8e3f9d25..66d61b52 100644
 +    // AyuGram for Android lists both preference screens first in the settings block.
 +    // The exteraGram page is part of the AyuGram page (section «Client»).
 +    // Decoy mode: no trace of AyuGram in the settings.
-+    if !AyuDecoyMode.isActive { items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 101, text: "VoidGram", icon: AyuSettingsIcons.logo, action: {
++    if !AyuDecoyMode.isActive { items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 101, text: "100gram", icon: AyuSettingsIcons.logo, action: {
 +        interaction.openSettings(.ayuGramPreferences)
 +    })) }
      items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 1, text: presentationData.strings.Settings_SavedMessages, icon: PresentationResourcesSettings.savedMessages, action: {
@@ -317910,8 +317910,8 @@ index cf304286..b269787d 100644
 +        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
 +            let ru = Locale.preferredLanguages.first?.hasPrefix("ru") == true
 +            let message = ru
-+                ? "В этой установке VoidGram использует отдельное хранилище. Может потребоваться вход в аккаунт. Виджеты, расширения и встроенный кошелёк в этом режиме недоступны."
-+                : "This installation of VoidGram uses separate storage. You may need to sign in. Widgets, extensions and the built-in wallet are unavailable in this mode."
++                ? "В этой установке 100gram использует отдельное хранилище. Может потребоваться вход в аккаунт. Виджеты, расширения и встроенный кошелёк в этом режиме недоступны."
++                : "This installation of 100gram uses separate storage. You may need to sign in. Widgets, extensions and the built-in wallet are unavailable in this mode."
 +            let alert = UIAlertController(title: ru ? "Режим совместимости" : "Compatibility mode", message: message, preferredStyle: .alert)
 +            alert.addAction(UIAlertAction(title: ru ? "Понятно" : "Got it", style: .default, handler: { _ in
 +                // Persist only after an explicit acknowledgement, never merely on launch.
@@ -318082,7 +318082,7 @@ index cf304286..b269787d 100644
 -                if buildConfig.isInternalBuild {
 -                    icons.append(PresentationAppIcon(name: "WhiteFilledIcon", imageName: "WhiteFilledIcon"))
 +                return AyuAppIconCatalog.presets.map { preset in
-+                    PresentationAppIcon(name: preset.name ?? "VoidGram", imageName: preset.assetName, isDefault: preset.name == nil)
++                    PresentationAppIcon(name: preset.name ?? "100gram", imageName: preset.assetName, isDefault: preset.name == nil)
                  }
 -                
 -                icons.append(PresentationAppIcon(name: "Premium", imageName: "Premium", isPremium: true))
@@ -318160,7 +318160,7 @@ index cf304286..b269787d 100644
 +            // shows new messages as local notifications. iOS decides when (and whether) it runs.
 +            let ayuRefreshTaskId = "\(baseAppBundleId).refresh"
 +            BGTaskScheduler.shared.register(forTaskWithIdentifier: ayuRefreshTaskId, using: DispatchQueue.main) { task in
-+                Logger.shared.log("App \(self.episodeId)", "Executing VoidGram refresh task")
++                Logger.shared.log("App \(self.episodeId)", "Executing 100gram refresh task")
 +                ayuScheduleRefreshTask(identifier: ayuRefreshTaskId)
 +                var completed = false
 +                let complete: (Bool) -> Void = { success in
@@ -318239,7 +318239,7 @@ index cf304286..b269787d 100644
 +                if unlocked {
 +                    let presentationData = sharedContext.currentPresentationData.with { $0 }
 +                    let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+                    let text = ru ? "Готово. Перезапусти VoidGram, чтобы всё заработало." : "Done. Restart VoidGram to finish."
++                    let text = ru ? "Готово. Перезапусти 100gram, чтобы всё заработало." : "Done. Restart 100gram to finish."
 +                    sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: text, timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
 +                }
 +                return
@@ -318655,7 +318655,7 @@ index 00000000..fa9d9477
 +                }
 +            })
 +        }
-+        let sheet = UIAlertController(title: ru ? "Добро пожаловать в VoidGram" : "Welcome to VoidGram", message: ru ? "Выберите начальные настройки. Всё можно поменять в VoidGram." : "Pick a starting setup. Everything can be changed in VoidGram.", preferredStyle: .alert)
++        let sheet = UIAlertController(title: ru ? "Добро пожаловать в 100gram" : "Welcome to 100gram", message: ru ? "Выберите начальные настройки. Всё можно поменять в 100gram." : "Pick a starting setup. Everything can be changed in 100gram.", preferredStyle: .alert)
 +        sheet.addAction(UIAlertAction(title: ru ? "🕵️ Максимум приватности" : "🕵️ Maximum privacy", style: .default, handler: { _ in apply(0) }))
 +        sheet.addAction(UIAlertAction(title: ru ? "🖥 Как AyuGram Desktop" : "🖥 Like AyuGram Desktop", style: .default, handler: { _ in apply(1) }))
 +        sheet.addAction(UIAlertAction(title: ru ? "🧘 Минимализм" : "🧘 Minimalism", style: .default, handler: { _ in apply(2) }))
@@ -318674,21 +318674,21 @@ index 00000000..fa9d9477
 +        guard let previous, previous != version, !AyuDecoyMode.isActive else { return }
 +        let ru = sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
 +        let lines = ru ? [
-+            "🎭 Фейк-режим и заставка с иконкой VoidGram",
++            "🎭 Фейк-режим и заставка с иконкой 100gram",
 +            "🔒 Блокировка чатов по Face ID и скрытые чаты",
 +            "↩️ Отмена отправки, лента удалённых с поиском и разницей правок",
 +            "🎵 Музыка из плеера в профиль",
 +            "🗣 Расшифровка голосовых на устройстве, «Что я пропустил» на ИИ",
 +            "🧩 Плагины: сеть, сообщения, команды, экраны, облачная сборка и SDK на 7 языках"
 +        ] : [
-+            "🎭 Decoy mode and the VoidGram splash",
++            "🎭 Decoy mode and the 100gram splash",
 +            "🔒 Face ID chat lock and hidden chats",
 +            "↩️ Undo send, a deleted-messages feed with search and edit diffs",
 +            "🎵 Music from the player to your profile",
 +            "🗣 On-device voice transcription, \"What did I miss\" with AI",
 +            "🧩 Plugins: network, messages, commands, pages, cloud builds and SDKs in 7 languages"
 +        ]
-+        let alert = UIAlertController(title: (ru ? "Что нового в VoidGram " : "What's new in VoidGram ") + version, message: lines.joined(separator: "\n"), preferredStyle: .alert)
++        let alert = UIAlertController(title: (ru ? "Что нового в 100gram " : "What's new in 100gram ") + version, message: lines.joined(separator: "\n"), preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: ru ? "Отлично" : "Great", style: .default))
 +        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
 +            sharedContext.applicationBindings.presentNativeController(alert)
@@ -319440,7 +319440,7 @@ index 00000000..35f740bb
 +                    if !isLocked, inAppSettings.displayNameOnLockscreen, peerId.namespace != Namespaces.Peer.SecretChat, let peer = message.peers[peerId] {
 +                        content.title = EnginePeer(peer).displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder)
 +                    } else {
-+                        content.title = "VoidGram"
++                        content.title = "100gram"
 +                    }
 +                    // Secret chats, a locked app or disabled previews never put message text on the lock screen.
 +                    let showsText = displayPreviews && inAppSettings.displayPreviews && inAppSettings.displayNameOnLockscreen && !isLocked && peerId.namespace != Namespaces.Peer.SecretChat
@@ -319990,7 +319990,7 @@ index 00000000..e7fce090
 +        guard isNotice else { return false }
 +        let code = self.presentationData.strings.baseLanguageCode
 +        let russian = ["ru", "uk", "be", "kk"].contains(where: { code.hasPrefix($0) })
-+        let alert = textAlertController(context: self.context, title: nil, text: russian ? "Предупреждение VoidGram остаётся закреплённым. Удалить его может только собеседник." : "The VoidGram notice stays pinned. Only the other person can delete it.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})])
++        let alert = textAlertController(context: self.context, title: nil, text: russian ? "Предупреждение 100gram остаётся закреплённым. Удалить его может только собеседник." : "The 100gram notice stays pinned. Only the other person can delete it.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})])
 +        self.present(alert, in: .window(.root))
 +        return true
 +    }
@@ -320237,7 +320237,7 @@ index 00000000..05e441ca
 +        icon.transform = CGAffineTransform(scaleX: 0.55, y: 0.55).translatedBy(x: 0.0, y: 40.0)
 +        splash.addSubview(icon)
 +        let title = UILabel()
-+        title.text = "VoidGram"
++        title.text = "100gram"
 +        title.font = UIFont.systemFont(ofSize: 22.0, weight: .semibold)
 +        title.textColor = UIColor.label
 +        title.sizeToFit()
@@ -320446,12 +320446,12 @@ index 00000000..05e441ca
 +        let icon = UIImageView(image: UIImage(systemName: "exclamationmark.triangle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 54.0, weight: .regular)))
 +        icon.tintColor = UIColor.systemOrange
 +        let title = UILabel()
-+        title.text = "Извините, VoidGram больше не работает"
++        title.text = "Извините, 100gram больше не работает"
 +        title.font = UIFont.systemFont(ofSize: 21.0, weight: .semibold)
 +        title.textAlignment = .center
 +        title.numberOfLines = 0
 +        let text = UILabel()
-+        text.text = "Данные приложения повреждены. Чтобы исправить, полностью удалите VoidGram и установите его заново."
++        text.text = "Данные приложения повреждены. Чтобы исправить, полностью удалите 100gram и установите его заново."
 +        text.font = UIFont.systemFont(ofSize: 15.0)
 +        text.textColor = UIColor.secondaryLabel
 +        text.textAlignment = .center
@@ -321148,7 +321148,7 @@ index 00000000..0f56fa22
 +        let visible = !isLocked && previews && inApp.displayPreviews && inApp.displayNameOnLockscreen
 +        let label = kind == "deleted" ? (ru ? "Сообщение удалено" : "Message deleted") : (ru ? "Сообщение изменено" : "Message edited")
 +        let content = UNMutableNotificationContent()
-+        content.title = visible ? peer.debugDisplayTitle + " · " + label : "VoidGram"
++        content.title = visible ? peer.debugDisplayTitle + " · " + label : "100gram"
 +        content.body = visible ? (original.isEmpty ? (ru ? "Медиа" : "Media") : String(original.prefix(300))) : label
 +        content.sound = sound && !settings.isQuiet() ? .default : nil
 +        content.threadIdentifier = settings.groupByChat ? "\(context.account.id.int64)_\(rawPeerId)" : ""
@@ -321239,89 +321239,89 @@ index 00000000..e57451ea
 +    static func text(russian: Bool) -> String {
 +        if russian {
 +            return """
-+            Пользовательское соглашение VoidGram
++            Пользовательское соглашение 100gram
 +
-+            Пожалуйста, внимательно прочитайте это соглашение до конца. Кнопка «Принимаю» станет доступна только после того, как вы долистаете текст до самого низа. Нажимая «Принимаю», вы подтверждаете, что прочитали, поняли и полностью согласны со всеми условиями ниже. Если вы не согласны — не пользуйтесь VoidGram и удалите приложение.
++            Пожалуйста, внимательно прочитайте это соглашение до конца. Кнопка «Принимаю» станет доступна только после того, как вы долистаете текст до самого низа. Нажимая «Принимаю», вы подтверждаете, что прочитали, поняли и полностью согласны со всеми условиями ниже. Если вы не согласны — не пользуйтесь 100gram и удалите приложение.
 +
 +            1. Неофициальный клиент
-+            VoidGram — неофициальный клиент Telegram. Он не связан с Telegram FZ-LLC, Telegram Messenger Inc. и их партнёрами, не одобрен и не поддерживается ими. Названия и товарные знаки Telegram принадлежат их владельцам.
++            100gram — неофициальный клиент Telegram. Он не связан с Telegram FZ-LLC, Telegram Messenger Inc. и их партнёрами, не одобрен и не поддерживается ими. Названия и товарные знаки Telegram принадлежат их владельцам.
 +
 +            2. «Как есть», без гарантий
-+            VoidGram предоставляется «как есть» и «как доступно», без каких-либо гарантий — явных или подразумеваемых, включая гарантии работоспособности, безопасности, точности, совместимости, пригодности для определённой цели и отсутствия ошибок. Приложение может работать нестабильно, терять данные или перестать работать в любой момент.
++            100gram предоставляется «как есть» и «как доступно», без каких-либо гарантий — явных или подразумеваемых, включая гарантии работоспособности, безопасности, точности, совместимости, пригодности для определённой цели и отсутствия ошибок. Приложение может работать нестабильно, терять данные или перестать работать в любой момент.
 +
 +            3. Отказ от ответственности
-+            Разработчики, участники проекта и распространители VoidGram не несут НИКАКОЙ ответственности за любой прямой, косвенный, случайный, особый или последующий ущерб, связанный с использованием или невозможностью использования приложения. В том числе, но не только, за:
++            Разработчики, участники проекта и распространители 100gram не несут НИКАКОЙ ответственности за любой прямой, косвенный, случайный, особый или последующий ущерб, связанный с использованием или невозможностью использования приложения. В том числе, но не только, за:
 +            • блокировку, ограничение, заморозку или удаление вашего аккаунта Telegram;
 +            • потерю, повреждение, утечку или раскрытие переписки, медиа, контактов и любых других данных;
 +            • действия других пользователей, ботов, плагинов и третьих лиц;
 +            • финансовые потери, включая звёзды, подарки, NFT и подписки;
 +            • последствия нарушения правил Telegram, законов вашей страны или прав третьих лиц.
-+            Вся ответственность за использование VoidGram лежит только на вас.
++            Вся ответственность за использование 100gram лежит только на вас.
 +
 +            4. Правила Telegram
-+            Некоторые функции VoidGram (например, режим призрака, сохранение удалённых и изменённых сообщений, сохранение одноразовых медиа) могут противоречить Условиям использования Telegram API и Условиям обслуживания Telegram. Включая такие функции, вы делаете это на свой страх и риск и понимаете, что Telegram может ограничить ваш аккаунт.
++            Некоторые функции 100gram (например, режим призрака, сохранение удалённых и изменённых сообщений, сохранение одноразовых медиа) могут противоречить Условиям использования Telegram API и Условиям обслуживания Telegram. Включая такие функции, вы делаете это на свой страх и риск и понимаете, что Telegram может ограничить ваш аккаунт.
 +
 +            5. Конфиденциальность переписки
-+            VoidGram может сохранять на устройстве удалённые и изменённые сообщения, одноразовые фото, видео и голосовые сообщения, а также позволяет делать снимки экрана там, где обычный Telegram их запрещает. Поэтому переписку с пользователем VoidGram нельзя считать защищённой — ни в обычных, ни в секретных чатах, ни через одноразовые сообщения.
++            100gram может сохранять на устройстве удалённые и изменённые сообщения, одноразовые фото, видео и голосовые сообщения, а также позволяет делать снимки экрана там, где обычный Telegram их запрещает. Поэтому переписку с пользователем 100gram нельзя считать защищённой — ни в обычных, ни в секретных чатах, ни через одноразовые сообщения.
 +
 +            6. Плагины и сторонний код
-+            Плагины, темы и скрипты пишут третьи лица. Разработчики VoidGram их не проверяют полностью и не отвечают за их работу, безопасность и последствия использования. Устанавливайте только то, чему доверяете.
++            Плагины, темы и скрипты пишут третьи лица. Разработчики 100gram их не проверяют полностью и не отвечают за их работу, безопасность и последствия использования. Устанавливайте только то, чему доверяете.
 +
 +            7. Данные
-+            Настройки, история и архивы VoidGram хранятся локально на вашем устройстве. Для значков и некоторых функций приложение обращается к серверу VoidGram. Разработчики не обязаны хранить, восстанавливать или передавать ваши данные.
++            Настройки, история и архивы 100gram хранятся локально на вашем устройстве. Для значков и некоторых функций приложение обращается к серверу 100gram. Разработчики не обязаны хранить, восстанавливать или передавать ваши данные.
 +
 +            8. Законы
-+            Вы обязуетесь использовать VoidGram только в рамках законов вашей страны. Запрещено использовать приложение для слежки, преследования, шантажа, распространения чужих личных данных и любых других незаконных действий.
++            Вы обязуетесь использовать 100gram только в рамках законов вашей страны. Запрещено использовать приложение для слежки, преследования, шантажа, распространения чужих личных данных и любых других незаконных действий.
 +
 +            9. Изменения
-+            Условия могут меняться. При существенных изменениях VoidGram снова попросит принять соглашение. Продолжая пользоваться приложением, вы принимаете действующую редакцию.
++            Условия могут меняться. При существенных изменениях 100gram снова попросит принять соглашение. Продолжая пользоваться приложением, вы принимаете действующую редакцию.
 +
 +            10. Возраст
-+            Пользуясь VoidGram, вы подтверждаете, что достигли возраста, с которого в вашей стране разрешено самостоятельно принимать такие условия, либо получили согласие родителей или законных представителей.
++            Пользуясь 100gram, вы подтверждаете, что достигли возраста, с которого в вашей стране разрешено самостоятельно принимать такие условия, либо получили согласие родителей или законных представителей.
 +
 +            Вы дочитали до конца. Если вы согласны со всеми условиями — нажмите «Принимаю».
 +            """
 +        } else {
 +            return """
-+            VoidGram User Agreement
++            100gram User Agreement
 +
-+            Please read this agreement carefully to the end. The "Accept" button becomes available only after you scroll the text all the way down. By tapping "Accept" you confirm that you have read, understood and fully agree to every term below. If you do not agree, do not use VoidGram and delete the app.
++            Please read this agreement carefully to the end. The "Accept" button becomes available only after you scroll the text all the way down. By tapping "Accept" you confirm that you have read, understood and fully agree to every term below. If you do not agree, do not use 100gram and delete the app.
 +
 +            1. Unofficial client
-+            VoidGram is an unofficial Telegram client. It is not affiliated with, endorsed or supported by Telegram FZ-LLC, Telegram Messenger Inc. or their partners. Telegram names and trademarks belong to their owners.
++            100gram is an unofficial Telegram client. It is not affiliated with, endorsed or supported by Telegram FZ-LLC, Telegram Messenger Inc. or their partners. Telegram names and trademarks belong to their owners.
 +
 +            2. "As is", no warranty
-+            VoidGram is provided "as is" and "as available", without any warranty, express or implied, including warranties of operation, security, accuracy, compatibility, fitness for a particular purpose and freedom from errors. The app may be unstable, lose data or stop working at any time.
++            100gram is provided "as is" and "as available", without any warranty, express or implied, including warranties of operation, security, accuracy, compatibility, fitness for a particular purpose and freedom from errors. The app may be unstable, lose data or stop working at any time.
 +
 +            3. No liability
-+            The developers, contributors and distributors of VoidGram accept NO liability for any direct, indirect, incidental, special or consequential damage related to using or being unable to use the app, including but not limited to:
++            The developers, contributors and distributors of 100gram accept NO liability for any direct, indirect, incidental, special or consequential damage related to using or being unable to use the app, including but not limited to:
 +            • a ban, limit, freeze or deletion of your Telegram account;
 +            • loss, corruption, leak or disclosure of messages, media, contacts or any other data;
 +            • actions of other users, bots, plugins and third parties;
 +            • financial losses, including Stars, gifts, NFTs and subscriptions;
 +            • the consequences of breaking Telegram's rules, the laws of your country or the rights of others.
-+            You alone are responsible for how you use VoidGram.
++            You alone are responsible for how you use 100gram.
 +
 +            4. Telegram's rules
-+            Some VoidGram features (for example Ghost Mode, keeping deleted and edited messages, keeping view-once media) may conflict with the Telegram API Terms of Service and Telegram's Terms of Service. You turn them on at your own risk and understand that Telegram may restrict your account.
++            Some 100gram features (for example Ghost Mode, keeping deleted and edited messages, keeping view-once media) may conflict with the Telegram API Terms of Service and Telegram's Terms of Service. You turn them on at your own risk and understand that Telegram may restrict your account.
 +
 +            5. Privacy of conversations
-+            VoidGram can keep deleted and edited messages and view-once photos, videos and voice messages on the device, and allows screenshots where ordinary Telegram forbids them. A conversation with a VoidGram user therefore cannot be considered protected: not in ordinary chats, not in secret chats and not with view-once messages.
++            100gram can keep deleted and edited messages and view-once photos, videos and voice messages on the device, and allows screenshots where ordinary Telegram forbids them. A conversation with a 100gram user therefore cannot be considered protected: not in ordinary chats, not in secret chats and not with view-once messages.
 +
 +            6. Plugins and third-party code
-+            Plugins, themes and scripts are written by third parties. The VoidGram developers do not fully review them and are not responsible for how they work, their safety or the consequences of using them. Install only what you trust.
++            Plugins, themes and scripts are written by third parties. The 100gram developers do not fully review them and are not responsible for how they work, their safety or the consequences of using them. Install only what you trust.
 +
 +            7. Data
-+            VoidGram settings, history and archives are stored locally on your device. For badges and some features the app contacts the VoidGram server. The developers are not obliged to store, restore or hand over your data.
++            100gram settings, history and archives are stored locally on your device. For badges and some features the app contacts the 100gram server. The developers are not obliged to store, restore or hand over your data.
 +
 +            8. Law
-+            You agree to use VoidGram only within the laws of your country. Using the app for surveillance, stalking, blackmail, spreading other people's personal data or any other unlawful activity is forbidden.
++            You agree to use 100gram only within the laws of your country. Using the app for surveillance, stalking, blackmail, spreading other people's personal data or any other unlawful activity is forbidden.
 +
 +            9. Changes
-+            These terms may change. After a substantial change VoidGram will ask you to accept the agreement again. By continuing to use the app you accept the current version.
++            These terms may change. After a substantial change 100gram will ask you to accept the agreement again. By continuing to use the app you accept the current version.
 +
 +            10. Age
-+            By using VoidGram you confirm that you are old enough in your country to accept such terms yourself, or that you have the consent of your parents or legal guardians.
++            By using 100gram you confirm that you are old enough in your country to accept such terms yourself, or that you have the consent of your parents or legal guardians.
 +
 +            You have reached the end. If you agree to all of the terms, tap "Accept".
 +            """
@@ -321486,7 +321486,7 @@ index 00000000..e57451ea
 +    }
 +
 +    @objc private func declinePressed() {
-+        let alert = UIAlertController(title: self.russian ? "Без согласия нельзя" : "Agreement required", message: self.russian ? "Пользоваться VoidGram можно только после принятия соглашения. Если вы не согласны, удалите приложение." : "VoidGram can be used only after accepting the agreement. If you do not agree, delete the app.", preferredStyle: .alert)
++        let alert = UIAlertController(title: self.russian ? "Без согласия нельзя" : "Agreement required", message: self.russian ? "Пользоваться 100gram можно только после принятия соглашения. Если вы не согласны, удалите приложение." : "100gram can be used only after accepting the agreement. If you do not agree, delete the app.", preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: "OK", style: .default))
 +        var presenter = self.window?.rootViewController
 +        while let presented = presenter?.presentedViewController {
@@ -321517,7 +321517,7 @@ index 00000000..24299b31
 +
 +        func text(_ russian: Bool) -> String {
 +            switch self {
-+            case .notAuthorized: return russian ? "Разрешите распознавание речи: Настройки → VoidGram." : "Allow speech recognition in Settings → VoidGram."
++            case .notAuthorized: return russian ? "Разрешите распознавание речи: Настройки → 100gram." : "Allow speech recognition in Settings → 100gram."
 +            case .unsupportedLanguage: return russian ? "Распознавание этого языка недоступно на устройстве." : "Speech recognition is not available for this language."
 +            case .conversion: return russian ? "Не удалось подготовить аудио." : "The audio could not be prepared."
 +            case let .recognition(message): return (russian ? "Не удалось распознать: " : "Recognition failed: ") + message
@@ -321813,7 +321813,7 @@ index 00000000..ee290a23
 +        guard !self.isOver else { return }
 +        var request = URLRequest(url: url)
 +        request.timeoutInterval = 6.0
-+        request.setValue("VoidGram (https://github.com/neosay-dev/VoidGram)", forHTTPHeaderField: "User-Agent")
++        request.setValue("100gram (https://github.com/bloggervat/100gram)", forHTTPHeaderField: "User-Agent")
 +        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
 +        let task = AyuLyricsRequest.session.dataTask(with: request, completionHandler: { [weak self] data, response, _ in
 +            guard let self, !self.isOver else { return }
@@ -324098,7 +324098,7 @@ index 00000000..0f057c71
 +        defer { if access { url.stopAccessingSecurityScopedResource() } }
 +        if let data = try? Data(contentsOf: url, options: .mappedIfSafe), data.count <= 1_048_576,
 +           let source = String(data: data, encoding: .utf8), self.playerView?.importLyrics(source) == true { return }
-+        let alert = UIAlertController(title: "VoidGram", message: "Не удалось прочитать тайминги. Поддерживаются LRC, Enhanced LRC и Lyricsfile 1.0.", preferredStyle: .alert)
++        let alert = UIAlertController(title: "100gram", message: "Не удалось прочитать тайминги. Поддерживаются LRC, Enhanced LRC и Lyricsfile 1.0.", preferredStyle: .alert)
 +        alert.addAction(UIAlertAction(title: "OK", style: .default))
 +        self.context.sharedContext.applicationBindings.presentNativeController(alert)
 +    }
@@ -326044,7 +326044,7 @@ index 00000000..2fadb914
 +
 +    private static func missingKey(_ context: AccountContext, _ what: String) {
 +        let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
-+        present(context, title: what, message: ru ? "Добавьте свой ключ API: VoidGram → Инструменты." : "Add your API key: VoidGram → Tools.")
++        present(context, title: what, message: ru ? "Добавьте свой ключ API: 100gram → Инструменты." : "Add your API key: 100gram → Tools.")
 +    }
 +
 +    // MARK: VirusTotal
@@ -326135,7 +326135,7 @@ index 00000000..2fadb914
 +                if status == 200, let stats = stats(data) {
 +                    message = name + "\n\n" + verdict(stats, ru: ru)
 +                } else if status == 404 {
-+                    message = name + "\n\n" + (ru ? "VirusTotal ещё не видел этот файл. VoidGram не загружает ваши файлы — проверить можно на virustotal.com вручную." : "VirusTotal has not seen this file. VoidGram never uploads your files; you can check it on virustotal.com yourself.")
++                    message = name + "\n\n" + (ru ? "VirusTotal ещё не видел этот файл. 100gram не загружает ваши файлы — проверить можно на virustotal.com вручную." : "VirusTotal has not seen this file. 100gram never uploads your files; you can check it on virustotal.com yourself.")
 +                } else if status == 401 {
 +                    message = ru ? "Неверный ключ API." : "Invalid API key."
 +                } else {
@@ -327909,7 +327909,7 @@ index 00000000..4c878b9e
 +        super.viewDidLoad()
 +        self.view.backgroundColor = .systemBackground
 +        let title = UILabel()
-+        title.text = "VoidGram"
++        title.text = "100gram"
 +        title.font = .preferredFont(forTextStyle: .largeTitle)
 +        title.adjustsFontForContentSizeCategory = true
 +        let message = UILabel()
@@ -328308,7 +328308,7 @@ index 00000000..6cdbc1ab
 +                await activity.update(ActivityContent(state: state, staleDate: nil))
 +            }
 +        } else {
-+            current = try? Activity.request(attributes: AyuNowPlayingAttributes(appName: "VoidGram"), content: ActivityContent(state: state, staleDate: nil), pushType: nil)
++            current = try? Activity.request(attributes: AyuNowPlayingAttributes(appName: "100gram"), content: ActivityContent(state: state, staleDate: nil), pushType: nil)
 +        }
 +    }
 +
@@ -329203,7 +329203,7 @@ index 00000000..f86f9356
 +        func text(_ ru: Bool) -> String {
 +            switch self {
 +            case .needsServer:
-+                return ru ? "Для YouTube и Instagram нужен сервер cobalt. Укажи его адрес в настройках VoidGram: Кружки и камера → Скачивание видео." : "YouTube and Instagram need a cobalt server. Set its address in VoidGram settings: Video messages & camera → Video downloads."
++                return ru ? "Для YouTube и Instagram нужен сервер cobalt. Укажи его адрес в настройках 100gram: Кружки и камера → Скачивание видео." : "YouTube and Instagram need a cobalt server. Set its address in 100gram settings: Video messages & camera → Video downloads."
 +            case .notVideo:
 +                return ru ? "По ссылке нет видео (например, это фотографии)." : "There's no video at this link (it may be photos)."
 +            case let .service(message):
@@ -330340,7 +330340,7 @@ index 00000000..65339a5f
 +            rendererContext.cgContext.clear(CGRect(x: 0.0, y: 0.0, width: width, height: ceil(y + 44.0)))
 +        }
 +        if showHeader {
-+            ("VoidGram · MessageShot" as NSString).draw(at: CGPoint(x: 28.0, y: 28.0), withAttributes: [.font: UIFont.systemFont(ofSize: 30.0, weight: .semibold), .foregroundColor: secondary])
++            ("100gram · MessageShot" as NSString).draw(at: CGPoint(x: 28.0, y: 28.0), withAttributes: [.font: UIFont.systemFont(ofSize: 30.0, weight: .semibold), .foregroundColor: secondary])
 +        }
 +        for (index, card) in cards.enumerated() {
 +            let (frame, textFrame, photoFrame) = layouts[index]
@@ -330396,14 +330396,14 @@ index 00000000..0a2dd121
 +            self.ayuFilterDraftInProgress = false
 +            let ru = self.presentationData.strings.baseLanguageCode.hasPrefix("ru")
 +            guard !self.presentationInterfaceState.copyProtectionEnabled, let message = messages?.first else {
-+                self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Сообщение больше недоступно для создания фильтра." : "This message is no longer available for creating a filter.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++                self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Сообщение больше недоступно для создания фильтра." : "This message is no longer available for creating a filter.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +                return
 +            }
 +            do {
 +                let patterns = try self.context.account.network.ayuGhostMode.current.regexFilters.draftAddingLiteral(message.text)
 +                self.push(ayuChatOptionsController(context: self.context, regex: true, initialPatterns: patterns))
 +            } catch {
-+                self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Правило не добавлено: максимум 32 правила по 512 байт после экранирования. Для длинного сообщения задай короткую фразу вручную в Regex-фильтрах." : "Rule not added: up to 32 rules of 512 bytes after escaping. For a long message, enter a shorter phrase manually in Regex Filters.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++                self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Правило не добавлено: максимум 32 правила по 512 байт после экранирования. Для длинного сообщения задай короткую фразу вручную в Regex-фильтрах." : "Rule not added: up to 32 rules of 512 bytes after escaping. For a long message, enter a shorter phrase manually in Regex Filters.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +            }
 +        })
 +    }
@@ -330548,10 +330548,10 @@ index 00000000..1c99d63f
 +            self.ayuHideMessageInProgress = false
 +            let ru = self.presentationData.strings.baseLanguageCode.hasPrefix("ru")
 +            guard let references else {
-+                self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Сообщение больше недоступно для локального скрытия." : "This message is no longer available for local hiding.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++                self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Сообщение больше недоступно для локального скрытия." : "This message is no longer available for local hiding.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +                return
 +            }
-+            self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Скрыть сообщение или альбом только в ленте этого аккаунта? Локальное скрытие будет включено. Вернуть можно в «Настройки → VoidGram → Скрытые сообщения»." : "Hide this message or album from this account's chat history? Local hiding will be enabled. Restore it under Settings → VoidGram → Hidden Messages.", actions: [
++            self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Скрыть сообщение или альбом только в ленте этого аккаунта? Локальное скрытие будет включено. Вернуть можно в «Настройки → 100gram → Скрытые сообщения»." : "Hide this message or album from this account's chat history? Local hiding will be enabled. Restore it under Settings → 100gram → Hidden Messages.", actions: [
 +                TextAlertAction(type: .genericAction, title: self.presentationData.strings.Common_Cancel, action: {}),
 +                TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: { [weak self] in
 +                    guard let self else { return }
@@ -330562,10 +330562,10 @@ index 00000000..1c99d63f
 +                            if accepted { $0.hiddenMessages.enabled = true }
 +                        }
 +                        if !accepted {
-+                            self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Лимит — 200 сообщений или альбомов. Верни часть скрытых записей и повтори." : "The limit is 200 messages or albums. Restore some entries and try again.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++                            self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Лимит — 200 сообщений или альбомов. Верни часть скрытых записей и повтори." : "The limit is 200 messages or albums. Restore some entries and try again.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +                        }
 +                    } catch {
-+                        self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Не удалось сохранить скрытие. Изменение не применено." : "Hiding could not be saved. The change was not applied.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++                        self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Не удалось сохранить скрытие. Изменение не применено." : "Hiding could not be saved. The change was not applied.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +                    }
 +                })
 +            ]), in: .window(.root))
@@ -330601,7 +330601,7 @@ index 00000000..7e404df2
 +        case .gif: text = ru ? "Отправить эту GIF-анимацию?" : "Send this GIF?"
 +        }
 +        let decision = AyuMediaSendDecision()
-+        let controller = textAlertController(context: self.context, title: "VoidGram", text: text, actions: [
++        let controller = textAlertController(context: self.context, title: "100gram", text: text, actions: [
 +            TextAlertAction(type: .genericAction, title: self.presentationData.strings.Common_Cancel, action: {
 +                let _ = decision.resolve(approved: false)
 +            }),
@@ -331128,7 +331128,7 @@ index 00000000..2a551a9d
 +extension ChatControllerImpl {
 +    private func ayuTextToolError() {
 +        let ru = self.presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+        self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Текст больше недоступен для этого действия или превышает лимит. Для повтора заверши редактирование текущего сообщения." : "The text is no longer available for this action or exceeds its limit. Finish editing the current message before repeating text.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++        self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Текст больше недоступен для этого действия или превышает лимит. Для повтора заверши редактирование текущего сообщения." : "The text is no longer available for this action or exceeds its limit. Finish editing the current message before repeating text.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +    }
 +
 +    func ayuUseMessageText(id: EngineMessage.Id, repeatText: Bool) {
@@ -331775,7 +331775,7 @@ index 00000000..f37cd47b
 +    func ayuPresentMessageShotChoice(ids: [EngineMessage.Id], shareNormally: @escaping () -> Void) {
 +        guard self.context.account.network.ayuGhostMode.current.interface.showMessageShot else { shareNormally(); return }
 +        let ru = self.presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+        self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Как поделиться выбранными сообщениями?" : "How would you like to share the selected messages?", actions: [
++        self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Как поделиться выбранными сообщениями?" : "How would you like to share the selected messages?", actions: [
 +            TextAlertAction(type: .genericAction, title: self.presentationData.strings.Common_Cancel, action: {}),
 +            TextAlertAction(type: .defaultAction, title: ru ? "Сообщения" : "Messages", action: shareNormally),
 +            TextAlertAction(type: .defaultAction, title: "MessageShot", action: { [weak self] in self?.ayuShowMessageShot(ids: ids) })
@@ -332297,7 +332297,7 @@ index f32b3c16..c713b7c7 100644
 +            self.updateRightNavigationButtons(presentationInterfaceState: self.presentationInterfaceState, transition: .immediate)
 +        } catch {
 +            let ru = self.presentationData.strings.baseLanguageCode.hasPrefix("ru")
-+            self.present(textAlertController(context: self.context, title: "VoidGram", text: ru ? "Не удалось сохранить Ghost Mode." : "Ghost Mode could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
++            self.present(textAlertController(context: self.context, title: "100gram", text: ru ? "Не удалось сохранить Ghost Mode." : "Ghost Mode could not be saved.", actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
 +        }
 +    }
      
@@ -333609,7 +333609,7 @@ index e9c504df..dacc8cd8 100644
 +            let ayuInterface = context.account.network.ayuGhostMode.current.interface
 +            var ayuActions: [ContextMenuItem] = []
 +            if ayuInterface.showMessageShot, !chatPresentationInterfaceState.copyProtectionEnabled, messages.allSatisfy({ EngineMessage($0).ayuCanMessageShot }) {
-+                ayuActions.append(.action(ContextMenuActionItem(text: "VoidGram · MessageShot", icon: { theme in
++                ayuActions.append(.action(ContextMenuActionItem(text: "100gram · MessageShot", icon: { theme in
 +                    return UIImage(systemName: "photo.on.rectangle")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal)
 +                }, action: { controller, _ in
 +                    controller?.dismiss(completion: {
@@ -333618,13 +333618,13 @@ index e9c504df..dacc8cd8 100644
 +                })))
 +            }
 +            if !message.text.isEmpty, !chatPresentationInterfaceState.copyProtectionEnabled, EngineMessage(message).ayuCanMessageShot {
-+                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "VoidGram · Перевести" : "VoidGram · Translate", icon: { theme in UIImage(systemName: "character.bubble")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal) }, action: { controller, _ in
++                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "100gram · Перевести" : "100gram · Translate", icon: { theme in UIImage(systemName: "character.bubble")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal) }, action: { controller, _ in
 +                    controller?.dismiss(completion: { ayuPresentTranslation(context: context, text: message.text) })
 +                })))
 +            }
 +            // Plugins belong to exteraGram: this opens the enabled plugins' actions for this chat.
 +            if context.account.network.ayuGhostMode.current.plugins.installed.contains(where: { $0.enabled }), chatPresentationInterfaceState.chatLocation.peerId == message.id.peerId, message.id.peerId.namespace != Namespaces.Peer.SecretChat, EngineMessage(message).adAttribute == nil {
-+                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "VoidGram · Плагины" : "VoidGram · Plugins", icon: { theme in
++                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "100gram · Плагины" : "100gram · Plugins", icon: { theme in
 +                    return UIImage(systemName: "puzzlepiece.fill")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal)
 +                }, action: { controller, _ in
 +                    controller?.dismiss(completion: {
@@ -333795,7 +333795,7 @@ index e9c504df..dacc8cd8 100644
 +                let kind: AyuPeerIdFormat.Kind = message.id.peerId.namespace == Namespaces.Peer.CloudChannel ? .channel : (message.id.peerId.namespace == Namespaces.Peer.CloudGroup ? .group : .user)
 +                let chatId = AyuPeerIdFormat.text(id: message.id.peerId.id._internalGetInt64Value(), kind: kind)
 +                let identifiers = "Chat ID: \(chatId)\nMessage ID: \(message.id.id)"
-+                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "VoidGram · Копировать ID" : "VoidGram · Copy Message IDs", icon: { theme in
++                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "100gram · Копировать ID" : "100gram · Copy Message IDs", icon: { theme in
 +                    return UIImage(systemName: "number")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal)
 +                }, action: { controller, _ in
 +                    controller?.dismiss(completion: {
@@ -333808,7 +333808,7 @@ index e9c504df..dacc8cd8 100644
 +            var isGroup = message.peers[message.id.peerId] is TelegramGroup
 +            if let channel = message.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info { isGroup = true }
 +            if ayuInterface.showAuthorSearch, isGroup, let author = message.author, author.id.namespace == Namespaces.Peer.CloudUser, EngineMessage(message).adAttribute == nil {
-+                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "VoidGram · Сообщения автора" : "VoidGram · Messages from Author", icon: { theme in
++                ayuActions.append(.action(ContextMenuActionItem(text: ru ? "100gram · Сообщения автора" : "100gram · Messages from Author", icon: { theme in
 +                    return UIImage(systemName: "person.crop.circle.badge.magnifyingglass")?.withTintColor(theme.contextMenu.primaryColor, renderingMode: .alwaysOriginal)
 +                }, action: { controller, _ in
 +                    controller?.dismiss(completion: {
@@ -338441,7 +338441,7 @@ index d7752005..99e1ae4f 100644
 +                    |> timeout(3.0, queue: Queue.mainQueue(), alternate: .single(EngineMediaResource.ResourceData(path: "", availableSize: 0, isComplete: false)))
 +                    |> deliverOnMainQueue).startStandalone(next: { data in
 +                        guard data.isComplete else {
-+                            params.present(textAlertController(context: params.context, title: "VoidGram", text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Сначала дождись загрузки файла, затем нажми на него ещё раз." : "Wait for the file to download, then tap it again.", actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), nil, .window(.root))
++                            params.present(textAlertController(context: params.context, title: "100gram", text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Сначала дождись загрузки файла, затем нажми на него ещё раз." : "Wait for the file to download, then tap it again.", actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), nil, .window(.root))
 +                            return
 +                        }
 +                        ayuImportPlugin(context: params.context, fileURL: URL(fileURLWithPath: data.path), filename: name)
