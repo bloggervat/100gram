@@ -1,4 +1,4 @@
-name: VoidGram Desktop (Arch Linux)
+name: 100gram Desktop (Arch Linux)
 
 # Builds AyuGram Desktop with the patches in desktop/patches in an Arch container and keeps the
 # installed tree as an artifact. Arch is a rolling release, so run the result on an up to date
@@ -102,4 +102,4 @@ jobs:
           cp desktop/install.sh install.sh
           chmod +x install.sh
           gh release create "$GITHUB_REF_NAME" voidgram-desktop-linux-x86_64.tar.zst install.sh \
-            --title "VoidGram Desktop ${GITHUB_REF_NAME#desktop-}" --notes-file notes.md
+            --title "100gram Desktop ${GITHUB_REF_NAME#desktop-}" --notes-file notes.md

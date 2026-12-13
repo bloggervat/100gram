@@ -3,7 +3,7 @@
 ## Telegram-iOS 13.2 update — 2026-11-30
 
 - Official Telegram-iOS master/HEAD resolved to `24638bc69bd083981b178dd1e7f921eebbf7fc46`; its `versions.json` reports app 13.2, Xcode 27.1, macOS 27 and Bazel 9.2.0.
-- Applied the consolidated `patches/voidgram-port.patch` and all resource preparation with `ci/prepare.py` to a fresh checkout of that exact commit. The required native-source manifest passed.
+- Applied the consolidated `patches/100gram-port.patch` and all resource preparation with `ci/prepare.py` to a fresh checkout of that exact commit. The required native-source manifest passed.
 - Prepared tree: `git diff --check` and the upstream `PostboxImportCheck.py` passed. Portable preflight contracts passed for 534 changed/new Swift files and all four Telegram send-method silent flags.
 - Python CI: 83 tests passed. Python runtime: 24 tests passed.
 - Actual vendored Lua engine: hooks, sandbox, timeout, aggregate memory limit and recovery checks passed.

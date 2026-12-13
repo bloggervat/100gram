@@ -57,13 +57,13 @@
     document.getElementById('reset-progress').hidden = completed.size === 0;
     complete.setAttribute('aria-pressed', String(completed.has(current)));
     document.getElementById('completion-message').hidden = completed.size !== panels.length;
-    document.dispatchEvent(new CustomEvent('voidgram:progresschange'));
+    document.dispatchEvent(new CustomEvent('100gram:progresschange'));
   }
 
   function selectStep(step, { focus = false, scroll = false, transition = true } = {}) {
     if (!Number.isInteger(step) || step < 1 || step > panels.length) return;
     const from = current;
-    if (step !== from && transition) document.dispatchEvent(new CustomEvent('voidgram:beforestepchange'));
+    if (step !== from && transition) document.dispatchEvent(new CustomEvent('100gram:beforestepchange'));
     current = step;
     panels.forEach((panel, index) => { panel.hidden = index + 1 !== current; });
     stepLinks.forEach(link => {
@@ -75,7 +75,7 @@
     next.querySelector('span').textContent = current === panels.length ? 'Готово' : 'Дальше';
     next.querySelector('use').setAttribute('href', current === panels.length ? '#check' : '#arrow');
     updateProgress();
-    if (step !== from && transition) document.dispatchEvent(new CustomEvent('voidgram:stepchange', { detail: { from, to: step, panel: panels[current - 1] } }));
+    if (step !== from && transition) document.dispatchEvent(new CustomEvent('100gram:stepchange', { detail: { from, to: step, panel: panels[current - 1] } }));
     if (focus) {
       panels[current - 1].querySelector('h3').focus({ preventScroll: true });
       try { history.replaceState(null, '', `#${methods[method].hash}-${current}`); } catch { /* file:// previews can restrict history. */ }
@@ -161,7 +161,7 @@
         target.dataset.layout = img.dataset.layout;
         dialog.querySelector('p').textContent = value.caption || img.alt;
         dialog.showModal();
-        document.dispatchEvent(new CustomEvent('voidgram:screenshotopen'));
+        document.dispatchEvent(new CustomEvent('100gram:screenshotopen'));
         const viewport = dialog.querySelector('.dialog-image-stage');
         viewport.scrollLeft = 0;
         viewport.scrollTop = 0;
@@ -202,7 +202,7 @@
   function selectOS(value) {
     if (!Object.prototype.hasOwnProperty.call(osOptions, value)) return;
     const changed = os !== value;
-    if (changed) document.dispatchEvent(new CustomEvent('voidgram:beforeoschange'));
+    if (changed) document.dispatchEvent(new CustomEvent('100gram:beforeoschange'));
     os = value;
     osButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.os === os)));
     document.querySelectorAll('[data-os-panel]').forEach(panel => { panel.hidden = panel.dataset.osPanel !== os; });
@@ -212,7 +212,7 @@
     link.querySelector('span').textContent = os === 'linux' ? 'Выбрать сборку Linux' : `Скачать для ${option.title}`;
     document.getElementById('illustration-platform').textContent = `${option.title} · ${option.format}`;
     showScreenshot(document.querySelector('[data-screenshot="iloader"]'));
-    if (changed) document.dispatchEvent(new CustomEvent('voidgram:oschange'));
+    if (changed) document.dispatchEvent(new CustomEvent('100gram:oschange'));
     save();
   }
 
@@ -221,7 +221,7 @@
     const changed = method !== value;
     const from = current;
     const transition = changed || current !== 1;
-    if (transition) document.dispatchEvent(new CustomEvent('voidgram:beforestepchange'));
+    if (transition) document.dispatchEvent(new CustomEvent('100gram:beforestepchange'));
     method = value;
     completed = progress[method];
     panels = allPanels.filter(panel => methodOf(panel) === method);
@@ -234,7 +234,7 @@
     document.getElementById('completion-note').textContent = methods[method].done;
     current = 0;
     selectStep(1, { scroll, transition: false });
-    if (transition) document.dispatchEvent(new CustomEvent('voidgram:stepchange', { detail: { from, to: 1, panel: panels[0] } }));
+    if (transition) document.dispatchEvent(new CustomEvent('100gram:stepchange', { detail: { from, to: 1, panel: panels[0] } }));
     if (changed) save();
   }
 
@@ -272,7 +272,7 @@
       completed.add(current);
       save();
       updateProgress();
-      live.textContent = completed.size === panels.length ? 'Все шаги отмечены. VoidGram готов к запуску.' : 'Последний шаг отмечен. Можно вернуться к остальным шагам.';
+      live.textContent = completed.size === panels.length ? 'Все шаги отмечены. 100gram готов к запуску.' : 'Последний шаг отмечен. Можно вернуться к остальным шагам.';
     }
   });
   complete.addEventListener('click', () => {

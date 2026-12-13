@@ -6,5 +6,5 @@
 - NFTs from the registry are no longer marked "on sale".
 - Removed AyuGram's support section (its author's wallets and Boosty).
 - App icons as in the iOS client; choosing an icon changes the launcher icon on Linux.
-- Everything is named VoidGram: the About window, menus, launcher entry, crash window, Russian strings.
+- Everything is named 100gram: the About window, menus, launcher entry, crash window, Russian strings.
 - One-command install; the entry also appears in Hyprland launchers.

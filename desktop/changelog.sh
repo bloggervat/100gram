@@ -11,7 +11,7 @@ previous="$(git tag --list 'desktop-v*' --merged "$new" --sort=-v:refname | grep
 range="${previous:+$previous..}${new}"
 
 cat <<TEXT
-## VoidGram Desktop ${new#desktop-}
+## 100gram Desktop ${new#desktop-}
 
 ### Установка / Install (Arch Linux, Manjaro, EndeavourOS, CachyOS, Garuda)
 
@@ -22,8 +22,8 @@ cat <<TEXT
 sudo pacman -Syu
 \`\`\`
 
-**RU:** установка одной командой: скачивает этот релиз, ставит в \`~/.local\`, добавляет VoidGram в меню приложений и в лаунчеры, в том числе Hyprland. Та же команда обновляет установленную версию.
-**EN:** one-command install: downloads this release, installs it to \`~/.local\` and adds VoidGram to the application menu and launchers, Hyprland included. The same command updates an installed copy.
+**RU:** установка одной командой: скачивает этот релиз, ставит в \`~/.local\`, добавляет 100gram в меню приложений и в лаунчеры, в том числе Hyprland. Та же команда обновляет установленную версию.
+**EN:** one-command install: downloads this release, installs it to \`~/.local\` and adds 100gram to the application menu and launchers, Hyprland included. The same command updates an installed copy.
 
 \`\`\`
 curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash
@@ -35,8 +35,8 @@ curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/in
 curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash -s -- --uninstall
 \`\`\`
 
-**RU:** закрой VoidGram перед обновлением. Данные лежат в \`~/.local/share/AyuGramDesktop\` и общие с AyuGram Desktop: не запускай оба клиента одновременно.
-**EN:** close VoidGram before updating. Data lives in \`~/.local/share/AyuGramDesktop\`, shared with AyuGram Desktop: do not run both at once.
+**RU:** закрой 100gram перед обновлением. Данные лежат в \`~/.local/share/AyuGramDesktop\` и общие с AyuGram Desktop: не запускай оба клиента одновременно.
+**EN:** close 100gram before updating. Data lives in \`~/.local/share/AyuGramDesktop\`, shared with AyuGram Desktop: do not run both at once.
 
 ### Что нового / What's new
 

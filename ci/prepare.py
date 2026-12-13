@@ -17,7 +17,7 @@ actual = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=
 if actual != pin["commit"]:
     raise SystemExit("Upstream commit differs from upstream.json; refusing to apply a mismatched patch")
 patches = [
-    root / "patches" / "voidgram-port.patch",
+    root / "patches" / "100gram-port.patch",
 ]
 for patch in patches:
     subprocess.run(["git", "apply", "--recount", "--check", str(patch)], cwd=source, check=True)
@@ -35,9 +35,9 @@ for name in ("Brand", "Blue", "Graphite"):
     contents["images"][0]["scale"] = "3x"
     contents_path.write_text(json.dumps(contents, indent=2) + "\n")
 
-# VoidGram artwork replaces the launcher icons the patches ship: the full-bleed
+# 100gram artwork replaces the launcher icons the patches ship: the full-bleed
 # Icon Composer layers and the glass icons' backdrop and glass logo.
-voidgram = root / "assets/branding/voidgram"
+voidgram = root / "assets/branding/100gram"
 icons = source / "Telegram/Telegram-iOS"
 for name, folder in (("Brand", "Telegram"), ("Blue", "AyuBlue"), ("Graphite", "AyuGraphite")):
     shutil.copy2(voidgram / (name + ".png"), icons / (folder + ".icon") / "Assets" / "AyuGram.png")
@@ -46,7 +46,7 @@ for name in ("GlassBlue", "GlassGraphite"):
         shutil.copy2(voidgram / f"{name}-{layer}.png", icons / f"Ayu{name}.icon" / "Assets" / f"{layer}.png")
     shutil.copy2(voidgram / f"{name}-Preview.png", source / "submodules/TelegramUI/Images.xcassets/AyuGram" / f"{name}.imageset" / "AyuGram.png")
 
-# The classic styles, redrawn with the VoidGram mark (assets/branding/voidgram/styles.py), and
+# The classic styles, redrawn with the 100gram mark (assets/branding/100gram/styles.py), and
 # the MeiMei mascot in the Chibi slot. Each is one full-bleed layer on its own background colour;
 # the picker shows a 300 px preview. Chibi2 is gone.
 classic_fills = {
@@ -69,7 +69,7 @@ for name, fill in classic_fills.items():
     for group in icon["groups"]:
         for layer in group["layers"]:
             layer["image-name"] = "VoidGram.png"
-            layer["name"] = f"VoidGram {art}"
+            layer["name"] = f"100gram {art}"
             layer.pop("position", None)
     (bundle / "icon.json").write_text(json.dumps(icon, indent=2) + "\n")
 
@@ -85,7 +85,7 @@ for name, fill in classic_fills.items():
 # makes SpringBoard render it afresh.
 (icons / "AyuOriginalChibi.icon").rename(icons / "AyuMeiMei.icon")
 
-# Easter egg (Settings → VoidGram → More → Other): @natsuk1n_dev's music, played from the bundle.
+# Easter egg (Settings → 100gram → More → Other): @natsuk1n_dev's music, played from the bundle.
 shutil.copy2(root / "assets/easter/NatsukinMusic.mp3", source / "submodules/TelegramUI/Resources/NatsukinMusic.mp3")
 
 for badge_name in ("ExteraBadge", "ExteraDeveloperBadge"):
@@ -107,18 +107,18 @@ font_dst = source / "submodules" / "TelegramUI" / "Resources" / font_src.name
 font_dst.parent.mkdir(parents=True, exist_ok=True)
 shutil.copy2(font_src, font_dst)
 
-# VoidGram settings pull-down easter egg image, bundled the same way.
+# 100gram settings pull-down easter egg image, bundled the same way.
 eblan_src = root / "assets" / "easter" / "AyuEblan.png"
 if eblan_src.is_file():
     shutil.copy2(eblan_src, source / "submodules" / "TelegramUI" / "Resources" / eblan_src.name)
 
 # Bubble skins (AyuBubbleSkin.swift): the gold frame's 9-slice and ornaments and the grey
 # skin's pattern tile, loaded from the bundle by name. Rebuilt by assets/bubbles/*.py.
-for bubble_asset in sorted((root / "assets" / "bubbles").glob("VoidGramBubble*@3x.png")):
+for bubble_asset in sorted((root / "assets" / "bubbles").glob("100gramBubble*@3x.png")):
     shutil.copy2(bubble_asset, source / "submodules" / "TelegramUI" / "Resources" / bubble_asset.name)
 # The first screen's logo and the wallpapers offered in Themes, colours & badges, by name too.
-shutil.copy2(root / "assets" / "welcome" / "VoidGramWelcomeLogo@3x.png", source / "submodules" / "TelegramUI" / "Resources" / "VoidGramWelcomeLogo@3x.png")
-for wallpaper in sorted((root / "assets" / "wallpapers").glob("VoidGramWallpaper*.jpg")):
+shutil.copy2(root / "assets" / "welcome" / "100gramWelcomeLogo@3x.png", source / "submodules" / "TelegramUI" / "Resources" / "100gramWelcomeLogo@3x.png")
+for wallpaper in sorted((root / "assets" / "wallpapers").glob("100gramWallpaper*.jpg")):
     shutil.copy2(wallpaper, source / "submodules" / "TelegramUI" / "Resources" / wallpaper.name)
 
 missing = missing_port_sources(source)

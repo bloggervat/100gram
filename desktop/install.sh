@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs VoidGram Desktop on any Linux with one command; it finds out the distribution itself:
+# Installs 100gram Desktop on any Linux with one command; it finds out the distribution itself:
 #   curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash
 #
 #   Arch, Manjaro, EndeavourOS, CachyOS, Garuda, Artix  -> the build made on Arch, into ~/.local
@@ -9,7 +9,7 @@
 #   anything else (Void, Gentoo, Solus, ...)            -> the generic build, into ~/.local
 #
 # The same command updates an installed copy. Options:
-#   --uninstall   removes VoidGram (package or ~/.local copy); chats and settings stay
+#   --uninstall   removes 100gram (package or ~/.local copy); chats and settings stay
 #   --local       skips the package manager: the build for this distribution into ~/.local
 #   --distro ID   installs as for another distribution (arch, debian, fedora, suse, generic)
 # Run from an unpacked release archive (./install.sh), it installs that very build into ~/.local.
@@ -60,8 +60,8 @@ detect_family() {
 }
 [ -n "$family" ] || family="$(detect_family)"
 case "$family" in arch|debian|fedora|suse|generic) ;; *) fail "Unknown --distro $family (arch, debian, fedora, suse, generic).";; esac
-[ "$(uname -m)" = "x86_64" ] || fail "VoidGram Desktop is built for x86_64 only; this machine is $(uname -m)."
-if ldd --version 2>&1 | grep -qi musl; then fail "This system uses musl (Alpine and the like); VoidGram needs glibc."; fi
+[ "$(uname -m)" = "x86_64" ] || fail "100gram Desktop is built for x86_64 only; this machine is $(uname -m)."
+if ldd --version 2>&1 | grep -qi musl; then fail "This system uses musl (Alpine and the like); 100gram needs glibc."; fi
 
 refresh() {
   command -v update-desktop-database >/dev/null && update-desktop-database "$apps" 2>/dev/null || true
@@ -90,7 +90,7 @@ if [ "$uninstall" = 1 ]; then
     else as_root rpm -e voidgram; fi
   fi
   remove_local
-  echo "VoidGram removed. Your chats and settings stay in ~/.local/share/AyuGramDesktop."
+  echo "100gram removed. Your chats and settings stay in ~/.local/share/AyuGramDesktop."
   exit 0
 fi
 
@@ -121,7 +121,7 @@ for r in json.load(sys.stdin):
 
 download() {
   local asset="$1" target="$2"
-  say "Downloading VoidGram ($release_tag, $asset)..."
+  say "Downloading 100gram ($release_tag, $asset)..."
   curl -fSL --progress-bar "https://github.com/$repo/releases/download/$release_tag/$asset" -o "$target"
 }
 
@@ -159,7 +159,7 @@ install_package() {
   esac
   # A copy from an earlier ~/.local install would shadow the package in the menu.
   [ -x "$prefix/bin/VoidGram" ] && remove_local
-  echo "VoidGram is installed: look for it in the application menu, or run VoidGram"
+  echo "100gram is installed: look for it in the application menu, or run 100gram"
 }
 
 # --- Installing into ~/.local --------------------------------------------------------------------
@@ -182,7 +182,7 @@ install_local() {
 
   mkdir -p "$prefix"
   cp -a "$src/share" "$prefix/"
-  # Replaced by a rename, so it also works while VoidGram is running.
+  # Replaced by a rename, so it also works while 100gram is running.
   mkdir -p "$prefix/bin"
   cp -a "$src/bin/VoidGram" "$prefix/bin/VoidGram.new"
   mv -f "$prefix/bin/VoidGram.new" "$prefix/bin/VoidGram"
@@ -213,8 +213,8 @@ install_local() {
   fi
   refresh
 
-  echo "VoidGram is installed: look for it in the application menu, or run $prefix/bin/VoidGram"
-  case ":$PATH:" in *":$prefix/bin:"*) ;; *) echo "(add $prefix/bin to PATH to start it as just 'VoidGram')";; esac
+  echo "100gram is installed: look for it in the application menu, or run $prefix/bin/VoidGram"
+  case ":$PATH:" in *":$prefix/bin:"*) ;; *) echo "(add $prefix/bin to PATH to start it as just '100gram')";; esac
   if [ "$family" = "arch" ]; then
     echo "Built on current Arch: if it fails with a missing library (libssl.so...), run: sudo pacman -Syu"
   fi

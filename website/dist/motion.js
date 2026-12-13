@@ -54,13 +54,13 @@
     }
   }
 
-  document.addEventListener('voidgram:beforestepchange', captureCardHeight);
-  document.addEventListener('voidgram:beforeoschange', captureCardHeight);
-  document.addEventListener('voidgram:stepchange', event => {
+  document.addEventListener('100gram:beforestepchange', captureCardHeight);
+  document.addEventListener('100gram:beforeoschange', captureCardHeight);
+  document.addEventListener('100gram:stepchange', event => {
     transitionContent(event.detail.panel, event.detail.to >= event.detail.from ? 1 : -1);
     placeThumb(false);
   });
-  document.addEventListener('voidgram:screenshotopen', () => {
+  document.addEventListener('100gram:screenshotopen', () => {
     animate(document.getElementById('screenshot-dialog'), [
       { opacity: 0, transform: 'translateY(8px) scale(.99)' },
       { opacity: 1, transform: 'translateY(0) scale(1)' },
@@ -87,7 +87,7 @@
     thumb.style.transform = `translateX(${button.offsetLeft}px)`;
     picker.classList.add('has-thumb');
   }
-  document.addEventListener('voidgram:oschange', () => {
+  document.addEventListener('100gram:oschange', () => {
     transitionContent(document.querySelector('.os-instructions:not([hidden])'));
     placeThumb(true);
   });
@@ -106,7 +106,7 @@
   progress.classList.add('motion-native-progress');
   fill.style.transform = `scaleX(${progress.value / progress.max})`;
   let previousValue = progress.value;
-  document.addEventListener('voidgram:progresschange', () => {
+  document.addEventListener('100gram:progresschange', () => {
     fill.style.transform = `scaleX(${progress.value / progress.max})`;
     if (progress.value > previousValue) {
       animate(document.querySelector('.complete-checkbox'), [

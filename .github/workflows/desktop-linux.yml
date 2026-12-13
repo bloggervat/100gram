@@ -1,4 +1,4 @@
-name: VoidGram Desktop (Linux, Debian and Fedora families)
+name: 100gram Desktop (Linux, Debian and Fedora families)
 
 # The generic Linux build: AyuGram Desktop's own Docker environment (Rocky Linux 8, every library
 # built from source), so one binary runs on Debian, Ubuntu, Fedora, openSUSE, Arch and the rest.
@@ -160,7 +160,7 @@ jobs:
           printf 'static const char *AlphaPrivateKey = "%s";\n' \
             "$(random_key)" > DesktopPrivate/alpha_private.h
 
-      - name: VoidGram build.
+      - name: 100gram build.
         env:
           TDESKTOP_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TDESKTOP_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}

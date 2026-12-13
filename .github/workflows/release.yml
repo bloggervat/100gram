@@ -17,11 +17,11 @@ on:
         required: false
         default: ''
       windows_run:
-        description: ID of a "VoidGram Desktop (Windows)" run (optional)
+        description: ID of a "100gram Desktop (Windows)" run (optional)
         required: false
         default: ''
       arch_run:
-        description: ID of a "VoidGram Desktop (Arch Linux)" run (optional)
+        description: ID of a "100gram Desktop (Arch Linux)" run (optional)
         required: false
         default: ''
       linux_run:
@@ -33,7 +33,7 @@ on:
         required: false
         default: ''
       android_run:
-        description: ID of a "VoidGram Android" run (optional)
+        description: ID of a "100gram Android" run (optional)
         required: false
         default: ''
 

@@ -1,6 +1,6 @@
-name: VoidGram Desktop (macOS from a finished build)
+name: 100gram Desktop (macOS from a finished build)
 
-# Assembles the universal VoidGram.app and the .dmg from the two halves of a finished "VoidGram Desktop
+# Assembles the universal VoidGram.app and the .dmg from the two halves of a finished "100gram Desktop
 # (macOS)" run, without compiling: a few minutes instead of hours. Use it after a change to
 # desktop/ci/assemble-macos.sh or package-macos.sh. The halves are kept as artifacts for two days.
 on:

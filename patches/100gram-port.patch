@@ -87716,7 +87716,7 @@ index 00000000..7b1bfda1
 +    }
 +
 +    private static let enabledKey = "ayu.player.miniLyrics"
-+    public static let didUpdateNotification = Notification.Name("VoidGram.MiniLyricsUpdated")
++    public static let didUpdateNotification = Notification.Name("100gram.MiniLyricsUpdated")
 +
 +    /// On by default; Player → lyrics options → "Lyrics in the mini player".
 +    public static var isEnabled: Bool {
@@ -88205,7 +88205,7 @@ index 00000000..4cee1a8c
 +            let trimmed = line.trimmingCharacters(in: .whitespaces)
 +            if prefixes.contains(where: { trimmed.hasPrefix($0) }) {
 +                let indent = String(line.prefix(while: { $0 == " " || $0 == "\t" }))
-+                lines.append(indent + "pass  # VoidGram: " + trimmed)
++                lines.append(indent + "pass  # 100gram: " + trimmed)
 +            } else {
 +                lines.append(line)
 +            }
@@ -92624,7 +92624,7 @@ index 00000000..4d5c7b02
 +import UIKit
 +import Display
 +
-+/// VoidGram's first screen: a lit logo on black and a white button.
++/// 100gram's first screen: a lit logo on black and a white button.
 +final class AyuWelcomeView: UIView {
 +    private final class StartButton: UIButton {
 +        override var isHighlighted: Bool {
@@ -92675,7 +92675,7 @@ index 00000000..4d5c7b02
 +        self.lightLayer.locations = [0.0, 0.5, 1.0]
 +        self.logoLightLayer.colors = [UIColor(white: 1.0, alpha: 0.42).cgColor, UIColor(white: 1.0, alpha: 0.0).cgColor]
 +
-+        self.logoView.image = Bundle.main.path(forResource: "VoidGramWelcomeLogo@3x", ofType: "png").flatMap(UIImage.init(contentsOfFile:)).flatMap { image -> UIImage? in
++        self.logoView.image = Bundle.main.path(forResource: "100gramWelcomeLogo@3x", ofType: "png").flatMap(UIImage.init(contentsOfFile:)).flatMap { image -> UIImage? in
 +            return image.cgImage.map { UIImage(cgImage: $0, scale: 3.0, orientation: .up) }
 +        }
 +        self.logoView.contentMode = .scaleAspectFit
@@ -157113,7 +157113,7 @@ index a42a09e7..88fda0dc 100644
 -            self.fail(.audioInitializationError)
 -            return
 +        if !assetWriter.canApply(outputSettings: audioSettings, forMediaType: .audio) {
-+            // VoidGram: a Bluetooth headset's microphone (HFP) delivers 8–16 kHz mono, where AAC
++            // 100gram: a Bluetooth headset's microphone (HFP) delivers 8–16 kHz mono, where AAC
 +            // takes no 64 kbit/s and the recording used to fail. Lower the bitrate to what the rate
 +            // allows, and failing that let the writer resample to 44.1 kHz mono.
 +            let sampleRate = (audioSettings[AVSampleRateKey] as? Double) ?? 44_100.0
@@ -157914,7 +157914,7 @@ index bc6825e3..7913a9a6 100644
      let navigationBarView = ComponentView<Empty>()
 +    private let ayuBottomFolders = ComponentView<Empty>()
 +    private var ayuBottomFoldersBackground: UIVisualEffectView?
-+    // VoidGram: the classic design shows Telegram's folder tabs from before Liquid Glass, text with an underline.
++    // 100gram: the classic design shows Telegram's folder tabs from before Liquid Glass, text with an underline.
 +    private var ayuClassicTabs: ChatListFilterTabContainerNode?
 +    private var ayuClassicTabsLayout: (width: CGFloat, sideInset: CGFloat)?
 +    private var ayuBottomFoldersHeight: CGFloat = 0.0
@@ -158203,7 +158203,7 @@ index 6ef509ec..6033c806 100644
              }
              
              var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
-+            // VoidGram classic design: the old list's smaller avatars; the text starts at 70 pt.
++            // 100gram classic design: the old list's smaller avatars; the text starts at 70 pt.
 +            if AyuAppearancePlus.launchClassicDesign, !item.useCommunityViewLayout {
 +                avatarDiameter = min(46.0, avatarDiameter)
 +            }
@@ -158261,7 +158261,7 @@ index 6ef509ec..6033c806 100644
              
              // if changed, adjust setupItem accordingly
              var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
-+            // VoidGram classic design: the old list's smaller avatars; the text starts at 70 pt.
++            // 100gram classic design: the old list's smaller avatars; the text starts at 70 pt.
 +            if AyuAppearancePlus.launchClassicDesign, !item.useCommunityViewLayout {
 +                avatarDiameter = min(46.0, avatarDiameter)
 +            }
@@ -158557,7 +158557,7 @@ index e6c7f146..f0d3f1d8 100644
                  messageText = message.text
                  richTextPreview = nil
                  messageEntities = message._asMessage().textEntitiesAttribute?.entities ?? []
-+                // VoidGram (Time Capsule): a sealed capsule's text stays under dust in the list too.
++                // 100gram (Time Capsule): a sealed capsule's text stays under dust in the list too.
 +                if let openDate = TimeCapsuleTransport.openDate(entities: messageEntities) {
 +                    messageEntities = TimeCapsuleTransport.visibleEntities(messageEntities)
 +                    if openDate > TimeCapsuleTransport.now() {
@@ -158755,9 +158755,9 @@ index 00000000..534efc87
 +import UIKit
 +import Display
 +
-+/// VoidGram bubble skins.
++/// 100gram bubble skins.
 +///
-+/// `badge`: the grey VoidGram skin, a gradient with the VoidGram mark repeated over it, for
++/// `badge`: the grey 100gram skin, a gradient with the 100gram mark repeated over it, for
 +/// everyone with a badge the owner gave (not a timed one from the daily roulette).
 +/// `owner`: the same skin in a gold frame, for the project's owner (while the owner keeps the
 +/// frame on for everyone; otherwise the owner's bubbles get `badge`).
@@ -158784,7 +158784,7 @@ index 00000000..534efc87
 +    public static let framedSpacing: CGFloat = 7.0
 +}
 +
-+/// The skin's images, shipped in the app bundle (assets/bubbles in the VoidGram repository) and
++/// The skin's images, shipped in the app bundle (assets/bubbles in the 100gram repository) and
 +/// decoded once. The gradient is drawn by Core Animation; only a 64 pt pattern tile and the
 +/// frame's 9-slice and ornaments are bitmaps, so a bubble of any size costs the same.
 +private enum AyuBubbleSkinAssets {
@@ -158792,10 +158792,10 @@ index 00000000..534efc87
 +        return Bundle.main.path(forResource: name, ofType: "png").flatMap(UIImage.init(contentsOfFile:))
 +    }
 +
-+    static let frame = load("VoidGramBubbleFrame@3x")
-+    static let ornamentTop = load("VoidGramBubbleFrameTop@3x")
-+    static let ornamentBottom = load("VoidGramBubbleFrameBottom@3x")
-+    static let pattern = load("VoidGramBubblePattern@3x")
++    static let frame = load("100gramBubbleFrame@3x")
++    static let ornamentTop = load("100gramBubbleFrameTop@3x")
++    static let ornamentBottom = load("100gramBubbleFrameBottom@3x")
++    static let pattern = load("100gramBubblePattern@3x")
 +
 +    /// The white tile as a pattern colour, light or dark.
 +    static let lightPattern: CGColor? = pattern.map { UIColor(patternImage: $0).cgColor }
@@ -158980,7 +158980,7 @@ index f7338276..82a956ac 100644
      
      public var backgroundFrame: CGRect = .zero
 +
-+    // VoidGram: the owner's and badge holders' bubble skins (AyuBubbleSkin). Their layers follow
++    // 100gram: the owner's and badge holders' bubble skins (AyuBubbleSkin). Their layers follow
 +    // the bubble image's every frame change with the same transition, so they never drift.
 +    public var ayuSkin: AyuBubbleSkin? {
 +        didSet {
@@ -159346,7 +159346,7 @@ index 995dd3f3..57f2380f 100644
                          }
                      )))
 +                    if !reminders {
-+                        // VoidGram (Time Capsule): the schedule picker chooses the moment, the message goes now.
++                        // 100gram (Time Capsule): the schedule picker chooses the moment, the message goes now.
 +                        items.append(.action(ContextMenuActionItem(
 +                            id: AnyHashable("timeCapsule"),
 +                            text: environment.strings.baseLanguageCode.hasPrefix("ru") ? "Капсула времени" : "Time Capsule",
@@ -159527,7 +159527,7 @@ index 75f1db67..b21728ff 100644
          
          self.buttonNode.update(layout: layout.backgroundLayout)
          
-+        // VoidGram "Glowing reactions": a soft light in the reaction's colour behind its icon.
++        // 100gram "Glowing reactions": a soft light in the reaction's colour behind its icon.
 +        if AyuAppearancePlus.glowingReactions, !layout.spec.component.isTag {
 +            let glowLayer: CAGradientLayer
 +            if let current = self.ayuGlowLayer {
@@ -160042,7 +160042,7 @@ index 00000000..f241b09d
 +import UIKit
 +import ImageIO
 +
-+/// VoidGram's avatar frames: looping transparent PNGs on the badge server, downloaded once. The
++/// 100gram's avatar frames: looping transparent PNGs on the badge server, downloaded once. The
 +/// server's catalog says which exist, so new ones need no app update.
 +public enum AyuAvatarFrames {
 +    public struct Entry: Equatable {
@@ -162637,7 +162637,7 @@ index 00000000..a6b18470
 +        cell.emissionRange = .pi / 8.0
 +        switch value.effect {
 +        case .snow:
-+            // Soft white dots, snowflakes or VoidGram marks of different sizes, drifting slowly.
++            // Soft white dots, snowflakes or 100gram marks of different sizes, drifting slowly.
 +            cell.birthRate = 10.0 * amount
 +            cell.velocity = 35.0 * speed
 +            cell.velocityRange = 18.0 * speed
@@ -162768,10 +162768,10 @@ index 00000000..a6b18470
 +        }
 +    }
 +
-+    /// The VoidGram mark (two blades and the core between them), 66 × 54.
++    /// The 100gram mark (two blades and the core between them), 66 × 54.
 +    fileprivate static func voidGramMarkImage(color: UIColor) -> UIImage {
 +        let size = CGSize(width: 66.0, height: 54.0)
-+        // The mark's outline in its drawing units (assets/branding/voidgram/mark.py), 646 × 519.
++        // The mark's outline in its drawing units (assets/branding/100gram/mark.py), 646 × 519.
 +        let left: [CGPoint] = [CGPoint(x: 296.6, y: 0.0), CGPoint(x: 296.6, y: 298.5), CGPoint(x: 171.1, y: 519.0), CGPoint(x: 0.0, y: 519.0)]
 +        let right = left.map { CGPoint(x: 646.2 - $0.x, y: $0.y) }
 +        let core: [CGPoint] = [CGPoint(x: 323.1, y: 341.0), CGPoint(x: 424.8, y: 519.0), CGPoint(x: 221.4, y: 519.0)]
@@ -164392,7 +164392,7 @@ index 00000000..2428a28c
 +import Foundation
 +import UIKit
 +
-+/// VoidGram: layout switches the mute-exceptions concept's demo recording used; they stay off.
++/// 100gram: layout switches the mute-exceptions concept's demo recording used; they stay off.
 +public var conceptsDemoWindowHeightReduction: CGFloat = 0.0
 +public var conceptsDemoAnchorBottomOnUpdate = false
 diff --git a/submodules/Display/Source/DeviceMetrics.swift b/submodules/Display/Source/DeviceMetrics.swift
@@ -164688,7 +164688,7 @@ index a1f9746c..83e459bc 100644
 +    // MARK: - Visual Quote
 +
 +    private var isVisualQuoteEnabled: Bool {
-+        return true // VoidGram: Visual Quote is always on
++        return true // 100gram: Visual Quote is always on
 +    }
 +
 +    /// Regular photos only: no secret, paid or copy-protected media, no ads, no tiled local files.
@@ -165066,7 +165066,7 @@ index 3596b9d8..d0e67414 100644
                  }
                  self._ready.set(ready |> map { true })
 -                self.markMessageAsConsumedDisposable.set(self.context.engine.messages.markMessageContentAsConsumedInteractively(messageId: message.id).start())
-+                // VoidGram "View again": opening view-once media does not count as viewing it.
++                // 100gram "View again": opening view-once media does not count as viewing it.
 +                if !(AyuExtras.isOn(.saveViewOnce) && AyuExtras.isOn(.viewOnceReview)) {
 +                    self.markMessageAsConsumedDisposable.set(self.context.engine.messages.markMessageContentAsConsumedInteractively(messageId: message.id).start())
 +                }
@@ -167587,7 +167587,7 @@ index 00000000..6f5b5b4c
 +
 +/// A sponsor's look: the avatar frame (every frame in the server's catalog, playing around a
 +/// circle), how large it is drawn, and the style of their name. A preview on top shows the choice
-+/// before it is saved; Done sends it to the badge server, so everyone on VoidGram sees it.
++/// before it is saved; Done sends it to the badge server, so everyone on 100gram sees it.
 +private final class AyuAvatarFramePickerController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 +    private final class Cell: UICollectionViewCell {
 +        let frameView = AyuAvatarFrameView()
@@ -169560,7 +169560,7 @@ index 00000000..fdfdd944
 +        let sheet = UIAlertController(title: russian ? "Обои 100gram" : "100gram wallpapers", message: russian ? "Ставятся на текущую тему, и на чёрную тоже." : "Set on the current theme, the black one included.", preferredStyle: .actionSheet)
 +        for (name, nameRu, nameEn) in ayuWallpapers {
 +            sheet.addAction(UIAlertAction(title: russian ? nameRu : nameEn, style: .default, handler: { _ in
-+                guard let image = Bundle.main.path(forResource: "VoidGramWallpaper\(name)", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:)) else {
++                guard let image = Bundle.main.path(forResource: "100gramWallpaper\(name)", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:)) else {
 +                    return
 +                }
 +                uploadCustomWallpaper(context: context, wallpaper: .wallpaper(.color(0x000000), nil), mode: [], editedImage: image, cropRect: nil, brightness: nil, completion: {})
@@ -173827,7 +173827,7 @@ index 00000000..b039ed1c
 +import AVFoundation
 +import AppBundle
 +
-+/// Easter egg on Settings → VoidGram → More → Other: a small, faint button at the bottom of the
++/// Easter egg on Settings → 100gram → More → Other: a small, faint button at the bottom of the
 +/// page that plays @natsuk1n_dev's music (NatsukinMusic.mp3 in the app bundle). A second tap stops
 +/// it; leaving the page stops it too.
 +final class AyuNatsukinMusicButton: UIButton, AVAudioPlayerDelegate {
@@ -174558,7 +174558,7 @@ index 00000000..39617320
 +import ItemListUI
 +import AccountContext
 +
-+// Settings → VoidGram → Media → Player night look.
++// Settings → 100gram → Media → Player night look.
 +
 +private enum AyuNightRow {
 +    static let modeHeader: Int32 = 0
@@ -175991,7 +175991,7 @@ index 00000000..4f5ef8ec
 +import ItemListUI
 +import AccountContext
 +
-+// Settings → VoidGram → More → Power saving: a profile for a phone, a tablet and a laptop.
++// Settings → 100gram → More → Power saving: a profile for a phone, a tablet and a laptop.
 +
 +private enum AyuPowerRow {
 +    static let deviceHeader: Int32 = 0
@@ -179113,7 +179113,7 @@ index 00000000..6c2d2b03
 +
 +/// The AyuGram version shown on its settings page. The bundle keeps Telegram's own version,
 +/// which the app reports to Telegram's servers.
-+/// Raised with every VoidGram update.
++/// Raised with every 100gram update.
 +func ayuAppVersion() -> String {
 +    return "27.8.9"
 +}
@@ -182084,7 +182084,7 @@ index 22f53f76..a6098789 100644
      }
  }
 +
-+/// The phone field of Delete Account (country button with flag over the number), for the VoidGram
++/// The phone field of Delete Account (country button with flag over the number), for the 100gram
 +/// badge desk: `number` starts it ("+79001234567"), `numberUpdated` follows every edit.
 +public func ayuPhoneEntryItem(presentationData: ItemListPresentationData, number: String, sectionId: ItemListSectionId, selectCountryCode: @escaping () -> Void, numberUpdated: @escaping (String) -> Void) -> ListViewItem {
 +    return DeleteAccountPhoneItem(theme: presentationData.theme, strings: presentationData.strings, value: (nil, nil, number), sectionId: sectionId, selectCountryCode: selectCountryCode, updated: { _ in }, numberUpdated: numberUpdated)
@@ -182226,7 +182226,7 @@ index c7d79fbf..6562c025 100644
                                      name = item.strings.Appearance_AppIconTurbo
                                  default:
 -                                    name = icon.name
-+                                    // AyuGram: VoidGram's icons by their title, not the bundle's icon name.
++                                    // AyuGram: 100gram's icons by their title, not the bundle's icon name.
 +                                    let russian = item.strings.baseLanguageCode.hasPrefix("ru") || item.strings.baseLanguageCode.hasPrefix("uk")
 +                                    if let preset = AyuAppIconCatalog.presets.first(where: { $0.name == icon.name || ($0.name == nil && icon.isDefault) }) {
 +                                        name = russian ? preset.russianTitle : preset.title
@@ -182684,18 +182684,22 @@ index 38b8937e..c71a9709 100644
          self.requestUpdate()
      }
      
-@@ -220,6 +290,10 @@ final class TabBarControllerNode: ASDisplayNode {
-         let isWide = params.layout.size.width > params.layout.size.height && params.layout.size.width >= 568.0
-         let isSystemLayout = sidePlacement == nil && !isCompact && !isWide
- 
-+        var tabBarBottomInset: CGFloat = panelsBottomInset
-+        if sidePlacement == nil {
-+            tabBarBottomInset += CGFloat(params.ayuLift)
-+        }
-         var keyboardBottomInset: CGFloat = 0.0
-         if let currentController = self.currentController {
-             if let tabBarSearchState = currentController.tabBarSearchState, tabBarSearchState.isActive, let inputHeight = params.layout.inputHeight, inputHeight != 0.0 {
-@@ -336,11 +410,11 @@ final class TabBarControllerNode: ASDisplayNode {
+@@ -235,12 +305,12 @@
+         let tabBarBottomInset: CGFloat
+         let tabBarSideInset: CGFloat
+         if isSystemLayout {
+             // iOS 27 floats the bar at least 21pt above the bottom edge and from the sides (`minimumPlatterInsets`),
+             // and higher by as much as the safe area reaches past the home affordance's 21pt allowance in a 34pt
+             // portrait inset.
+-            tabBarBottomInset = max(max(21.0, params.layout.insets(options: []).bottom - 13.0), keyboardBottomInset)
++            tabBarBottomInset = max(max(21.0, params.layout.insets(options: []).bottom - 13.0), keyboardBottomInset) + (sidePlacement == nil ? CGFloat(params.ayuLift) : 0.0)
+             tabBarSideInset = 21.0
+         } else {
+-            tabBarBottomInset = max(panelsBottomInset, keyboardBottomInset)
++            tabBarBottomInset = max(panelsBottomInset, keyboardBottomInset) + (sidePlacement == nil ? CGFloat(params.ayuLift) : 0.0)
+             tabBarSideInset = sideInset
+         }
+@@ -336,11 +406,11 @@ final class TabBarControllerNode: ASDisplayNode {
                  selectedId: selectedId,
                  outerInsets: UIEdgeInsets(top: 0.0, left: tabBarSideInset, bottom: tabBarBottomInset, right: tabBarSideInset),
                  axis: sidePlacement == nil ? .horizontal : .vertical,
@@ -182709,7 +182713,7 @@ index 38b8937e..c71a9709 100644
          )
          let tabBarFrame: CGRect
          if let sidePlacement {
-@@ -374,12 +448,68 @@ final class TabBarControllerNode: ASDisplayNode {
+@@ -374,12 +444,68 @@ final class TabBarControllerNode: ASDisplayNode {
                  }
              }
              tabBarFrameTransition.updateFrame(view: tabBarComponentView, frame: tabBarFrame)
@@ -182780,7 +182784,7 @@ index 38b8937e..c71a9709 100644
          
          let toolbarHeight = 44.0
          let toolbarFrame: CGRect
-@@ -480,10 +610,17 @@ final class TabBarControllerNode: ASDisplayNode {
+@@ -480,10 +606,17 @@ final class TabBarControllerNode: ASDisplayNode {
              // toolbar at the bottom needs an inset.
              return params.toolbar != nil ? panelsBottomInset + toolbarHeight : nil
          }
@@ -182798,7 +182802,7 @@ index 38b8937e..c71a9709 100644
          guard let tabBarView = self.tabBarView.view as? TabBarComponent.View else {
              return nil
          }
-@@ -494,6 +631,9 @@ final class TabBarControllerNode: ASDisplayNode {
+@@ -494,6 +627,9 @@ final class TabBarControllerNode: ASDisplayNode {
      }
      
      func isPointInsideContentArea(point: CGPoint) -> Bool {
@@ -182808,7 +182812,7 @@ index 38b8937e..c71a9709 100644
          guard let tabBarView = self.tabBarView.view else {
              return false
          }
-@@ -513,11 +653,13 @@ final class TabBarControllerNode: ASDisplayNode {
+@@ -513,11 +649,13 @@ final class TabBarControllerNode: ASDisplayNode {
      
      func updateTabBarItems(items: [TabBarNodeItem]) {
          self.tabBarItems = items
@@ -182875,7 +182879,7 @@ index 032f6f0a..6da7674b 100644
  private class MediaHeaderItemNode: ASDisplayNode {
      private let titleNode: TextNode
      private let subtitleNode: TextNode
-+    /// VoidGram: the line being sung, shown in place of the track title (AyuMiniLyrics).
++    /// 100gram: the line being sung, shown in place of the track title (AyuMiniLyrics).
 +    var ayuLyricLine: String?
      
      override init() {
@@ -182889,7 +182893,7 @@ index 032f6f0a..6da7674b 100644
 +                    var titleText: String = title ?? strings.MediaPlayer_UnknownTrack
 +                    var subtitleText: String = performer ?? strings.MediaPlayer_UnknownArtist
 +                    if let line = self.ayuLyricLine {
-+                        // VoidGram: the current lyrics line replaces the title; the title joins the artist.
++                        // 100gram: the current lyrics line replaces the title; the title joins the artist.
 +                        subtitleText = titleText + " — " + subtitleText
 +                        titleText = "♪ " + line
 +                    }
@@ -182904,7 +182908,7 @@ index 032f6f0a..6da7674b 100644
 +        }
 +    }
 +
-+    // MARK: VoidGram mini lyrics
++    // MARK: 100gram mini lyrics
 +
 +    deinit {
 +        self.ayuStatusDisposable?.dispose()
@@ -183870,7 +183874,7 @@ index 00000000..0e7bc335
 +import Postbox
 +import SwiftSignalKit
 +
-+/// The VoidGram badge server, which keeps the badge and gift registry. A request proves who sent it
++/// The 100gram badge server, which keeps the badge and gift registry. A request proves who sent it
 +/// with Mini App data Telegram signs for the badge bot, so the phone keeps no keys; the registry it
 +/// answers with is signed by the server and checked before use.
 +public enum AyuBadgeServer {
@@ -184496,9 +184500,9 @@ index 00000000..2e6da09b
 +import Foundation
 +import Postbox
 +
-+/// The VoidGram privacy notice: before a person's first own message in a private chat or a group,
-+/// VoidGram sends this text on their behalf (private chats: pinned for both sides). The sender
-+/// cannot delete or unpin it in VoidGram; only the other side can delete it. The user agreement
++/// The 100gram privacy notice: before a person's first own message in a private chat or a group,
++/// 100gram sends this text on their behalf (private chats: pinned for both sides). The sender
++/// cannot delete or unpin it in 100gram; only the other side can delete it. The user agreement
 +/// (AyuLicenseAgreement) tells the user about it before they sign in.
 +public enum AyuChatNotice {
 +    public static let textRu = "⚠️ Я использую 100gram. Наша переписка не защищена, поэтому мы (разработчики 100gram) настоятельно не советуем отправлять этому пользователю какие-либо личные данные, интимные фотографии и так далее. Секретные чаты и одноразовые сообщения не помогут."
@@ -184515,7 +184519,7 @@ index 00000000..2e6da09b
 +
 +    /// The account's own notice: it may not be deleted or unpinned from this app.
 +    public static func isProtected(_ message: Message, accountPeerId: PeerId) -> Bool {
-+        // VoidGram: the notice is no longer sent (removed 2026-11-22); notices sent before can be
++        // 100gram: the notice is no longer sent (removed 2026-11-22); notices sent before can be
 +        // deleted and unpinned like any other message.
 +        return false
 +    }
@@ -185876,13 +185880,13 @@ index 00000000..2e024b72
 +    return AyuSupportersManager.shared.grantedGifts(peerId: account.peerId.id._internalGetInt64Value()).contains(where: { $0.worn })
 +}
 +
-+/// Whether a unique gift is one granted in VoidGram rather than a Telegram collectible.
++/// Whether a unique gift is one granted in 100gram rather than a Telegram collectible.
 +public func ayuIsGrantedGiftSlug(_ slug: String) -> Bool {
 +    return slug.hasPrefix(ayuGrantedSlugPrefix)
 +}
 +
 +/// Wears the account's own granted NFT with this slug, from any place Telegram offers "Wear".
-+/// Only VoidGram users see it; the Telegram status under it stays as it was for everyone else.
++/// Only 100gram users see it; the Telegram status under it stays as it was for everyone else.
 +func ayuWearGrantedGift(account: Account, slug: String) -> Signal<Never, NoError> {
 +    let parts = slug.dropFirst(ayuGrantedSlugPrefix.count).split(separator: "-")
 +    guard ayuIsGrantedGiftSlug(slug), parts.count == 2, let giftId = Int64(parts[0]), let number = Int32(parts[1]),
@@ -185897,7 +185901,7 @@ index 00000000..2e024b72
 +}
 +
 +/// The account picked a Telegram emoji status (an emoji from a pack, its own collectible or none),
-+/// which everyone sees. A granted NFT worn over it would hide it in VoidGram, so it comes off: at
++/// which everyone sees. A granted NFT worn over it would hide it in 100gram, so it comes off: at
 +/// once on this device, then in the registry.
 +func ayuTakeOffGrantedGiftForTelegramStatus(account: Account) -> Signal<Never, NoError> {
 +    return Signal { subscriber in
@@ -187016,7 +187020,7 @@ index 00000000..b68f5e52
 +}
 +
 +/// What the owner gave a profile on the badge server besides its badge: extra usernames, a shown
-+/// phone number and a TON balance. Every VoidGram user sees them and finds the peer by them.
++/// phone number and a TON balance. Every 100gram user sees them and finds the peer by them.
 +public struct AyuProfileCosmetics: Equatable {
 +    public var usernames: [String]
 +    /// Digits with the country code, no "+".
@@ -187082,7 +187086,7 @@ index 00000000..b68f5e52
 +    }
 +}
 +
-+/// How a sponsor styles their own name, for everyone on VoidGram ("nameStyle" in the registry).
++/// How a sponsor styles their own name, for everyone on 100gram ("nameStyle" in the registry).
 +public struct AyuNameStyle: Equatable {
 +    /// 0 regular, 1 bold, 2 italic, 3 monospace, 4 bold italic.
 +    public let font: Int
@@ -187319,7 +187323,7 @@ index 00000000..b68f5e52
 +    /// nor a plugin nor a changed cache file can hand out badges, labels or NFTs.
 +    private static let registryPublicKey = Data(base64Encoded: "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=")!
 +
-+    /// The time the server signed `data`, if `signature` is its and the copy is a VoidGram registry
++    /// The time the server signed `data`, if `signature` is its and the copy is a 100gram registry
 +    /// no older than `notBefore`.
 +    static func verifiedRegistryIssue(data: Data, signature: String, notBefore: Double) -> Double? {
 +        #if canImport(CryptoKit)
@@ -187382,7 +187386,7 @@ index 00000000..b68f5e52
 +        return self.badge(peerId: peerId) != nil
 +    }
 +
-+    /// Whether the owner's bubbles are framed in gold, for every VoidGram user alike.
++    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
 +    public var ownerBubbleFrameEnabled: Bool {
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
@@ -190992,10 +190996,10 @@ index 00000000..f7f6fbb8
 @@ -0,0 +1,7 @@
 +import Foundation
 +
-+/// VoidGram: the offline demo the mute-exceptions concept was recorded with is not part of the
++/// 100gram: the offline demo the mute-exceptions concept was recorded with is not part of the
 +/// app; its code paths stay off.
 +public var conceptsOfflineDemoEnabled = false
-+/// VoidGram: exceptions for muted channels ("Unmute Similar") are on for every account.
++/// 100gram: exceptions for muted channels ("Unmute Similar") are on for every account.
 +public var conceptsMuteExceptionsEnabled = true
 diff --git a/submodules/TelegramCore/Sources/Concepts/ConceptsMuteExceptions.swift b/submodules/TelegramCore/Sources/Concepts/ConceptsMuteExceptions.swift
 new file mode 100644
@@ -191371,7 +191375,7 @@ index d0a36f61..9c1196d7 100644
      return signal
      |> retry(retryOnError: { error in
 -        if error.errorDescription == "FROZEN_METHOD_INVALID" {
-+        // VoidGram: a method a bot account may not call fails the same way every time.
++        // 100gram: a method a bot account may not call fails the same way every time.
 +        if error.errorDescription == "FROZEN_METHOD_INVALID" || error.errorDescription == "BOT_METHOD_INVALID" {
              return false
          }
@@ -191633,7 +191637,7 @@ index 9ffb0551..8c52162d 100644
              }
 -            let requestChats = network.request(Api.functions.messages.getDialogs(flags: flags, folderId: requestFolderId, offsetDate: timestamp, offsetId: id, offsetPeer: peer, limit: limit, hash: hash))
 -            |> retryRequest
-+            // VoidGram: a bot account may not list its dialogs (BOT_METHOD_INVALID). Retrying that forever
++            // 100gram: a bot account may not list its dialogs (BOT_METHOD_INVALID). Retrying that forever
 +            // left the chat list loading with nothing in it; the bot gets an empty list instead, and its
 +            // chats appear as messages arrive.
 +            let requestChats: Signal<Api.messages.Dialogs?, NoError> = network.request(Api.functions.messages.getDialogs(flags: flags, folderId: requestFolderId, offsetDate: timestamp, offsetId: id, offsetPeer: peer, limit: limit, hash: hash))
@@ -191690,7 +191694,7 @@ index 713bf6f4..c847c191 100644
                                  }
                                  var updatedMedia = currentMessage.media
 -                                for i in 0 ..< updatedMedia.count {
-+                                // VoidGram "Keep in the chat after viewing": the media stays, only the timer goes.
++                                // 100gram "Keep in the chat after viewing": the media stays, only the timer goes.
 +                                let keepViewOnce = AyuFeatureGate.isUnlocked && UserDefaults.standard.bool(forKey: "ayu.extra.saveViewOnce") && UserDefaults.standard.bool(forKey: "ayu.extra.viewOnceKeepInChat")
 +                                for i in 0 ..< updatedMedia.count where !keepViewOnce {
                                      if let _ = updatedMedia[i] as? TelegramMediaImage {
@@ -191997,7 +192001,7 @@ index fa8e1117..2ea52254 100644
          }
          
          public func setStarGiftStatusWithResult(starGift: StarGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, SetEmojiStatusError> {
-+            // AyuGram: a granted NFT is worn in the badge registry, for VoidGram users only.
++            // AyuGram: a granted NFT is worn in the badge registry, for 100gram users only.
 +            if ayuIsGrantedGiftSlug(starGift.slug) {
 +                return ayuWearGrantedGift(account: self.account, slug: starGift.slug)
 +                |> castError(SetEmojiStatusError.self)
@@ -192131,7 +192135,7 @@ index 25aa6980..f727afd9 100644
 -func _internal_deleteMessagesInteractively(account: Account, messageIds: [MessageId], type: InteractiveMessagesDeletionType, deleteAllInGroup: Bool = false) -> Signal<Void, NoError> {
 +func _internal_deleteMessagesInteractively(account: Account, messageIds initialMessageIds: [MessageId], type: InteractiveMessagesDeletionType, deleteAllInGroup: Bool = false) -> Signal<Void, NoError> {
      return account.postbox.transaction { transaction -> [EphemeralDeleteMessageRequest] in
-+        // VoidGram: the account's own privacy notice cannot be deleted from this app, whatever path
++        // 100gram: the account's own privacy notice cannot be deleted from this app, whatever path
 +        // asked for it (context menu, selection, swipe, plugins). The other side can delete it.
 +        let messageIds = initialMessageIds.filter { id in
 +            guard let message = transaction.getMessage(id) else { return true }
@@ -192538,7 +192542,7 @@ index 6c94162a..f5dc0157 100644
      return _internal_resolvePeerByName(postbox: account.postbox, network: account.network, accountPeerId: account.peerId, name: name, referrer: referrer, ageLimit: ageLimit)
  }
      
-+/// Telegram's answer first; a name Telegram doesn't know may be one the VoidGram owner gave a peer.
++/// Telegram's answer first; a name Telegram doesn't know may be one the 100gram owner gave a peer.
  func _internal_resolvePeerByName(postbox: Postbox, network: Network, accountPeerId: PeerId, name: String, referrer: String?, ageLimit: Int32 = 2 * 60 * 60 * 24) -> Signal<ResolvePeerIdByNameResult, NoError> {
 +    return _internal_telegramResolvePeerByName(postbox: postbox, network: network, accountPeerId: accountPeerId, name: name, referrer: referrer, ageLimit: ageLimit)
 +    |> mapToSignal { result -> Signal<ResolvePeerIdByNameResult, NoError> in
@@ -192588,7 +192592,7 @@ index 6c94162a..f5dc0157 100644
      }
  }
  
-+/// Telegram's answer first; a number Telegram doesn't know may be one the VoidGram owner gave a peer.
++/// Telegram's answer first; a number Telegram doesn't know may be one the 100gram owner gave a peer.
  func _internal_resolvePeerByPhone(account: Account, phone: String, ageLimit: Int32 = 2 * 60 * 60 * 24) -> Signal<PeerId?, NoError> {
 +    return _internal_telegramResolvePeerByPhone(account: account, phone: phone, ageLimit: ageLimit)
 +    |> mapToSignal { peerId -> Signal<PeerId?, NoError> in
@@ -192611,7 +192615,7 @@ index 02a953a2..9d6807fb 100644
          }
      }
      
-+    // VoidGram: peers the query finds by a username or number the owner gave them, ahead of Telegram's.
++    // 100gram: peers the query finds by a username or number the owner gave them, ahead of Telegram's.
      return processedSearchResult
 +    |> mapToSignal { found -> Signal<([FoundPeer], [FoundPeer]), NoError> in
 +        return _internal_ayuGivenSearchPeers(accountPeerId: accountPeerId, postbox: postbox, network: network, query: query, scope: scope)
@@ -192968,7 +192972,7 @@ index 00000000..46196f4d
 +    return .color(first)
 +}
 +
-+/// Whether this is a wallpaper the user picked rather than a theme's default: a photo (VoidGram's
++/// Whether this is a wallpaper the user picked rather than a theme's default: a photo (100gram's
 +/// own wallpapers are saved as photos too), or a file that isn't one of the built-in patterns.
 +func ayuIsChosenWallpaper(_ wallpaper: TelegramWallpaper) -> Bool {
 +    switch wallpaper {
@@ -193356,7 +193360,7 @@ index 5e193f75..df12fc23 100644
      
      public let hasWallpaper: Bool
 +
-+    // VoidGram: bubble shapes in plain white, for masks such as the owner's and sponsors' accent.
++    // 100gram: bubble shapes in plain white, for masks such as the owner's and sponsors' accent.
 +    // Drawn on first use: the theme's own images carry its colours and the wallpaper knockout.
 +    private let ayuChatTheme: PresentationThemeChat
 +    private let ayuBubbleCorners: PresentationChatBubbleCorners
@@ -214688,7 +214692,7 @@ index 276f0195..8dce58a1 100644
              }
          }
  
-+        /// VoidGram: "Download video" for a TikTok, YouTube or Instagram link in the message field.
++        /// 100gram: "Download video" for a TikTok, YouTube or Instagram link in the message field.
 +        public final class VideoDownload: Equatable {
 +            public let url: String
 +            public let service: String
@@ -214774,7 +214778,7 @@ index 276f0195..8dce58a1 100644
          
          private var inlineTextStarImage: UIImage?
 +        private var visualQuoteImageNode: TransformImageNode?
-+        /// VoidGram: the green download icon of the "Download video" panel.
++        /// 100gram: the green download icon of the "Download video" panel.
 +        private var ayuDownloadIconView: UIImageView?
 +        private var visualQuoteImageKey: (EngineMessage.Id, VisualQuoteRegion)?
          private var inlineTextTonImage: (UIImage, UIColor)?
@@ -216114,7 +216118,7 @@ index 50540f7a..01c595e3 100644
              layoutInsets.bottom += rhythm.bottom
          }
          
-+        // VoidGram: the gold frame sits outside the bubble; room for it keeps framed posts apart.
++        // 100gram: the gold frame sits outside the bubble; room for it keeps framed posts apart.
 +        if ayuBubbleSkin(item: item)?.isOwner == true {
 +            layoutInsets.top += AyuBubbleSkin.framedSpacing
 +            layoutInsets.bottom += AyuBubbleSkin.framedSpacing
@@ -216338,7 +216342,7 @@ index 50540f7a..01c595e3 100644
      return path
  }
 +
-+// VoidGram: the owner's bubbles are skinned and framed in gold (the owner can turn the frame off for
++// 100gram: the owner's bubbles are skinned and framed in gold (the owner can turn the frame off for
 +// everyone from their badge desk); everyone the owner gave a badge
 +// (not a timed roulette badge) gets the grey skin. Only where supporter badges are shown at all.
 +private func ayuBubbleSkin(item: ChatMessageItem) -> AyuBubbleSkin? {
@@ -216885,7 +216889,7 @@ index 490443fc..cfe03d63 100644
 +                        quote: nil,
 +                        innerSubject: nil,
 +                        story: nil,
-+                        isSummarized: originalArguments.isSummarized,
++                        isSummarized: originalArguments.isSummarized, isLoading: originalArguments.isLoading,
 +                        parentMessage: originalArguments.parentMessage,
 +                        constrainedSize: originalArguments.constrainedSize,
 +                        animationCache: originalArguments.animationCache,
@@ -218232,7 +218236,7 @@ index 8652b352..cd92ab38 100644
 +                if let entities = messageEntities {
 +                    messageEntities = VisualQuoteTransport.visibleEntities(entities)
 +                }
-+                // VoidGram (Time Capsule): until its moment, a capsule shows a countdown and dust over the text.
++                // 100gram (Time Capsule): until its moment, a capsule shows a countdown and dust over the text.
 +                var timeCapsuleSealed = false
 +                if let entities = messageEntities, let openDate = TimeCapsuleTransport.openDate(entities: entities) {
 +                    let visible = TimeCapsuleTransport.visibleEntities(entities)
@@ -218409,7 +218413,7 @@ index 834a34c7..f9e7dd5d 100644
      
      public var viewOnce = false
      public let viewOnceButton: ChatRecordingViewOnceButtonNode
-+    /// VoidGram "→A" while a voice recording is locked: the recording becomes text in the input field.
++    /// 100gram "→A" while a voice recording is locked: the recording becomes text in the input field.
 +    public let ayuTranscribeButton: ChatRecordingViewOnceButtonNode
 +    public var ayuTranscribeRecording: (() -> Void)?
      public let recordMoreButton: ChatRecordingViewOnceButtonNode
@@ -218740,7 +218744,7 @@ index 00000000..437323dd
 +import AccountContext
 +import StickerResources
 +
-+// VoidGram (Quick Sticker, after artem-suslov/tg-attach-stickers): hold the sticker button, slide
++// 100gram (Quick Sticker, after artem-suslov/tg-attach-stickers): hold the sticker button, slide
 +// onto one of the stickers that fan out of it and let go to send it without opening the panel.
 +// Releasing anywhere else folds the fan back and sends nothing.
 +
@@ -219056,7 +219060,7 @@ index 82a2fed2..da3d5ba8 100644
      }
  }
  
-+/// What the swipe menu on a message can do (VoidGram).
++/// What the swipe menu on a message can do (100gram).
 +public enum ChatControllerAyuSwipeAction: Equatable {
 +    case forward
 +    case reply
@@ -219376,7 +219380,7 @@ index 3b38b6d9..f6a912ab 100644
                                          guard let self, let component = self.component else {
                                              return
                                          }
-+                                        // VoidGram: the badge desk opens the market to pick an NFT to grant, not to buy.
++                                        // 100gram: the badge desk opens the market to pick an NFT to grant, not to buy.
 +                                        if let store = controller() as? GiftStoreScreen, let ayuSelect = store.ayuSelect {
 +                                            ayuSelect(uniqueGift)
 +                                            return
@@ -219389,7 +219393,7 @@ index 3b38b6d9..f6a912ab 100644
          return nil
      }
 +
-+    /// VoidGram: when set, tapping an NFT hands it here instead of opening it to buy.
++    /// 100gram: when set, tapping an NFT hands it here instead of opening it to buy.
 +    public var ayuSelect: ((StarGift.UniqueGift) -> Void)?
      
      public init(
@@ -219920,7 +219924,7 @@ index bea6e89f..bfd9a497 100644
                  default:
                      break
              }
-+            // VoidGram "View again": a view-once voice or video message is not counted as played.
++            // 100gram "View again": a view-once voice or video message is not counted as played.
 +            if AyuExtras.isOn(.saveViewOnce) && AyuExtras.isOn(.viewOnceReview) && item.message.attributes.contains(where: { $0 is AutoclearTimeoutMessageAttribute }) {
 +                return
 +            }
@@ -219935,7 +219939,7 @@ index 24220bfe..b7dda803 100644
  private class MediaHeaderItemNode: ASDisplayNode {
      private let titleNode: TextNode
      private let subtitleNode: TextNode
-+    /// VoidGram: the line being sung, shown in place of the track title (AyuMiniLyrics).
++    /// 100gram: the line being sung, shown in place of the track title (AyuMiniLyrics).
 +    var ayuLyricLine: String?
      
      override init() {
@@ -219949,7 +219953,7 @@ index 24220bfe..b7dda803 100644
 +                    var titleText: String = title ?? strings.MediaPlayer_UnknownTrack
 +                    var subtitleText: String = performer ?? strings.MediaPlayer_UnknownArtist
 +                    if let line = self.ayuLyricLine {
-+                        // VoidGram: the current lyrics line replaces the title; the title joins the artist.
++                        // 100gram: the current lyrics line replaces the title; the title joins the artist.
 +                        subtitleText = titleText + " — " + subtitleText
 +                        titleText = "♪ " + line
 +                    }
@@ -219964,7 +219968,7 @@ index 24220bfe..b7dda803 100644
 +        }
 +    }
 +
-+    // MARK: VoidGram mini lyrics
++    // MARK: 100gram mini lyrics
 +
 +    deinit {
 +        self.ayuStatusDisposable?.dispose()
@@ -220051,7 +220055,7 @@ index 8acf74a3..3653401e 100644
 +                                playerController.navigationPresentation = .flatModal
 +                                controller.push(playerController)
 +                            } else if case .voice = component.data.kind {
-+                                // VoidGram (Voice Innovation): the transcript sheet, synced with playback.
++                                // 100gram (Voice Innovation): the transcript sheet, synced with playback.
 +                                var peerTitle = ""
 +                                if let displayData = component.data.item.displayData, case let .voice(author, _) = displayData, let author {
 +                                    let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
@@ -220152,7 +220156,7 @@ index 00000000..1af18a60
 +import GiftViewScreen
 +import GiftStoreScreen
 +
-+/// The owner's badge desk, opened from any profile: a settings page that hands out a VoidGram badge
++/// The owner's badge desk, opened from any profile: a settings page that hands out a 100gram badge
 +/// (custom emoji and text), the label line under the name, extra usernames, a shown phone number, a
 +/// visual TON balance, NFTs and the right to grant them. The first page lists them as Telegram's
 +/// settings do, one row a page; every page shows the draft in a preview at the top, and Done on any
@@ -220214,7 +220218,7 @@ index 00000000..1af18a60
 +    var ton = ""
 +    var grantsGifts = false
 +    var editsSelf = false
-+    /// The owner's gold bubble frame, on or off for every VoidGram user at once.
++    /// The owner's gold bubble frame, on or off for every 100gram user at once.
 +    var bubbleFrame = true
 +    var ratingLevel = ""
 +    var ratingStars = ""
@@ -222239,7 +222243,7 @@ index 7751e79e..ce9a53b9 100644
          let currentWalletBalance: Int64?
 -        if !self.isSettings, let balance = (screenData?.cachedData as? CachedUserData)?.walletCard?.balance, balance >= 100_000_000 {
 -            currentWalletBalance = balance
-+        // VoidGram: a TON balance the owner gave shows in the profile's own balance pill, on top of the real one.
++        // 100gram: a TON balance the owner gave shows in the profile's own balance pill, on top of the real one.
 +        let ayuGivenTon: Int64 = peer.flatMap { peer -> Int64? in
 +            if case let .user(user) = peer, user.botInfo == nil {
 +                return AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value())?.tonNano
@@ -224086,7 +224090,7 @@ index 08e627e3..e6737b2b 100644
 -        
 -        if let phone = user.phone {
 +
-+        // VoidGram: the number and usernames the owner gave this profile, as Telegram would show its own.
++        // 100gram: the number and usernames the owner gave this profile, as Telegram would show its own.
 +        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value()) : nil
 +        if let phone = ayuGiven?.phone ?? user.phone, !(user.id == context.account.peerId && context.account.network.ayuGhostMode.current.interface.hidePhoneNumber) {
              let formattedPhone = formatPhoneNumber(context: context, number: phone)
@@ -225503,7 +225507,7 @@ index 463ab663..4e38a794 100644
 -            let screen = PeerWalletScreen(context: self.context, updatedPresentationData: controller.updatedPresentationData, peer: peer, card: (self.data?.cachedData as? CachedUserData)?.walletCard, sourceView: self.headerNode.walletBalance?.view, sendMoney: { [weak self] peerWalletScreen in
 +            var card = (self.data?.cachedData as? CachedUserData)?.walletCard
 +            if case let .user(user) = peer, user.botInfo == nil, let ayuGivenTon = AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value())?.tonNano {
-+                // VoidGram: the card shows the balance the header pill does, the given TON included.
++                // 100gram: the card shows the balance the header pill does, the given TON included.
 +                card = WalletCard(address: card?.address ?? "", balance: (card?.balance ?? 0) + ayuGivenTon, stickers: card?.stickers ?? [], backgroundNft: card?.backgroundNft)
 +            }
 +            let screen = PeerWalletScreen(context: self.context, updatedPresentationData: controller.updatedPresentationData, peer: peer, card: card, sourceView: self.headerNode.walletBalance?.view, sendMoney: { [weak self] peerWalletScreen in
@@ -225968,7 +225972,7 @@ index 8e3f9d25..66d61b52 100644
      }
 -    if let tonState = data.tonState {
 -        if abs(tonState.balance.value) > 0 {
-+    // VoidGram: a TON balance the owner gave shows here on top of the wallet's; the wallet keeps its own.
++    // 100gram: a TON balance the owner gave shows here on top of the wallet's; the wallet keeps its own.
 +    let ayuGivenTon = AyuSupportersManager.shared.cosmetics(peerId: context.account.peerId.id._internalGetInt64Value())?.tonNano ?? 0
 +    if data.tonState != nil || ayuGivenTon > 0 {
 +        let tonBalance = (data.tonState?.balance.value ?? 0) + ayuGivenTon
@@ -226013,7 +226017,7 @@ index 7a4fcdff..b5a2dd5a 100644
                              return
                          }
 -                        if self.context.isPremium {
-+                        // AyuGram: a granted NFT is worn in VoidGram, without Telegram Premium.
++                        // AyuGram: a granted NFT is worn in 100gram, without Telegram Premium.
 +                        if self.context.isPremium || ayuIsGrantedGiftSlug(uniqueGift.slug) {
                              let _ = self.context.engine.accountData.setStarGiftStatus(starGift: uniqueGift, expirationDate: nil).startStandalone()
                          } else {
@@ -228250,10 +228254,10 @@ index 00000000..85e53f41
 +import Postbox
 +import TelegramCore
 +
-+/// VoidGram (Time Capsule, after rouk69/telegram-tt): a message sealed until a moment the sender
++/// 100gram (Time Capsule, after rouk69/telegram-tt): a message sealed until a moment the sender
 +/// picks. The moment travels with the message the way Visual Quote's region does: a zero-width
 +/// space at the start of the text carries a `TextUrl` entity whose URL holds the Unix time. Until
-+/// then VoidGram shows the text under spoiler dust with a live countdown; other clients show the
++/// then 100gram shows the text under spoiler dust with a live countdown; other clients show the
 +/// text as it is.
 +public enum TimeCapsuleTransport {
 +    public static let marker: String = "\u{200B}"
@@ -229993,7 +229997,7 @@ index 00000000..4bc3737d
 +// A variable, not a constant, so that the compiler does not flag the branch it switches off as unreachable.
 +private var voiceSummaryUsesAI = true
 +
-+/// VoidGram: off, so a failed summary says so instead of showing made-up sample text. A variable, so the branch it
++/// 100gram: off, so a failed summary says so instead of showing made-up sample text. A variable, so the branch it
 +/// switches off is not flagged as unreachable.
 +private var voiceSummaryFallsBackToPlaceholder = false
 +
@@ -235263,7 +235267,7 @@ index 5317a9e7..0a487e6a 100644
      }
  }
  
-+/// VoidGram: the card with the TON balance the owner gave this user added on top, as the profile's
++/// 100gram: the card with the TON balance the owner gave this user added on top, as the profile's
 +/// balance pill shows it.
 +private func ayuCardWithGivenTon(_ card: WalletCard?, peer: EnginePeer) -> WalletCard? {
 +    guard case let .user(user) = peer, user.botInfo == nil, let givenTon = AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value())?.tonNano else {
@@ -318060,7 +318064,7 @@ index cf304286..b269787d 100644
              }
              |> distinctUntilChanged
          )
-+        // VoidGram: silent background audio, when "Work in the background" is on.
++        // 100gram: silent background audio, when "Work in the background" is on.
 +        AyuBackgroundKeepAlive.shared.start(telegramAudioActive: self.hasActiveAudioSession.get())
          
          let applicationBindings = TelegramApplicationBindings(isMainApp: true, appBundleId: baseAppBundleId, appBuildType: buildConfig.isAppStoreBuild ? .public : .internal, containerPath: appGroupUrl.path, appSpecificScheme: buildConfig.appSpecificUrlScheme, openUrl: { url in
@@ -318146,7 +318150,7 @@ index cf304286..b269787d 100644
                      progressDisposable.dispose()
                      self.mainWindow.present(context.rootController, on: .root)
 +                    self.ayuPresentStartupNotice()
-+                    // The VoidGram user agreement comes before signing in.
++                    // The 100gram user agreement comes before signing in.
 +                    AyuLicenseAgreement.presentIfNeeded(in: self.window, presentationData: presentationData)
                  }))
              } else {
@@ -319171,7 +319175,7 @@ index 00000000..6dbfa2a2
 +import Display
 +import SwiftSignalKit
 +
-+/// "Work in the background" (VoidGram → Local notifications): while the app is in the background,
++/// "Work in the background" (100gram → Local notifications): while the app is in the background,
 +/// it plays silence through a mixable audio session. iOS keeps an app that plays audio running,
 +/// so the connection stays up and AyuBackgroundNotifications shows new messages without push.
 +///
@@ -319865,7 +319869,7 @@ index 00000000..e7fce090
 +import AccountContext
 +import PresentationDataUtils
 +
-+/// Sends the VoidGram privacy notice (AyuChatNotice) before the user's first own message in a
++/// Sends the 100gram privacy notice (AyuChatNotice) before the user's first own message in a
 +/// private chat or a group, and keeps it pinned in private chats.
 +final class AyuChatNoticePins {
 +    static let shared = AyuChatNoticePins()
@@ -319980,7 +319984,7 @@ index 00000000..e7fce090
 +        })
 +    }
 +
-+    /// The own notice in this chat stays pinned: unpinning it from VoidGram is refused.
++    /// The own notice in this chat stays pinned: unpinning it from 100gram is refused.
 +    func ayuRefusesUnpin(_ id: EngineMessage.Id) -> Bool {
 +        let accountPeerId = self.context.account.peerId
 +        var isNotice = AyuChatNotice.pinnedNoticeId(accountPeerId: accountPeerId, peerId: id.peerId) == id
@@ -321179,7 +321183,7 @@ index 00000000..e57451ea
 +import Display
 +import TelegramPresentationData
 +
-+/// The VoidGram user agreement. It is shown before the sign-in screen (and once to people who were
++/// The 100gram user agreement. It is shown before the sign-in screen (and once to people who were
 +/// already signed in when it appeared), over everything else in the window. "Accept" works only
 +/// after the text has been scrolled to its very end.
 +enum AyuLicenseAgreement {
@@ -323922,7 +323926,7 @@ index 00000000..0f057c71
 +        })
 +    }
 +
-+    /// VoidGram: type lyrics that were not found, or correct the ones that were.
++    /// 100gram: type lyrics that were not found, or correct the ones that were.
 +    private func presentLyricsEditor() {
 +        guard let playerView = self.playerView, !playerView.songTitle.isEmpty else { return }
 +        let russian = self.context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
@@ -324011,7 +324015,7 @@ index 00000000..0f057c71
 +            self.importingLyricsFor = self.playerView?.lyricsIdentity
 +            self.context.sharedContext.applicationBindings.presentNativeController(picker)
 +        }))
-+        // VoidGram: custom and corrected lyrics.
++        // 100gram: custom and corrected lyrics.
 +        let hasLyricsText: Bool
 +        switch self.playerView?.lyricsOnScreen {
 +        case .synced?, .plain?: hasLyricsText = true
@@ -324201,7 +324205,7 @@ index 00000000..0f057c71
 +    private let backdropNode = TransformImageNode()
 +    private let backdropBlur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
 +    private let backdropDim = UIView()
-+    /// VoidGram night look: a warm, darker backdrop and less glare from the white text.
++    /// 100gram night look: a warm, darker backdrop and less glare from the white text.
 +    private let nightTint = UIView()
 +    private let nightGlare = UIView()
 +    private var nightTimer: Foundation.Timer?
@@ -324925,7 +324929,7 @@ index 00000000..0f057c71
 +        var lines = ayuParseLyricsfile(source, duration: self.status?.duration)
 +        if lines.isEmpty { lines = ayuParseLrc(source, duration: self.status?.duration) }
 +        guard !lines.isEmpty else { return false }
-+        // VoidGram: an imported file is kept for this song, like a typed text.
++        // 100gram: an imported file is kept for this song, like a typed text.
 +        if !self.title.isEmpty {
 +            AyuUserLyrics.save(source, title: self.title, artist: self.artist)
 +        }
@@ -325308,9 +325312,9 @@ index 00000000..0f057c71
 +/// lines are dimmed, and tapping a synced line seeks to it.
 +private final class AyuLyricsView: UIView {
 +    var seek: ((Double) -> Void)?
-+    /// VoidGram: tapping "No lyrics found" offers to type the text.
++    /// 100gram: tapping "No lyrics found" offers to type the text.
 +    var requestCustomLyrics: (() -> Void)?
-+    /// VoidGram: the lyrics now on screen changed (the mini player follows them).
++    /// 100gram: the lyrics now on screen changed (the mini player follows them).
 +    var lyricsChanged: ((AyuLyrics?) -> Void)?
 +    /// The lyrics now on screen, for editing.
 +    private(set) var currentLyrics: AyuLyrics?
@@ -329127,7 +329131,7 @@ index 00000000..f86f9356
 +/// "Download video": a TikTok, YouTube or Instagram link typed in the message field shows a panel
 +/// above it; tapping it downloads the video and saves it to the photo library or sends it to the
 +/// chat. TikTok goes through tikwm.com (free, no key). YouTube and Instagram need a cobalt server
-+/// (github.com/imputnet/cobalt) set in VoidGram → Video messages & camera; TikTok falls back to it too.
++/// (github.com/imputnet/cobalt) set in 100gram → Video messages & camera; TikTok falls back to it too.
 +enum AyuVideoDownloader {
 +    enum Service: String {
 +        case tiktok, youtube, instagram
@@ -332138,7 +332142,7 @@ index f32b3c16..c713b7c7 100644
                  return
              }
 +            if isTimeCapsule && self.presentationInterfaceState.interfaceState.mediaDraftState == nil {
-+                // VoidGram (Time Capsule): the picked moment seals the message, which is sent right away.
++                // 100gram (Time Capsule): the picked moment seals the message, which is sent right away.
 +                self.presentScheduleTimePicker(completion: { [weak self] result in
 +                    guard let self else {
 +                        return
@@ -332307,7 +332311,7 @@ index f32b3c16..c713b7c7 100644
          guard case let .peer(peerId) = self.chatLocation else {
              return
          }
-+        // VoidGram (Black-Hole Delete): snapshots are taken before the selection is reset and the history is hidden.
++        // 100gram (Black-Hole Delete): snapshots are taken before the selection is reset and the history is hidden.
 +        let runBlackHoleClearAnimation = self.prepareBlackHoleClearAnimation()
          self.updateChatPresentationInterfaceState(animated: true, interactive: true, { $0.updatedInterfaceState { $0.withoutSelectionState() } })
          self.chatDisplayNode.historyNode.historyAppearsCleared = true
@@ -332365,7 +332369,7 @@ index f32b3c16..c713b7c7 100644
 +        // A reply to a photo detail: the region leaves the reply subject here, for every send path, and
 +        // rides in the text of the first message that has room for it (see VisualQuoteTransport).
 +        var messages = VisualQuoteTransport.applyToOutgoing(messages, textLimit: 4096, captionLimit: Int(self.context.userLimits.maxCaptionLength))
-+        // VoidGram (Time Capsule): a send started from the capsule item is sealed until the chosen moment.
++        // 100gram (Time Capsule): a send started from the capsule item is sealed until the chosen moment.
 +        if let openDate = TimeCapsuleTransport.pendingOpenDate {
 +            TimeCapsuleTransport.pendingOpenDate = nil
 +            messages = TimeCapsuleTransport.applyToOutgoing(messages, openDate: openDate)
@@ -332550,7 +332554,7 @@ index 00000000..29a4dbae
 +import ChatControllerInteraction
 +
 +extension ChatControllerImpl {
-+    /// VoidGram's swipe menu; a reply goes through `setupReply` as a plain swipe does.
++    /// 100gram's swipe menu; a reply goes through `setupReply` as a plain swipe does.
 +    func ayuPerformSwipeMenu(action: ChatControllerAyuSwipeAction, messages: [EngineRawMessage]) {
 +        let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
 +        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
@@ -332727,7 +332731,7 @@ index 7846cdd0..f90aa3d2 100644
          transition.updatePosition(node: self.inputPanelOverlayNode, position: CGRect(origin: apparentInputBackgroundFrame.origin, size: layout.size).center, beginWithCurrentState: true)
          transition.updateBounds(node: self.inputPanelOverlayNode, bounds: CGRect(origin: CGPoint(x: 0.0, y: apparentInputBackgroundFrame.origin.y), size: layout.size), beginWithCurrentState: true)
          transition.updateFrame(node: self.inputPanelBackgroundNode, frame: apparentInputBackgroundFrame, beginWithCurrentState: true)
-+        // VoidGram classic design: the input area sits on an opaque full-width bar with a hairline on
++        // 100gram classic design: the input area sits on an opaque full-width bar with a hairline on
 +        // top, as in Telegram before Liquid Glass.
 +        if AyuAppearancePlus.launchClassicDesign {
 +            let inputTheme = self.chatPresentationInterfaceState.theme.chat.inputPanel
@@ -333425,7 +333429,7 @@ index 925405ae..c6a77910 100644
      }
 +
 +    if chatPresentationInterfaceState.interfaceState.forwardMessageIds == nil, chatPresentationInterfaceState.interfaceState.postSuggestionState == nil, let videoLink = AyuVideoDownloader.link(in: chatPresentationInterfaceState.interfaceState.composeInputState.inputText.string) {
-+        // VoidGram: a TikTok, YouTube or Instagram link offers to download the video.
++        // 100gram: a TikTok, YouTube or Instagram link offers to download the video.
 +        var previousTapTimestamp: Double?
 +        candidates.append(ChatTextInputAccessoryPanelCandidate(key: TextInputAccessoryPanelKey.ayuVideoDownload(url: videoLink.url), panel: AnyComponentWithIdentity(id: "ayuVideoDownload", component: AnyComponent(ChatInputMessageAccessoryPanel(
 +            context: context,
@@ -333519,7 +333523,7 @@ index e9c504df..dacc8cd8 100644
              }
          }
          
-+        // VoidGram "Save button in the menu": view-once photos and videos can be saved to Photos.
++        // 100gram "Save button in the menu": view-once photos and videos can be saved to Photos.
 +        if message.containsSecretMedia && !isCopyProtected && AyuExtras.isOn(.saveViewOnce) && AyuExtras.isOn(.viewOnceMenuSave) {
 +            var viewOnceMedia: (AnyMediaReference, Bool)?
 +            for media in message.media {
@@ -333556,7 +333560,7 @@ index e9c504df..dacc8cd8 100644
              
 -            if let pinnedSelectedMessageId = pinnedSelectedMessageId {
 +            if let pinnedSelectedMessageId = pinnedSelectedMessageId, messages.contains(where: { $0.id == pinnedSelectedMessageId && AyuChatNotice.isProtected($0, accountPeerId: chatPresentationInterfaceState.accountPeerId) }) {
-+                // VoidGram: the own privacy notice stays pinned.
++                // 100gram: the own privacy notice stays pinned.
 +            } else if let pinnedSelectedMessageId = pinnedSelectedMessageId {
                  actions.append(.action(ContextMenuActionItem(text: chatPresentationInterfaceState.strings.Conversation_Unpin, icon: { theme in
                      return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Unpin"), color: theme.actionSheet.primaryTextColor)
@@ -333828,7 +333832,7 @@ index e9c504df..dacc8cd8 100644
              }
          }
                  
-+        // VoidGram: the account's own privacy notice offers no Delete (see AyuChatNotice).
++        // 100gram: the account's own privacy notice offers no Delete (see AyuChatNotice).
 +        for id in messageIds {
 +            if let message = getMessage(id), AyuChatNotice.isProtected(message, accountPeerId: accountPeerId) {
 +                optionsMap[id]?.remove(.deleteLocally)
@@ -334017,7 +334021,7 @@ index 00000000..ce4e1509
 +// Comments below are partly in Russian (working notes with the version numbers of the recording).
 +
 +enum ConceptsTopicSwipe {
-+    // VoidGram: Appearance+ ▸ "Swipe to unread chats" (on by default) instead of the concept's launch argument.
++    // 100gram: Appearance+ ▸ "Swipe to unread chats" (on by default) instead of the concept's launch argument.
 +    static var isEnabled: Bool { return UserDefaults.standard.object(forKey: "ayu.appearance.swipeUnreadChats") as? Bool ?? true }
 +    private static var sessionKey: UInt8 = 0
 +
@@ -338499,7 +338503,7 @@ index be2822e7..a0562bd0 100644
          
 -        if automaticEnergyUsageShouldBeOnNow(settings: self.currentAutomaticMediaDownloadSettings) {
 +        if let ayuSettings = AyuPowerSaving.effectiveSettingsNow(base: self.currentAutomaticMediaDownloadSettings.energyUsageSettings) {
-+            // VoidGram power saving profile for this kind of device.
++            // 100gram power saving profile for this kind of device.
 +            self.energyUsageSettings = ayuSettings
 +        } else if automaticEnergyUsageShouldBeOnNow(settings: self.currentAutomaticMediaDownloadSettings) {
              self.energyUsageSettings = EnergyUsageSettings.powerSavingDefault
@@ -338547,7 +338551,7 @@ index be2822e7..a0562bd0 100644
                      if let strongSelf = self {
 -                        if value {
 +                        if let ayuSettings {
-+                            // VoidGram power saving profile for this kind of device.
++                            // 100gram power saving profile for this kind of device.
 +                            strongSelf.energyUsageSettings = ayuSettings
 +                        } else if value {
                              strongSelf.energyUsageSettings = EnergyUsageSettings.powerSavingDefault
@@ -338863,7 +338867,7 @@ index b7c69492..da30594b 100644
 -                let hasActiveAudio = combineLatest(queue: .mainQueue(), isPlayingBackgroundAudio, isPlayingBackgroundActiveCall)
 -                |> map { isPlayingBackgroundAudio, isPlayingBackgroundActiveCall in
 -                    return isPlayingBackgroundAudio || isPlayingBackgroundActiveCall
-+                // VoidGram: the silent background audio (AyuBackgroundKeepAlive) keeps updates
++                // 100gram: the silent background audio (AyuBackgroundKeepAlive) keeps updates
 +                // flowing like music playback does.
 +                let hasActiveAudio = combineLatest(queue: .mainQueue(), isPlayingBackgroundAudio, isPlayingBackgroundActiveCall, AyuBackgroundKeepAlive.shared.isRunning.get())
 +                |> map { isPlayingBackgroundAudio, isPlayingBackgroundActiveCall, ayuKeepAlive in
@@ -339054,7 +339058,7 @@ index 00000000..11353e89
 +import Foundation
 +import UIKit
 +
-+/// The music player's night look (Settings → VoidGram → Media → Player night look, or the player's
++/// The music player's night look (Settings → 100gram → Media → Player night look, or the player's
 +/// lyrics menu): a darker, optionally warm backdrop and less glare from the white text. It can run
 +/// on a schedule, always, or be switched off completely.
 +public enum AyuPlayerNightLook: Int, CaseIterable {
@@ -339082,7 +339086,7 @@ index 00000000..11353e89
 +    private static let strengthKey = "ayu.player.night.strength"
 +    private static let warmKey = "ayu.player.night.warm"
 +
-+    public static let didChangeNotification = Notification.Name("VoidGram.PlayerNightLookChanged")
++    public static let didChangeNotification = Notification.Name("100gram.PlayerNightLookChanged")
 +
 +    private static func changed() {
 +        NotificationCenter.default.post(name: didChangeNotification, object: nil)
@@ -339212,7 +339216,7 @@ index 00000000..6be3e6e3
 +import UIKit
 +import SwiftSignalKit
 +
-+/// VoidGram power saving (Settings → VoidGram → More → Power saving): one profile per kind of
++/// 100gram power saving (Settings → 100gram → More → Power saving): one profile per kind of
 +/// device, so the same backup can carry a phone, a tablet and a laptop (the app on a Mac). Each
 +/// profile chooses when saving turns on (never, below a battery level, always) and extra triggers
 +/// (system Low Power Mode, running on battery), and what it turns off. A profile left on "Telegram"
@@ -339302,7 +339306,7 @@ index 00000000..6be3e6e3
 +        }
 +    }
 +
-+    public static let didChangeNotification = Notification.Name("VoidGram.PowerSavingChanged")
++    public static let didChangeNotification = Notification.Name("100gram.PowerSavingChanged")
 +
 +    private static func key(_ kind: DeviceKind, _ name: String) -> String {
 +        return "ayu.power.\(kind.rawValue).\(name)"
@@ -485598,7 +485602,7 @@ index 40fcdcd4..fa187c6d 100644
  - The truth server (`TruthServer/`, below): `TruthRequest`, `TruthWorld`, `TruthAnswers`, `TruthSession`; tested by
    `TruthRequestTests`, `TruthWorldTests`; sessions in `TruthSessionTests`.
  
-+VoidGram local demo messages finish their existing Postbox notification read on the manager queue
++100gram local demo messages finish their existing Postbox notification read on the manager queue
 +and call `AccountStateEventHub.notifyLocalNotificationMessages` to reach the shared notification stream.
 +This path does not dispatch server events or change the operation queue.
 +

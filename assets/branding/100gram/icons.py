@@ -1,4 +1,4 @@
-"""The main VoidGram icons, from mark.py. Run from this folder (needs rsvg-convert and Pillow):
+"""The main 100gram icons, from mark.py. Run from this folder (needs rsvg-convert and Pillow):
 Brand, Blue and Graphite (light) at 1254 px, the two glass icons' backdrop and glass logo at
 1024 px, and the in-app previews (300 px, 256 px for glass)."""
 import subprocess
@@ -30,6 +30,6 @@ for name, background in GLASS.items():
     render(mark.svg(256, background), name + "-Preview.png")
     flatten(name + "-Preview.png")
 
-render(mark.svg(1254, None, scale=0.8), "VoidGram-mark.png")
-open("VoidGram-mark.svg", "w").write(mark.svg(1024, None, scale=0.8))
-open("VoidGram-icon.svg", "w").write(mark.svg(1024, ("#3B3B3B", "#070707")))
+render(mark.svg(1254, None, scale=0.8), "100gram-mark.png")
+open("100gram-mark.svg", "w").write(mark.svg(1024, None, scale=0.8))
+open("100gram-icon.svg", "w").write(mark.svg(1024, ("#3B3B3B", "#070707")))

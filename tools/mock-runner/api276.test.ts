@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { loadPrelude, Sandbox } from "./mock.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const prelude = loadPrelude(process.env.PRELUDE ?? path.join(root, "patches/voidgram-port.patch"));
+const prelude = loadPrelude(process.env.PRELUDE ?? path.join(root, "patches/100gram-port.patch"));
 
 function run(source: string, responders = {}) {
   const sandbox = new Sandbox({ prelude, responders });
@@ -82,11 +82,11 @@ test("host wrappers pass arguments and unwrap values", async () => {
     ayu.haptics.pattern(['light', 'heavy'], 80)
   ];`, {
     "crypto.sha256": (a: any) => ({ value: "hash:" + a.text }), "crypto.uuid": () => ({ value: "u-1" }),
-    "encoding.base64Encode": (a: any) => ({ value: Buffer.from(a.text).toString("base64") }), "app.name": () => ({ value: "VoidGram" }),
+    "encoding.base64Encode": (a: any) => ({ value: Buffer.from(a.text).toString("base64") }), "app.name": () => ({ value: "100gram" }),
     "app.plugins": () => ({ value: [{ id: "x" }] }), "device.model": () => ({ value: "iPhone17,1" }), "device.darkMode": () => ({ value: true }),
     "notify.schedule": (a: any) => ({ value: "id-" + a.seconds })
   });
-  assert.deepEqual(out, ["hash:abc", "u-1", "aGk=", "VoidGram", [{ id: "x" }], "iPhone17,1", true, true, "id-10", true]);
+  assert.deepEqual(out, ["hash:abc", "u-1", "aGk=", "100gram", [{ id: "x" }], "iPhone17,1", true, true, "id-10", true]);
   const calls = sandbox.calls.map((c) => c.op);
   assert.ok(calls.includes("speech.speak") && calls.includes("haptics.pattern"));
   assert.deepEqual(sandbox.calls.find((c) => c.op === "haptics.pattern")!.args, { styles: ["light", "heavy"], interval: 80 });

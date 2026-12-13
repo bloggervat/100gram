@@ -4,14 +4,7 @@
 /assets/ayugram_ios_badges.json                   @neosay-dev
 /assets/ayu_supporters_seed.json                  @neosay-dev
 /assets/branding/                                 @neosay-dev
-/patches/voidgram-custom-features.patch            @neosay-dev
-/patches/voidgram-followup-features.patch          @neosay-dev
-/patches/voidgram-developer-badges.patch           @neosay-dev
-/patches/voidgram-badge-alignment.patch            @neosay-dev
-/patches/voidgram-fixed-leading-badges.patch       @neosay-dev
-/patches/voidgram-badge-registry-cache.patch       @neosay-dev
-/patches/voidgram-player-button-motion.patch       @neosay-dev
-/patches/voidgram-owner-badge-desk.patch           @neosay-dev
+/patches/100gram-port.patch                         @neosay-dev
 /ci/prepare.py                                    @neosay-dev
 /ci/build.py                                      @neosay-dev
 /ci/tests/test_supporter_badges.py                @neosay-dev

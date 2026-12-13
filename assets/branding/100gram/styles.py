@@ -1,4 +1,4 @@
-"""VoidGram versions of AyuGram's twelve classic icon styles, with the VoidGram mark.
+"""100gram versions of AyuGram's twelve classic icon styles, with the 100gram mark.
 
 Run from this folder: python3 styles.py writes classic/<Name>.png at 1024 px (needs rsvg-convert)."""
 import mark, subprocess, os

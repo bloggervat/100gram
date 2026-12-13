@@ -1,7 +1,7 @@
 """Cuts the gold frame out of its white backdrop and builds the bubble frame assets.
 
-frame.jpg -> VoidGramBubbleFrame@3x.png  (9-slice: corners + 1 px stretch strips)
-          -> VoidGramBubbleFrameTop@3x.png / VoidGramBubbleFrameBottom@3x.png (centre ornaments)
+frame.jpg -> 100gramBubbleFrame@3x.png  (9-slice: corners + 1 px stretch strips)
+          -> 100gramBubbleFrameTop@3x.png / 100gramBubbleFrameBottom@3x.png (centre ornaments)
 """
 import sys
 import numpy as np
@@ -104,7 +104,7 @@ def scaled(img):
     return img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
 
 nine = scaled(compact)
-nine.save(f"{out}/VoidGramBubbleFrame@3x.png", optimize=True)
+nine.save(f"{out}/100gramBubbleFrame@3x.png", optimize=True)
 
 # Centre ornaments of the top and bottom rails.
 cx = fw // 2
@@ -123,7 +123,7 @@ def feather(img, fraction=0.3):
     return img
 
 top, bottom = feather(top), feather(bottom)
-scaled(top).save(f"{out}/VoidGramBubbleFrameTop@3x.png", optimize=True)
-scaled(bottom).save(f"{out}/VoidGramBubbleFrameBottom@3x.png", optimize=True)
+scaled(top).save(f"{out}/100gramBubbleFrameTop@3x.png", optimize=True)
+scaled(bottom).save(f"{out}/100gramBubbleFrameBottom@3x.png", optimize=True)
 
 print("bands", top_t, bottom_t, left_t, "frame", fw, fh, "side strip", side_strip_y, "nine", nine.size, "cap px", round(corner_w * scale), round(corner_h * scale), "orn", scaled(top).size)

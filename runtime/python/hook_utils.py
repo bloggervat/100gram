@@ -1,4 +1,4 @@
-"""exteraGram `hook_utils` on the VoidGram iOS runtime.
+"""exteraGram `hook_utils` on the 100gram iOS runtime.
 
 There are no Java objects on iOS, so reflection reads and writes only work on
 the Python fields of stub objects. Reads of anything else return None, as the

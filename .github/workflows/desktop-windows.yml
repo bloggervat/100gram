@@ -1,4 +1,4 @@
-name: VoidGram Desktop (Windows)
+name: 100gram Desktop (Windows)
 
 # Builds AyuGram Desktop with the patches in desktop/patches for Windows x64 and keeps VoidGram.exe
 # in a zip. A cold run builds Qt, ffmpeg, WebRTC and the rest from source, so it takes hours; the
@@ -42,7 +42,7 @@ jobs:
           echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
           git config --global core.autocrlf false
           git config --global user.email "ci@voidgram.invalid"
-          git config --global user.name "VoidGram CI"
+          git config --global user.name "100gram CI"
 
       - uses: actions/checkout@v4
         name: This repository (the patches).
@@ -227,7 +227,7 @@ jobs:
           if exist %TBUILD%\%REPO_NAME%\out rmdir /S /Q %TBUILD%\%REPO_NAME%\out
           mklink /d %TBUILD%\%REPO_NAME%\out D:\voidgram-out
 
-      - name: VoidGram build.
+      - name: 100gram build.
         env:
           TDESKTOP_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TDESKTOP_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
@@ -259,9 +259,9 @@ jobs:
             if [ -f "$name" ]; then exe="$name"; break; fi
           done
           test -n "$exe" || { echo "::error::no exe in out/Release"; exit 1; }
-          mkdir -p pack/VoidGram
-          cp "$exe" pack/VoidGram/VoidGram.exe
-          (cd pack && 7z a -mx9 "$GITHUB_WORKSPACE/voidgram-desktop-windows-x64.zip" VoidGram)
+          mkdir -p pack/100gram
+          cp "$exe" pack/100gram/VoidGram.exe
+          (cd pack && 7z a -mx9 "$GITHUB_WORKSPACE/voidgram-desktop-windows-x64.zip" 100gram)
 
       - uses: actions/upload-artifact@v4
         with:

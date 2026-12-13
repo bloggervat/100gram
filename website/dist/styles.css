@@ -159,7 +159,7 @@ h1, h2, h3, p { margin: 0; }
 .dialog-image-stage{width:min(82vw,1000px);max-width:100%;max-height:72vh;overflow:auto;overscroll-behavior:contain}
 .dialog-image-stage>img{display:block;width:auto;height:auto;max-width:none;max-height:none;margin:auto}
 #screenshot-dialog>p{text-align:center;font-size:12px;color:#939393;margin-top:15px}.dialog-close{display:grid;place-items:center;position:sticky;top:0;margin:0 0 16px auto;border-radius:50%;width:34px;height:34px;background:#272727;color:#bdbdbd}
-/* Reuse the installation diagrams and screenshot viewer, with VoidGram materials. */
+/* Reuse the installation diagrams and screenshot viewer, with 100gram materials. */
 .step-visual { border-color: #ffffff19; background: #101216; }
 .visual-caption { height: 39px; background: #1d2027; color: #b1b7c4; font-size: 10px; }
 .scheme-label { font-size: 9px; color: #b7becb; border-color: #ffffff28; }
@@ -189,7 +189,7 @@ h1, h2, h3, p { margin: 0; }
 .downloads-section { padding-block: 80px 40px; }
 .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .download-card { border: 1px solid #ffffff1b; border-radius: 12px; padding: 30px; background: #101215; }
-.voidgram-download-card { background: #121418; border-color: #ffffff29; }
+.100gram-download-card { background: #121418; border-color: #ffffff29; }
 .download-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; height: 52px; }
 .download-card-top > img { width: 53px; height: 53px; object-fit: contain; }
 .file-format { font-size: 10px; letter-spacing: 1.8px; color: #a4abba; }

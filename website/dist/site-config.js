@@ -4,7 +4,7 @@
 window.AYU_SITE = Object.freeze({
   release: {
     label: '27.8.7 · 108 МБ',
-    ipa: 'https://github.com/neosay-dev/VoidGram/releases/download/v27.8.7/VoidGram-27.8.7.ipa',
+    ipa: 'https://github.com/neosay-dev/VoidGram/releases/download/v27.8.7/100gram-27.8.7.ipa',
     checkedOn: '2026-11-15',
   },
   // A step accepts one screenshot or an array with labels for the image picker.

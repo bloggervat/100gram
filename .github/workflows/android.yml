@@ -1,6 +1,6 @@
-name: VoidGram Android
+name: 100gram Android
 
-# Builds the VoidGram APK: the pinned Telegram for Android source (android/upstream.json) with
+# Builds the 100gram APK: the pinned Telegram for Android source (android/upstream.json) with
 # android/prepare.py applied. Standalone variant (installed by hand, no Google Play), armeabi-v7a +
 # arm64-v8a. Pushes to main that touch android/** build it; it can also be started by hand.
 on:
@@ -76,12 +76,12 @@ jobs:
           # Telegram source: it installs, but anyone could sign an update with that key.
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > telegram-android/TMessagesProj/config/release.keystore
-            echo "Using the VoidGram signing key"
+            echo "Using the 100gram signing key"
           else
             echo "::warning::ANDROID_KEYSTORE_BASE64 is not set: the APK is signed with Telegram's public test key"
           fi
 
-      - name: Apply VoidGram
+      - name: Apply 100gram
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -111,7 +111,7 @@ jobs:
           apk=$(find telegram-android/TMessagesProj_AppStandalone/build/outputs/apk -name '*.apk' | head -n 1)
           test -n "$apk" || { echo "::error::no APK was built"; exit 1; }
           mkdir -p out
-          cp "$apk" "out/VoidGram-${version}-android.apk"
+          cp "$apk" "out/100gram-${version}-android.apk"
           ls -la out
           sha256sum out/*.apk
 

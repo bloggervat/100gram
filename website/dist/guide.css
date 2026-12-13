@@ -1,4 +1,4 @@
-/* Installation guide: monochrome VoidGram branding and shared component rhythm. */
+/* Installation guide: monochrome 100gram branding and shared component rhythm. */
 :root { --bg: #0a0a0c; --panel: #131316; --line: #ffffff16; --text: #ededf0; --muted: #aaaab3; --green: #d3d3dc; }
 .container { width: min(1120px, calc(100% - 80px)); }
 .site-header { height: 76px; position: relative; background: var(--bg); backdrop-filter: none; }
@@ -45,7 +45,7 @@ h1 { font-size: clamp(34px, 4vw, 46px); font-weight: 550; letter-spacing: -1.6px
 .renewal-note p { color: #a0a0af; }
 .downloads-section { padding-block: 40px 16px; }
 .section-heading h2, .faq-heading h2 { margin-top: 0; font-size: 27px; letter-spacing: -.8px; }
-.download-card, .voidgram-download-card { background: #101013; border-color: var(--line); border-radius: 10px; }
+.download-card, .100gram-download-card { background: #101013; border-color: var(--line); border-radius: 10px; }
 .download-card { padding: 24px; }
 .download-card h3 { font-size: 23px; }
 .download-card p { color: #a0a0af; }

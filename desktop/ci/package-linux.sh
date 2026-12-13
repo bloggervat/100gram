@@ -31,9 +31,9 @@ cp desktop/install.sh tarball/install.sh
 chmod +x tarball/install.sh
 tar --zstd -cf dist/voidgram-desktop-linux-generic-x86_64.tar.zst -C tarball .
 
-description="VoidGram Desktop, a Telegram client with ghost mode, saved history and sponsor looks."
+description="100gram Desktop, a Telegram client with ghost mode, saved history and sponsor looks."
 common=(-s dir -C root --name voidgram --version "$version" --iteration "$release" --architecture x86_64
-  --maintainer "VoidGram <https://github.com/neosay-dev/VoidGram>" --url "https://github.com/neosay-dev/VoidGram"
+  --maintainer "100gram <https://github.com/neosay-dev/VoidGram>" --url "https://github.com/neosay-dev/VoidGram"
   --license GPL-3.0 --description "$description" usr)
 # What the binary loads at run time besides glibc (readelf -d: NEEDED); the rest is built into it.
 deb_deps=(-d libpango-1.0-0 -d libpangocairo-1.0-0 -d libpangoft2-1.0-0 -d libcairo2

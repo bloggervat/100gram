@@ -1,4 +1,4 @@
-"""The VoidGram mark pattern of the grey bubble skin, as one seamless tile.
+"""The 100gram mark pattern of the grey bubble skin, as one seamless tile.
 
 The skin itself is a gradient drawn in code; only this small white-on-clear tile ships, so a
 bubble of any size repeats it instead of stretching a screenshot.
@@ -34,5 +34,5 @@ def safe_place(size_pt, angle, cx, cy):
 # Two marks per tile, tilted like the reference, different sizes.
 safe_place(26, 18, 20, 20)
 safe_place(18, 18, 50, 50)
-tile.save(f"{out}/VoidGramBubblePattern@3x.png", optimize=True)
+tile.save(f"{out}/100gramBubblePattern@3x.png", optimize=True)
 print(tile.size)

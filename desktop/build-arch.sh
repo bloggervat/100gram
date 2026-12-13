@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds VoidGram Desktop (a patched AyuGram Desktop) on Arch Linux.
+# Builds 100gram Desktop (a patched AyuGram Desktop) on Arch Linux.
 #
 #   TDESKTOP_API_ID=... TDESKTOP_API_HASH=... desktop/build-arch.sh
 #

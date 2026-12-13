@@ -110,7 +110,7 @@ if python_archive is not None:
 
 # iOS older than 26 cannot draw the Icon Composer icons: PNG copies under `<Name>Legacy`.
 if args.phase == "port":
-    legacy = legacy_icons.package(ipa, source, port_root / "assets/branding/voidgram")
+    legacy = legacy_icons.package(ipa, source, port_root / "assets/branding/100gram")
     print(f"Legacy launcher icons: {len(legacy)}")
 
 with zipfile.ZipFile(ipa) as archive:

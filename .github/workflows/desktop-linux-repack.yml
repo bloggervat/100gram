@@ -1,6 +1,6 @@
-name: VoidGram Desktop (Linux packages from a finished build)
+name: 100gram Desktop (Linux packages from a finished build)
 
-# Packs the binary of a finished "VoidGram Desktop (Linux...)" run again (new .deb, .rpm and tarball)
+# Packs the binary of a finished "100gram Desktop (Linux...)" run again (new .deb, .rpm and tarball)
 # without compiling: a few minutes instead of hours. Use it after a change to desktop/ci/package-linux.sh.
 on:
   workflow_dispatch:

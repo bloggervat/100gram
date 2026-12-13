@@ -1,4 +1,4 @@
-// VoidGram for Android: the host object the iOS plugin prelude expects (root.__ayuHost), built on
+// 100gram for Android: the host object the iOS plugin prelude expects (root.__ayuHost), built on
 // a native object that only passes strings and numbers (QuickJS). Functions stay on this side:
 // hooks, event listeners and timers are kept here and Java calls back through __ayuDispatch*.
 (function (root) {

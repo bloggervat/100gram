@@ -30,7 +30,7 @@ ditto -c -k --sequesterRsrc --keepParent "$app" "$dist/voidgram-desktop-macos-un
 ln -s /Applications "$stage/Applications"
 # hdiutil sometimes answers "Resource busy" on a CI runner (Spotlight holds the folder): try again.
 for attempt in 1 2 3 4 5; do
-  if hdiutil create -ov -format UDZO -volname VoidGram -srcfolder "$stage" \
+  if hdiutil create -ov -format UDZO -volname 100gram -srcfolder "$stage" \
     "$dist/voidgram-desktop-macos-universal.dmg"; then break; fi
   [ "$attempt" -lt 5 ] || { echo "hdiutil failed 5 times" >&2; exit 1; }
   sleep 15

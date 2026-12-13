@@ -1,4 +1,4 @@
-"""VoidGram mark: two 60° blades split by a vertical gap, a small triangle between them."""
+"""100gram mark: two 60° blades split by a vertical gap, a small triangle between them."""
 import math, sys
 
 S = 0.5714  # tan 30°: the blades' edges run at 60° to the base

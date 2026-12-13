@@ -17,7 +17,7 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertIn(5800413909, data["developers"])
 
     def test_port_preserves_badge_types_and_premium_slot(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         self.assertIn('json["customBadges"]', patch)
         self.assertIn('json["supporterChannels"]', patch)
@@ -51,7 +51,7 @@ class SupporterBadgeTests(unittest.TestCase):
             self.assertIn(data[25], (4, 6), "developer badge PNG must retain an alpha channel")
 
     def test_developer_and_supporter_badges_use_distinct_assets(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         self.assertIn("case exteraDeveloper", patch)
         self.assertIn('case .developer:', patch)
@@ -62,7 +62,7 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertNotIn('case let .developer(text), let .supporter(text):', patch)
 
     def test_remote_badge_roles_replace_stale_cached_roles(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         self.assertIn("self.developers = developers", patch)
         self.assertIn("self.supporters = supporters", patch)
@@ -71,7 +71,7 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertNotIn("self.supporters.formUnion", patch)
 
     def test_badge_tooltips_name_the_peer_and_preserve_verification(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         self.assertIn('(name) является членом команды разработчиков exteraGram.', patch)
         self.assertIn('(name) поддержал(а) разработку exteraGram или AyuGram', patch)
@@ -113,7 +113,7 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertTrue(all("(name)" in item["title"] for item in badges if item["id"] in {8276132300, 7556953433, 7864640050}))
 
     def test_leading_badge_path_covers_chat_list_titles_and_profile(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         expected_files = (
             "submodules/ChatListUI/Sources/Node/ChatListItem.swift",
@@ -129,14 +129,14 @@ class SupporterBadgeTests(unittest.TestCase):
     def test_creator_badge_and_brand_capitalization(self):
         badges = json.loads((ROOT / "assets" / "ayugram_ios_badges.json").read_text())["badges"]
         creator = next(badge for badge in badges if badge["id"] == 7864640050)
-        self.assertIn("создатель VoidGram", creator["title"])
+        self.assertIn("создатель 100gram", creator["title"])
         self.assertNotIn("членом команды", creator["title"])
         self.assertIsInstance(creator["documentId"], int)
-        self.assertTrue(all("VoidGram" in badge["title"] for badge in badges if badge["id"] in {8276132300, 7556953433, 7864640050}))
+        self.assertTrue(all("100gram" in badge["title"] for badge in badges if badge["id"] in {8276132300, 7556953433, 7864640050}))
         self.assertFalse(any("ayugram-ios" in badge.get("title", "").lower() for badge in badges))
 
     def test_position_setting_is_removed_and_ios_badges_always_lead(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
         additions = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++"))
         self.assertNotIn("supporterBadgesOnLeft", additions)
         self.assertGreaterEqual(additions.count("currentVerifiedIconContent = .animation"), 2)
@@ -144,7 +144,7 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertGreaterEqual(additions.count("verifiedIcon = .ayuDeveloper"), 1)
 
     def test_ios_developer_badges_use_the_leading_name_slot(self):
-        patch = (ROOT / "patches" / "voidgram-port.patch").read_text()
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
 
         self.assertIn("case ayuDeveloper(documentId: Int64, text: String?)", patch)
         self.assertIn("verifiedIcon = .ayuDeveloper", patch)

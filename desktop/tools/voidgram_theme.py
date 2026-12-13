@@ -1,4 +1,4 @@
-"""Builds the VoidGram night theme (Telegram iOS's night palette) from tdesktop's night theme.
+"""Builds the 100gram night theme (Telegram iOS's night palette) from tdesktop's night theme.
 
     python3 desktop/tools/voidgram_theme.py <tdesktop>/Telegram/Resources/night.tdesktop-theme <out.tdesktop-theme>
 

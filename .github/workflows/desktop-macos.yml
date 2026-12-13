@@ -1,4 +1,4 @@
-name: VoidGram Desktop (macOS)
+name: 100gram Desktop (macOS)
 
 # One universal VoidGram.app (Intel x86_64 and Apple Silicon arm64) for macOS 10.13 High Sierra and
 # newer: the libraries are built for macOS 10.13 (AyuGram's prepare.py, with its patched Qt for
@@ -36,7 +36,7 @@ jobs:
         run: |
           version="$(cat voidgram/desktop/VERSION)"
           git config --global user.email "ci@voidgram.invalid"
-          git config --global user.name "VoidGram CI"
+          git config --global user.name "100gram CI"
           git clone --depth 1 --branch "$version" https://github.com/AyuGram/AyuGramDesktop.git AyuGramDesktop
           cd AyuGramDesktop
           git submodule update --init --depth=1
@@ -104,7 +104,7 @@ jobs:
         run: |
           version="$(cat voidgram/desktop/VERSION)"
           git config --global user.email "ci@voidgram.invalid"
-          git config --global user.name "VoidGram CI"
+          git config --global user.name "100gram CI"
           git clone --depth 1 --branch "$version" https://github.com/AyuGram/AyuGramDesktop.git AyuGramDesktop
           cd AyuGramDesktop
           git submodule update --init --depth=1
@@ -147,9 +147,9 @@ jobs:
             "$(random_key)" > DesktopPrivate/alpha_private.h
 
       # Without Swift (Apple's on-device translation): the Swift 6 build links Apple's Translation framework
-      # (macOS 15+) strongly, so it does not even start on older systems ("Не удаётся открыть VoidGram
+      # (macOS 15+) strongly, so it does not even start on older systems ("Не удаётся открыть 100gram
       # из-за проблемы"), and it needs the Swift runtime copied in for macOS 10.13. The libraries are the same.
-      - name: VoidGram build.
+      - name: 100gram build.
         env:
           TDESKTOP_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TDESKTOP_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
