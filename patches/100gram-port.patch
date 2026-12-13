@@ -332633,7 +332633,7 @@ index e94970d9..ec4d3604 100644
                          shouldDismiss = true
                      }
 diff --git a/submodules/TelegramUI/Sources/ChatControllerNode.swift b/submodules/TelegramUI/Sources/ChatControllerNode.swift
-index 7846cdd0..f90aa3d2 100644
+index 7846cdd0..e72dcde7 100644
 --- a/submodules/TelegramUI/Sources/ChatControllerNode.swift
 +++ b/submodules/TelegramUI/Sources/ChatControllerNode.swift
 @@ -37,6 +37,7 @@ import ReplyAccessoryPanelNode
@@ -332671,6 +332671,15 @@ index 7846cdd0..f90aa3d2 100644
          self.textInputPanelNode?.switchToTextInputIfNeeded = { [weak self] in
              guard let strongSelf = self, let interfaceInteraction = strongSelf.interfaceInteraction else {
                  return
+@@ -1925,7 +1930,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+         })
+         
+         // The gap between the bottom inset and the bottom panels.
+-        let inputPanelsInset: CGFloat = 8.0
++        let inputPanelsInset: CGFloat = conceptsDemoWindowHeightReduction > 0.0 ? 2.0 : 8.0
+         // The bottom inset with neither a keyboard nor an input node, the least the panels sit above.
+         var restingBottomInset = cleanInsets.bottom
+         // iPad: the bottom panels' row (a panel's default height, 40pt) rests centred on the tab bar in the master
 @@ -1983,6 +1988,13 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
          let inputPanelSideInsets = sideColumnBandInsets(layout: layout, bandMinY: inputPanelBandMinY, bandMaxY: inputPanelBandMaxY, column: sideColumnExtent)
          
@@ -332708,16 +332717,7 @@ index 7846cdd0..f90aa3d2 100644
                  }
              })
              
-@@ -2435,6 +2454,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
-             self.overlayContextPanelNode = nil
-         }
-         
-+        // Демо-ролик (узкое окно): нижние контролы ближе к низу.
-+        let inputPanelsInset: CGFloat = conceptsDemoWindowHeightReduction > 0.0 ? 2.0 : 8.0
-         let accessoryPanelsInset: CGFloat = 8.0
-         var inputPanelsHeight: CGFloat = 0.0
-         
-@@ -2817,13 +2838,17 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -2817,13 +2836,17 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
          self.historyNode.scrollEnabled = !(self.isScrollingLockedAtTop || self.chatPresentationInterfaceState.focusedPollAddOptionMessageId != nil)
          
          let navigateButtonsSize = self.navigateButtons.updateLayout(transition: transition)
@@ -332737,7 +332737,7 @@ index 7846cdd0..f90aa3d2 100644
          if case .overlay = self.chatPresentationInterfaceState.mode {
              navigateButtonsFrame = navigateButtonsFrame.offsetBy(dx: -8.0, dy: -8.0)
          }
-@@ -2862,6 +2887,27 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -2862,6 +2885,27 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
          transition.updatePosition(node: self.inputPanelOverlayNode, position: CGRect(origin: apparentInputBackgroundFrame.origin, size: layout.size).center, beginWithCurrentState: true)
          transition.updateBounds(node: self.inputPanelOverlayNode, bounds: CGRect(origin: CGPoint(x: 0.0, y: apparentInputBackgroundFrame.origin.y), size: layout.size), beginWithCurrentState: true)
          transition.updateFrame(node: self.inputPanelBackgroundNode, frame: apparentInputBackgroundFrame, beginWithCurrentState: true)
@@ -332765,7 +332765,7 @@ index 7846cdd0..f90aa3d2 100644
          
          if let headerPanelsComponentView = self.headerPanelsView?.view, let headerPanelsSize {
              sidePanelTopInset += 8.0
-@@ -3736,7 +3782,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -3736,7 +3780,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                  // carries the >80pt jump. Tap-to-dismiss and keyboard-open still animate.
                  let isSwipeDismissal = self.historyNode.usesCoreListBackend && dismissedInputByDragging
                  if self.context.sharedContext.energyUsageSettings.fullTranslucency && !isSwipeDismissal {
@@ -332774,7 +332774,7 @@ index 7846cdd0..f90aa3d2 100644
                  }
              }
              //self.historyNode.didScrollWithOffset?(listBottomInset - previousListBottomInset, transition, nil)
-@@ -5193,8 +5239,10 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -5193,8 +5237,10 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
              let effectiveInputText: NSAttributedString
              let composeContent = effectivePresentationInterfaceState.interfaceState.composeInputState.content
              let isNewMessage = effectivePresentationInterfaceState.interfaceState.editMessage == nil
@@ -332786,7 +332786,7 @@ index 7846cdd0..f90aa3d2 100644
                  && !composeContent.isEmpty
                  && !composeContent.isEntityExpressible(options: [])
              let peerSpecificEmojiPack = (self.controller?.contentData?.state.peerView?.cachedData as? CachedChannelData)?.emojiPack
-@@ -5372,6 +5420,21 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -5372,6 +5418,21 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
              
              let trimmedInputText = effectiveInputText.string.trimmingCharacters(in: .whitespacesAndNewlines)
              let peerId = effectivePresentationInterfaceState.chatLocation.peerId
@@ -338898,7 +338898,7 @@ index b7c69492..da30594b 100644
              }
              
 diff --git a/submodules/TelegramUI/Sources/TelegramRootController.swift b/submodules/TelegramUI/Sources/TelegramRootController.swift
-index 6a071291..87b1df1f 100644
+index 6a071291..8be3e351 100644
 --- a/submodules/TelegramUI/Sources/TelegramRootController.swift
 +++ b/submodules/TelegramUI/Sources/TelegramRootController.swift
 @@ -200,7 +200,44 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
@@ -338946,15 +338946,12 @@ index 6a071291..87b1df1f 100644
          let tabBarController = TabBarControllerImpl(theme: self.presentationData.theme, strings: self.presentationData.strings)
          tabBarController.navigationPresentation = .master
          let chatListController = self.context.sharedContext.makeChatListController(context: self.context, location: .chatList(groupId: .root), controlsHistoryPreload: true, hideNetworkActivityStatus: false, previewing: false, enableDebugActions: !GlobalExperimentalSettings.isAppStoreBuild)
-@@ -214,14 +251,21 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
+@@ -214,14 +251,18 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
          
          var controllers: [ViewController] = []
          
 -        if showCallsTab {
 +        let contactsController = ContactsController(context: self.context)
-+        contactsController.switchToChatsController = {  [weak self] in
-+            self?.openChatsController(activateSearch: false)
-+        }
 +        if !AyuAppearancePlus.hideContactsTab {
 +            controllers.append(contactsController)
 +        }
@@ -338970,7 +338967,7 @@ index 6a071291..87b1df1f 100644
          var restoreSettignsController: (ViewController & SettingsController)?
          if let sharedContext = self.context.sharedContext as? SharedAccountContextImpl {
              restoreSettignsController = sharedContext.switchingData.settingsController
-@@ -239,32 +283,86 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
+@@ -239,32 +280,83 @@ public final class TelegramRootController: NavigationController, TelegramRootCon
              strongSelf.pushViewController(debugController(sharedContext: strongSelf.context.sharedContext, context: strongSelf.context))
          }
          accountSettingsController.parentController = self
@@ -339031,9 +339028,6 @@ index 6a071291..87b1df1f 100644
 +                contactsController = existing
 +            } else {
 +                contactsController = ContactsController(context: self.context)
-+                contactsController.switchToChatsController = { [weak self] in
-+                    self?.openChatsController(activateSearch: false)
-+                }
 +                self.contactsController = contactsController
 +            }
 +            controllers.append(contactsController)
