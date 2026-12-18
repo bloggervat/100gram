@@ -168262,16 +168262,16 @@ index 00000000..4aae25c7
 +        ]
 +    case .messages:
 +        return [
-+            AyuCategoryItem(id: 11, symbol: "trash.fill", color: 0xFF9500, titleRu: "Удалённые и изменённые", titleEn: "Deleted & edited", subtitleRu: "Сохранять удалённые сообщения и историю правок", subtitleEn: "Keep deleted messages and edit history", open: page { ayuMessageHistoryController(context: $0) }),
-+            AyuCategoryItem(id: 12, symbol: "photo.stack.fill", color: 0x34C759, titleRu: "Архив медиа", titleEn: "Media archive", subtitleRu: "Сохранённые фото и видео из удалённых", subtitleEn: "Saved photos and videos from deleted messages", open: page { AyuMediaArchiveScreen(context: $0) }, imageName: "AyuGram/MediaArchive"),
-+            AyuCategoryItem(id: 13, symbol: "doc.on.doc.fill", color: 0x5856D6, titleRu: "Обход ограничений", titleEn: "Restriction bypass", subtitleRu: "Копирование, скриншоты, исчезающие медиа", subtitleEn: "Copying, screenshots, disappearing media", open: page { ayuRestrictionBypassController(context: $0) }),
++            AyuCategoryItem(id: 18, symbol: "bubble.left.and.bubble.right.fill", color: 0x32ADE6, titleRu: "Чаты", titleEn: "Chats", subtitleRu: "Поведение чатов и реакции", subtitleEn: "Chat behaviour and reactions", open: page { ayuChatsSettingsController(context: $0) }),
++            AyuCategoryItem(id: 16, symbol: "line.3.horizontal.decrease.circle.fill", color: 0xFF3B30, titleRu: "Фильтры", titleEn: "Filters", subtitleRu: "Скрывать сообщения по словам и регуляркам", subtitleEn: "Hide messages by words and patterns", open: page { ayuChatOptionsController(context: $0, regex: true) }, imageName: "AyuGram/Filter"),
++            AyuCategoryItem(id: 19, symbol: "magnifyingglass", color: 0x007AFF, titleRu: "Поиск каналов и людей", titleEn: "Find channels and people", subtitleRu: "", subtitleEn: "", open: page { ayuPeerSearchController(context: $0) }),
++            AyuCategoryItem(id: 17, symbol: "hand.tap.fill", color: 0xFF9500, titleRu: "Меню и жесты", titleEn: "Menu & gestures", subtitleRu: "Пункты меню сообщений и двойной тап", subtitleEn: "Message menu items and double tap", open: page { ayuInterfaceSettingsController(context: $0, contextMenu: true) }),
 +            AyuCategoryItem(id: 14, symbol: "textformat", color: 0x007AFF, titleRu: "Отправка", titleEn: "Sending", subtitleRu: "Автозамена, анти-капс, ответ с цитатой, отложенная отправка", subtitleEn: "Auto-replace, anti-caps, reply with a quote, delayed sending", open: page { ayuSendingController(context: $0) }),
 +            AyuCategoryItem(id: 15, symbol: "character.bubble.fill", color: 0x34C759, titleRu: "Перевод", titleEn: "Translation", subtitleRu: "Сервис, кнопка на сообщениях, перевод перед отправкой", subtitleEn: "Service, button on messages, translation before sending", open: page { ayuTranslationSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 16, symbol: "line.3.horizontal.decrease.circle.fill", color: 0xFF3B30, titleRu: "Фильтры", titleEn: "Filters", subtitleRu: "Скрывать сообщения по словам и регуляркам", subtitleEn: "Hide messages by words and patterns", open: page { ayuChatOptionsController(context: $0, regex: true) }, imageName: "AyuGram/Filter"),
-+            AyuCategoryItem(id: 17, symbol: "hand.tap.fill", color: 0xFF9500, titleRu: "Меню и жесты", titleEn: "Menu & gestures", subtitleRu: "Пункты меню сообщений и двойной тап", subtitleEn: "Message menu items and double tap", open: page { ayuInterfaceSettingsController(context: $0, contextMenu: true) }),
-+            AyuCategoryItem(id: 18, symbol: "bubble.left.and.bubble.right.fill", color: 0x32ADE6, titleRu: "Чаты", titleEn: "Chats", subtitleRu: "Поведение чатов и реакции", subtitleEn: "Chat behaviour and reactions", open: page { ayuChatsSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 19, symbol: "magnifyingglass", color: 0x007AFF, titleRu: "Поиск каналов и людей", titleEn: "Find channels and people", subtitleRu: "", subtitleEn: "", open: page { ayuPeerSearchController(context: $0) }),
-+            AyuCategoryItem(id: 20, symbol: "bell.badge.fill", color: 0xFF3B30, titleRu: "Локальные уведомления", titleEn: "Local notifications", subtitleRu: "Действия, тихие часы, фильтр слов", subtitleEn: "Actions, quiet hours, keyword filter", open: page { ayuLocalNotificationsController(context: $0) }, imageName: "Item List/Icons/Notifications")
++            AyuCategoryItem(id: 20, symbol: "bell.badge.fill", color: 0xFF3B30, titleRu: "Локальные уведомления", titleEn: "Local notifications", subtitleRu: "Действия, тихие часы, фильтр слов", subtitleEn: "Actions, quiet hours, keyword filter", open: page { ayuLocalNotificationsController(context: $0) }, imageName: "Item List/Icons/Notifications"),
++            AyuCategoryItem(id: 11, symbol: "trash.fill", color: 0xFF9500, titleRu: "Удалённые и изменённые", titleEn: "Deleted & edited", subtitleRu: "Сохранять удалённые сообщения и историю правок", subtitleEn: "Keep deleted messages and edit history", open: page { ayuMessageHistoryController(context: $0) }),
++            AyuCategoryItem(id: 12, symbol: "photo.stack.fill", color: 0x34C759, titleRu: "Архив медиа", titleEn: "Media archive", subtitleRu: "Сохранённые фото и видео из удалённых", subtitleEn: "Saved photos and videos from deleted messages", open: page { AyuMediaArchiveScreen(context: $0) }, imageName: "AyuGram/MediaArchive"),
++            AyuCategoryItem(id: 13, symbol: "doc.on.doc.fill", color: 0x5856D6, titleRu: "Обход ограничений", titleEn: "Restriction bypass", subtitleRu: "Копирование, скриншоты, исчезающие медиа", subtitleEn: "Copying, screenshots, disappearing media", open: page { ayuRestrictionBypassController(context: $0) })
 +        ]
 +    case .media:
 +        return [
@@ -168280,9 +168280,9 @@ index 00000000..4aae25c7
 +            AyuCategoryItem(id: 23, symbol: "phone.fill", color: 0x34C759, titleRu: "Звонки", titleEn: "Calls", subtitleRu: "Подтверждение звонков и статистика", subtitleEn: "Call confirmation and statistics", open: page { ayuCallsSettingsController(context: $0) }),
 +            AyuCategoryItem(id: 24, symbol: "arrow.down.circle.fill", color: 0x007AFF, titleRu: "Загрузки и качество", titleEn: "Downloads & quality", subtitleRu: "Крупные фото, качество, галерея", subtitleEn: "Large photos, quality, gallery", open: page { ayuWhiteGramController(context: $0, groups: [.photos], title: ayuIsRussian($0) ? "Загрузки и качество" : "Downloads & quality") }),
 +            AyuCategoryItem(id: 25, symbol: "slider.vertical.3", color: 0xFF2D55, titleRu: "Эквалайзер плеера", titleEn: "Player equalizer", subtitleRu: "", subtitleEn: "", open: page { ayuEqualizerController(context: $0) }),
++            AyuCategoryItem(id: 28, symbol: "moon.stars.fill", color: 0x5856D6, titleRu: "Ночной режим плеера", titleEn: "Player night look", subtitleRu: AyuPlayerNightLook.current.title(true), subtitleEn: AyuPlayerNightLook.current.title(false), open: page { ayuPlayerNightLookController(context: $0) }),
 +            AyuCategoryItem(id: 26, symbol: "quote.bubble.fill", color: 0xFF2D55, titleRu: "Тексты песен", titleEn: "Lyrics", subtitleRu: "Источники текстов", subtitleEn: "Lyrics sources", open: page { ayuLyricsSourcesController(context: $0) }),
-+            AyuCategoryItem(id: 27, symbol: "text.word.spacing", color: 0xFF2D55, titleRu: "Анимация текста в плеере", titleEn: "Player lyrics animation", subtitleRu: AyuPlayerTextStyle.current.title(true), subtitleEn: AyuPlayerTextStyle.current.title(false), open: page { ayuPlayerTextSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 28, symbol: "moon.stars.fill", color: 0x5856D6, titleRu: "Ночной режим плеера", titleEn: "Player night look", subtitleRu: AyuPlayerNightLook.current.title(true), subtitleEn: AyuPlayerNightLook.current.title(false), open: page { ayuPlayerNightLookController(context: $0) })
++            AyuCategoryItem(id: 27, symbol: "text.word.spacing", color: 0xFF2D55, titleRu: "Анимация текста в плеере", titleEn: "Player lyrics animation", subtitleRu: AyuPlayerTextStyle.current.title(true), subtitleEn: AyuPlayerTextStyle.current.title(false), open: page { ayuPlayerTextSettingsController(context: $0) })
 +        ]
 +    case .appearance:
 +        return [
@@ -168305,14 +168305,14 @@ index 00000000..4aae25c7
 +        ]
 +    case .more:
 +        return [
-+            AyuCategoryItem(id: 61, symbol: "puzzlepiece.extension.fill", color: 0x007AFF, titleRu: "Плагины", titleEn: "Plugins", subtitleRu: "Каталог, консоль, разработка", subtitleEn: "Catalog, console, development", open: { context, _ in ayuPresentPlugins(context: context) }, imageName: "AyuGram/Plugins"),
++            AyuCategoryItem(id: 65, symbol: "gearshape.fill", color: 0x8E8E93, titleRu: "Общие", titleEn: "General", subtitleRu: "", subtitleEn: "", open: page { ayuGeneralSettingsController(context: $0) }),
++            AyuCategoryItem(id: 68, symbol: "battery.100", color: 0x34C759, titleRu: "Энергосбережение", titleEn: "Power saving", subtitleRu: "Профили для телефона, планшета и ноутбука", subtitleEn: "Profiles for a phone, a tablet and a laptop", open: page { ayuPowerSavingController(context: $0) }),
++            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки 100gram", titleEn: "100gram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки 100gram" : "100gram settings") }),
 +            AyuCategoryItem(id: 62, symbol: "wrench.and.screwdriver.fill", color: 0x8E8E93, titleRu: "Инструменты", titleEn: "Tools", subtitleRu: "VirusTotal, ИИ, прокси, бэкап, Last.fm", subtitleEn: "VirusTotal, AI, proxy, backup, Last.fm", open: page { ayuToolsController(context: $0) }),
++            AyuCategoryItem(id: 61, symbol: "puzzlepiece.extension.fill", color: 0x007AFF, titleRu: "Плагины", titleEn: "Plugins", subtitleRu: "Каталог, консоль, разработка", subtitleEn: "Catalog, console, development", open: { context, _ in ayuPresentPlugins(context: context) }, imageName: "AyuGram/Plugins"),
 +            AyuCategoryItem(id: 63, symbol: "star.fill", color: 0xAF52DE, titleRu: "Локальный Premium", titleEn: "Local Premium", subtitleRu: "", subtitleEn: "", open: page { ayuLocalPremiumController(context: $0) }, imageName: "Item List/Icons/Premium"),
 +            AyuCategoryItem(id: 64, symbol: "antenna.radiowaves.left.and.right", color: 0x007AFF, titleRu: "Контакты рядом", titleEn: "Nearby contact", subtitleRu: "", subtitleEn: "", open: page { ayuNearbyContactController(context: $0) }),
-+            AyuCategoryItem(id: 65, symbol: "gearshape.fill", color: 0x8E8E93, titleRu: "Общие", titleEn: "General", subtitleRu: "", subtitleEn: "", open: page { ayuGeneralSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 66, symbol: "star.circle.fill", color: 0xFF9500, titleRu: "Прочее", titleEn: "Other", subtitleRu: "", subtitleEn: "", open: page { ayuOtherSettingsController(context: $0, navigation: nil) }),
-+            AyuCategoryItem(id: 68, symbol: "battery.100", color: 0x34C759, titleRu: "Энергосбережение", titleEn: "Power saving", subtitleRu: "Профили для телефона, планшета и ноутбука", subtitleEn: "Profiles for a phone, a tablet and a laptop", open: page { ayuPowerSavingController(context: $0) }),
-+            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки 100gram", titleEn: "100gram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки 100gram" : "100gram settings") })
++            AyuCategoryItem(id: 66, symbol: "star.circle.fill", color: 0xFF9500, titleRu: "Прочее", titleEn: "Other", subtitleRu: "", subtitleEn: "", open: page { ayuOtherSettingsController(context: $0, navigation: nil) })
 +        ]
 +    }
 +}
@@ -327568,7 +327568,7 @@ new file mode 100644
 index 00000000..9355fdd2
 --- /dev/null
 +++ b/submodules/TelegramUI/Sources/AyuProfanityBleep.swift
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,157 @@
 +import Foundation
 +import AVFoundation
 +import SwiftSignalKit
@@ -327693,13 +327693,28 @@ index 00000000..9355fdd2
 +    }
 +
 +    private static func encode(_ samples: [Int16]) -> Data? {
++        // `decode(path:)` down-samples the 48 kHz Opus output to 16 kHz for speech recognition.
++        // TGOggOpusWriter consumes 48 kHz frames. Writing the 16 kHz buffer directly makes the
++        // resulting message play three times faster whenever profanity filtering is enabled.
++        // Upsample back to 48 kHz before encoding; interpolate between adjacent samples to avoid
++        // unnecessarily introducing hard steps in the filtered audio.
++        guard !samples.isEmpty else { return nil }
++        var resampled = [Int16]()
++        resampled.reserveCapacity(samples.count * 3)
++        for index in samples.indices {
++            let first = Int32(samples[index])
++            let next = Int32(samples[min(index + 1, samples.count - 1)])
++            resampled.append(samples[index])
++            resampled.append(Int16((first * 2 + next) / 3))
++            resampled.append(Int16((first + next * 2) / 3))
++        }
 +        let packet = 960
 +        let dataItem = TGDataItem()
 +        let writer = TGOggOpusWriter()
 +        guard writer.begin(with: dataItem) else { return nil }
 +        var offset = 0
-+        while offset < samples.count {
-+            var chunk = Array(samples[offset ..< min(offset + packet, samples.count)])
++        while offset < resampled.count {
++            var chunk = Array(resampled[offset ..< min(offset + packet, resampled.count)])
 +            if chunk.count < packet {
 +                chunk.append(contentsOf: [Int16](repeating: 0, count: packet - chunk.count))
 +            }
