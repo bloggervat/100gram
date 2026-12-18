@@ -184010,11 +184010,11 @@ index 00000000..d7c19550
 +        return NSError(domain: "AyuMediaArchive", code: 1, userInfo: [NSLocalizedDescriptionKey: description])
 +    }
 +}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift
 new file mode 100644
 index 00000000..0e7bc335
 --- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift
 @@ -0,0 +1,26 @@
 +import Foundation
 +import SwiftSignalKit
