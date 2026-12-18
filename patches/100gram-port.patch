@@ -161994,7 +161994,7 @@ new file mode 100644
 index 00000000..7e770405
 --- /dev/null
 +++ b/submodules/Display/Source/AyuNameStyling.swift
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,74 @@
 +import Foundation
 +import UIKit
 +
@@ -162039,15 +162039,34 @@ index 00000000..7e770405
 +    }
 +
 +    /// The light a glowing name gives off, on the layer that draws it.
-+    public static func setGlow(on layer: CALayer, color: UInt32?) {
-+        if let color {
-+            layer.shadowColor = UIColor(rgb: color).cgColor
-+            layer.shadowOpacity = 0.9
-+            layer.shadowRadius = 5.0
-+            layer.shadowOffset = .zero
++    public static func setGlow(on layer: CALayer, color: UInt32?, mode: Int = 0) {
++        layer.removeAnimation(forKey: "100gram.nameGlow")
++        guard color != nil || (1 ... 2).contains(mode) else {
++            layer.shadowOpacity = 0.0
++            return
++        }
++        let colors: [CGColor]
++        if mode == 1 {
++            colors = [0xFF3B30, 0xFF9500, 0xFFCC00, 0x34C759, 0x00C7BE, 0x007AFF, 0xAF52DE, 0xFF3B30].map { UIColor(rgb: UInt32($0)).cgColor }
++        } else if mode == 2 {
++            colors = [0x8A5A00, 0xFFD700, 0xFFF2A6, 0xD4AF37, 0x8A5A00].map { UIColor(rgb: UInt32($0)).cgColor }
++        } else if let color {
++            colors = [UIColor(rgb: color).cgColor]
 +        } else {
 +            layer.shadowOpacity = 0.0
++            return
 +        }
++        layer.shadowColor = colors[0]
++        layer.shadowOpacity = 0.95
++        layer.shadowRadius = mode == 0 ? 5.0 : 7.0
++        layer.shadowOffset = .zero
++        guard mode > 0 else { return }
++        let animation = CAKeyframeAnimation(keyPath: "shadowColor")
++        animation.values = colors
++        animation.duration = mode == 1 ? 3.2 : 2.8
++        animation.calculationMode = .linear
++        animation.repeatCount = .infinity
++        layer.add(animation, forKey: "100gram.nameGlow")
 +    }
 +}
 diff --git a/submodules/Display/Source/AyuNativePlugins.swift b/submodules/Display/Source/AyuNativePlugins.swift
@@ -167604,7 +167623,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,372 @@
+@@ -0,0 +1,378 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167662,6 +167681,7 @@ index 00000000..6f5b5b4c
 +    private var nameFont: Int
 +    private var nameColor: UInt32?
 +    private var nameGlow: Bool
++    private var nameGlowMode: Int
 +    private let initialFrame: String?
 +    private let initialScale: CGFloat
 +    private let initialStyle: AyuNameStyle?
@@ -167680,7 +167700,7 @@ index 00000000..6f5b5b4c
 +    private let colorRow = UIStackView()
 +    private var colorButtons: [UIButton] = []
 +    private let glowTitle = UILabel()
-+    private let glowSwitch = UISwitch()
++    private let glowModeControl = UISegmentedControl(items: [])
 +
 +    private static let headerHeight: CGFloat = 392.0
 +
@@ -167699,6 +167719,7 @@ index 00000000..6f5b5b4c
 +        self.nameFont = style?.font ?? 0
 +        self.nameColor = style?.color
 +        self.nameGlow = style?.glow ?? false
++        self.nameGlowMode = style?.glowMode ?? 0
 +        super.init(nibName: nil, bundle: nil)
 +        self.title = ru ? "Рамка и ник" : "Frame and name"
 +        self.navigationItem.leftBarButtonItem = UIBarButtonItem(title: ru ? "Закрыть" : "Close", style: .plain, target: self, action: #selector(self.closePressed))
@@ -167799,11 +167820,14 @@ index 00000000..6f5b5b4c
 +        self.header.addSubview(self.colorRow)
 +
 +        self.glowTitle.font = Font.regular(16.0)
-+        self.glowTitle.text = self.ru ? "Свечение ника в профиле" : "Name glow in the profile"
++        self.glowTitle.text = self.ru ? "Подсветка ника" : "Name glow"
 +        self.header.addSubview(self.glowTitle)
-+        self.glowSwitch.isOn = self.nameGlow
-+        self.glowSwitch.addTarget(self, action: #selector(self.glowChanged), for: .valueChanged)
-+        self.header.addSubview(self.glowSwitch)
++        for (index, title) in (self.ru ? ["Выкл.", "🌈", "Золото"] : ["Off", "🌈", "Gold"]).enumerated() {
++            self.glowModeControl.insertSegment(withTitle: title, at: index, animated: false)
++        }
++        self.glowModeControl.selectedSegmentIndex = self.nameGlowMode
++        self.glowModeControl.addTarget(self, action: #selector(self.glowModeChanged), for: .valueChanged)
++        self.header.addSubview(self.glowModeControl)
 +    }
 +
 +    override func viewDidLayoutSubviews() {
@@ -167828,15 +167852,15 @@ index 00000000..6f5b5b4c
 +        self.scaleSlider.frame = CGRect(x: side, y: 250.0, width: width - side * 2.0, height: 30.0)
 +        self.fontControl.frame = CGRect(x: side, y: 290.0, width: width - side * 2.0, height: 32.0)
 +        self.colorRow.frame = CGRect(x: side, y: 330.0, width: width - side * 2.0, height: 30.0)
-+        self.glowTitle.frame = CGRect(x: side, y: 360.0, width: width - side * 2.0 - 70.0, height: 31.0)
-+        self.glowSwitch.frame.origin = CGPoint(x: width - side - self.glowSwitch.frame.width, y: 360.0)
++        self.glowTitle.frame = CGRect(x: side, y: 360.0, width: 115.0, height: 31.0)
++        self.glowModeControl.frame = CGRect(x: side + 112.0, y: 360.0, width: max(180.0, width - side * 2.0 - 112.0), height: 31.0)
 +    }
 +
 +    private var currentStyle: AyuNameStyle? {
 +        if self.nameFont == 0 && self.nameColor == nil && !self.nameGlow {
 +            return nil
 +        }
-+        return AyuNameStyle(font: self.nameFont, color: self.nameColor, glow: self.nameGlow)
++        return AyuNameStyle(font: self.nameFont, color: self.nameColor, glow: self.nameGlow, glowMode: self.nameGlowMode)
 +    }
 +
 +    private func updatePreview() {
@@ -167846,7 +167870,7 @@ index 00000000..6f5b5b4c
 +
 +        let base = NSAttributedString(string: self.ru ? "Ваше имя" : "Your name", attributes: [.font: UIFont.systemFont(ofSize: 22.0, weight: .semibold), .foregroundColor: UIColor.label])
 +        self.previewName.attributedText = AyuNameStyling.apply(to: base, variant: self.nameFont, color: self.nameColor)
-+        AyuNameStyling.setGlow(on: self.previewName.layer, color: self.nameGlow ? (self.nameColor ?? 0x8E5CF7) : nil)
++        AyuNameStyling.setGlow(on: self.previewName.layer, color: self.nameGlow ? (self.nameColor ?? 0x8E5CF7) : nil, mode: self.nameGlowMode)
 +
 +        for (index, button) in self.colorButtons.enumerated() {
 +            button.layer.borderColor = (ayuNameColors[index] == self.nameColor ? UIColor.label : UIColor.clear).cgColor
@@ -167873,8 +167897,9 @@ index 00000000..6f5b5b4c
 +        self.updatePreview()
 +    }
 +
-+    @objc private func glowChanged() {
-+        self.nameGlow = self.glowSwitch.isOn
++    @objc private func glowModeChanged() {
++        self.nameGlowMode = max(0, self.glowModeControl.selectedSegmentIndex)
++        self.nameGlow = self.nameGlowMode != 0
 +        self.updatePreview()
 +    }
 +
@@ -167911,7 +167936,7 @@ index 00000000..6f5b5b4c
 +        if style != self.initialStyle {
 +            var value: Any = NSNull()
 +            if let style {
-+                var dictionary: [String: Any] = ["font": style.font, "glow": style.glow]
++                var dictionary: [String: Any] = ["font": style.font, "glow": style.glow, "glowMode": style.glowMode]
 +                if let color = style.color {
 +                    dictionary["color"] = String(format: "#%06X", color)
 +                }
@@ -186913,7 +186938,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,842 @@
+@@ -0,0 +1,847 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187136,11 +187161,14 @@ index 00000000..b68f5e52
 +    /// 0xRRGGBB, or nil for the theme's own colour.
 +    public let color: UInt32?
 +    public let glow: Bool
++    /// 0 static, 1 rainbow shimmer, 2 animated gold shimmer.
++    public let glowMode: Int
 +
-+    public init(font: Int, color: UInt32?, glow: Bool) {
++    public init(font: Int, color: UInt32?, glow: Bool, glowMode: Int = 0) {
 +        self.font = font
 +        self.color = color
 +        self.glow = glow
++        self.glowMode = (0 ... 2).contains(glowMode) ? glowMode : 0
 +    }
 +
 +    init?(json: [String: Any]) {
@@ -187152,7 +187180,9 @@ index 00000000..b68f5e52
 +        if let hex = json["color"] as? String, hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) {
 +            color = value
 +        }
-+        self.init(font: font, color: color, glow: (json["glow"] as? Bool) == true)
++        let glow = (json["glow"] as? Bool) == true
++        let mode = (json["glowMode"] as? NSNumber)?.intValue ?? 0
++        self.init(font: font, color: color, glow: glow || mode > 0, glowMode: mode)
 +    }
 +}
 +
@@ -222486,7 +222516,7 @@ index 7751e79e..ce9a53b9 100644
 +            }
 +            return MultiScaleTextState.Attributes(font: AyuNameStyling.font(attributes.font, variant: style.font), color: style.color.map { UIColor(rgb: $0) } ?? attributes.color, shadowColor: attributes.shadowColor)
 +        }
-+        AyuNameStyling.setGlow(on: self.titleNode.layer, color: ayuNameStyle.flatMap { $0.glow ? ($0.color ?? 0xFFFFFF) : nil })
++        AyuNameStyling.setGlow(on: self.titleNode.layer, color: ayuNameStyle.flatMap { $0.glow ? ($0.color ?? 0xFFFFFF) : nil }, mode: ayuNameStyle?.glowMode ?? 0)
 +
          let titleNodeLayout = self.titleNode.updateLayout(text: titleStringText, states: [
 -            TitleNodeStateRegular: MultiScaleTextState(attributes: titleAttributes, constrainedSize: titleConstrainedSize),
