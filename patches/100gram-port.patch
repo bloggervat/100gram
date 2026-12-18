@@ -167604,7 +167604,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,367 @@
+@@ -0,0 +1,372 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167864,6 +167864,11 @@ index 00000000..6f5b5b4c
 +    }
 +
 +    @objc private func colorPressed(_ button: UIButton) {
++        let peerId = self.context.account.peerId.id._internalGetInt64Value()
++        if ayuNameColors[button.tag] != nil && !AyuSupportersManager.shared.isSupporter(peerId: peerId) {
++            self.show(self.ru ? "Цветной ник доступен донатерам 100gram." : "RGB name colours are available to 100gram donors.")
++            return
++        }
 +        self.nameColor = ayuNameColors[button.tag]
 +        self.updatePreview()
 +    }
@@ -168391,7 +168396,7 @@ new file mode 100644
 index 00000000..2450ec24
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuCategoryScreens.swift
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,588 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -168424,7 +168429,8 @@ index 00000000..2450ec24
 +        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(title(ru)), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
-+        return (state, (ItemListNodeState(presentationData: data, entries: entries(ru), style: .blocks, animateChanges: false), arguments))
++        // Diff list entries instead of rebuilding the page: full reloads could reset the user's scroll to the top.
++        return (state, (ItemListNodeState(presentationData: data, entries: entries(ru), style: .blocks, animateChanges: true), arguments))
 +    }
 +    let controller = ItemListController(context: context, state: signal)
 +    push = { [weak controller] in controller?.push($0) }
@@ -186907,7 +186913,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,838 @@
+@@ -0,0 +1,842 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187261,12 +187267,16 @@ index 00000000..b68f5e52
 +
 +    /// The name style a sponsor or the owner chose; unlocked builds only.
 +    public func nameStyle(peerId: Int64) -> AyuNameStyle? {
-+        guard AyuFeatureGate.isUnlocked, self.canChooseAvatarFrame(peerId: peerId) else {
++        // The subject's donor entitlement controls whether their RGB style is applied. The current
++        // viewer's account is deliberately not consulted, so every 100gram user sees the same name.
++        let donor = self.isSupporter(peerId: peerId)
++        guard AyuFeatureGate.isUnlocked, donor || self.canChooseAvatarFrame(peerId: peerId) else {
 +            return nil
 +        }
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
-+        return self.nameStyles[peerId]
++        guard let style = self.nameStyles[peerId] else { return nil }
++        return donor || style.color == nil ? style : AyuNameStyle(font: style.font, color: nil, glow: style.glow)
 +    }
 +
 +    /// Sponsors (a badge the owner gave, not a timed one) and the owner choose an avatar frame.
