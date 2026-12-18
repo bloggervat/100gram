@@ -112,6 +112,10 @@ eblan_src = root / "assets" / "easter" / "AyuEblan.png"
 if eblan_src.is_file():
     shutil.copy2(eblan_src, source / "submodules" / "TelegramUI" / "Resources" / eblan_src.name)
 
+# Creator badge artwork provided for the owner profile. It has a transparent background.
+creator_badge = root / "assets" / "branding" / "100gram" / "donor-badge-image-1.png"
+shutil.copy2(creator_badge, source / "submodules" / "TelegramUI" / "Resources" / "100gramCreatorBadge.png")
+
 # Bubble skins (AyuBubbleSkin.swift): the gold frame's 9-slice and ornaments and the grey
 # skin's pattern tile, loaded from the bundle by name. Rebuilt by assets/bubbles/*.py.
 for bubble_asset in sorted((root / "assets" / "bubbles").glob("100gramBubble*@3x.png")):
