@@ -228693,33 +228693,26 @@ diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/V
 index 3d84d7ad..3151f47e 100644
 --- a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
 +++ b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
-@@ -292,12 +292,17 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
+@@ -292,12 +292,16 @@
              
              super.init()
              
 +            getController()?.ayuPluginFlipCamera = { [weak self] haptic in self?.togglePosition(haptic: haptic, cooldown: 0.8) }
 +
--            self.startRecording.connect({ [weak self] _ in
--                if let self, let controller = getController() {
+             self.startRecording.connect({ [weak self] _ in
+                 if let self, let controller = getController() {
 -                    self.startVideoRecording(pressing: !controller.scheduledLock)
--                    controller.scheduledLock = false
+                     controller.scheduledLock = false
 -                    if controller.recordingStartTime == nil {
 -                        controller.recordingStartTime = CACurrentMediaTime()
--                    }
--                }
--            })
-+            self.startRecording.connect({ [weak self] _ in
-+                if let self, let controller = getController() {
-+                    controller.scheduledLock = false
 +                    controller.ayuPrepareRoundVideoRecording {
-+                        // The user releases the original press while choosing effects; continue in hands-free mode.
 +                        self.startVideoRecording(pressing: false)
 +                        if controller.recordingStartTime == nil {
 +                            controller.recordingStartTime = CACurrentMediaTime()
 +                        }
-+                    }
-+                }
-+            })
+                     }
+                 }
+             })
 @@ -322,12 +324,12 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
          }
          
