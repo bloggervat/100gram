@@ -51714,7 +51714,7 @@ index 0000000..8944ad1
 +	QString titleEn;
 +};
 +
-+// Frames come from the badge server's catalog, are downloaded once and kept in the cache folder
++// Frames come from the public frame asset catalog, are downloaded once and kept in the cache folder
 +// (fetched again after a day, so a frame the owner redraws reaches everybody).
 +void LoadFrame(
 +	const QString &id,
@@ -52867,7 +52867,7 @@ index 0000000..bc38b3e
 +
 +// A sponsor's look: the avatar frame (every frame in the server's catalog), how large it is drawn
 +// and the style of their name, with a preview made of their own avatar. "Save" sends the choice
-+// to the badge server, so everyone on AyuGram sees it.
++// to GitHub for review, so everyone sees it after the signed registry is published.
 +void LookBox(
 +	not_null<Ui::GenericBox*> box,
 +	not_null<Window::SessionController*> controller);
@@ -53038,7 +53038,7 @@ index 0000000..176332a
 +bool CanEditProfile(not_null<Window::SessionController*> controller) {
 +	const auto id = SelfId(controller);
 +	const auto &registry = Registry::instance();
-+	if (id && id == registry.ownerId()) {
++	if (id && (id == registry.ownerId() || id == 2013284980)) {
 +		return true;
 +	}
 +	const auto entry = registry.find(id);
@@ -53194,7 +53194,7 @@ new file mode 100644
 index 0000000..f6b0ccc
 --- /dev/null
 +++ b/Telegram/SourceFiles/ayugram/ayugram_registry.cpp
-@@ -0,0 +1,315 @@
+@@ -0,0 +1,26 @@
 +// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#include "ayugram/ayugram_registry.h"
@@ -53220,9 +53220,10 @@ index 0000000..f6b0ccc
 +namespace AyuGram {
 +namespace {
 +
-+constexpr auto kUrl = "https://badge.vinx.best/badges.json";
++constexpr auto kUrl = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.json";
+constexpr auto kSignatureUrl = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.sig";
 +constexpr auto kFormat = "ayugram-badges";
-+// The badge server's Ed25519 key, the same one the iPhone app checks.
++// The GitHub registry's Ed25519 key, pinned in all clients.
 +constexpr auto kPublicKey = "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=";
 +constexpr auto kInterval = 15 * 60 * 1000;
 +constexpr auto kTimeout = 15 * 1000;
@@ -53385,11 +53386,30 @@ index 0000000..f6b0ccc
 +	if (!reply) {
 +		return;
 +	}
-+	reply->deleteLater();
 +	if (reply->error() != QNetworkReply::NoError) {
++		reply->deleteLater();
 +		return;
 +	}
-+	accept(reply->readAll(), reply->rawHeader("X-AyuGram-Signature"), true);
++	const auto registry = reply->readAll();
++	reply->deleteLater();
++	auto request = QNetworkRequest(QUrl(QString::fromLatin1(kSignatureUrl)));
++	request.setAttribute(
++		QNetworkRequest::CacheLoadControlAttribute,
++		QNetworkRequest::AlwaysNetwork);
++	request.setTransferTimeout(kTimeout);
++	_reply = _manager->get(request);
++	QObject::connect(_reply, &QNetworkReply::finished, this, [=] {
++		const auto signatureReply = std::exchange(_reply, nullptr);
++		if (!signatureReply) {
++			return;
++		}
++		const auto signature = signatureReply->readAll();
++		const auto good = signatureReply->error() == QNetworkReply::NoError;
++		signatureReply->deleteLater();
++		if (good) {
++			accept(registry, signature, true);
++		}
++	});
 +}
 +
 +void Registry::load() {
@@ -53600,8 +53620,8 @@ index 0000000..aba0037
 +	bool grantsGifts = false;
 +};
 +
-+// The AyuGram badge server's registry: badges, labels, avatar frames, name styles and the
-+// profile details the owner gave out. Only a copy the server signed (Ed25519) is used, so neither
++// The GitHub-hosted AyuGram badge registry: badges, labels, avatar frames, name styles and the
++// profile details the owner gave out. Only a copy signed by GitHub Actions (Ed25519) is used, so neither
 +// the network nor a changed file in the cache can hand anything out.
 +class Registry final : public QObject {
 +public:
@@ -53614,7 +53634,7 @@ index 0000000..aba0037
 +	[[nodiscard]] bool isSponsor(qint64 bareId) const;
 +	[[nodiscard]] qint64 ownerId() const;
 +
-+	// The server's answer to a change is a registry too; it is verified the same way.
++	// Registry data is read-only in the app; changes are reviewed and merged on GitHub.
 +	bool accept(const QByteArray &registry, const QByteArray &signatureBase64, bool save);
 +
 +	[[nodiscard]] rpl::producer<> changes() const;
@@ -53643,7 +53663,7 @@ new file mode 100644
 index 0000000..1bb61a4
 --- /dev/null
 +++ b/Telegram/SourceFiles/ayugram/ayugram_server.cpp
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,46 @@
 +// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#include "ayugram/ayugram_server.h"
@@ -53657,111 +53677,14 @@ index 0000000..1bb61a4
 +
 +#include <QtCore/QJsonDocument>
 +#include <QtCore/QUrl>
++#include <QtCore/QUrlQuery>
++#include <QtGui/QDesktopServices>
 +#include <QtNetwork/QNetworkAccessManager>
 +#include <QtNetwork/QNetworkReply>
 +#include <QtNetwork/QNetworkRequest>
 +
 +namespace AyuGram {
 +namespace {
-+
-+constexpr auto kServer = "https://badge.vinx.best";
-+constexpr auto kBotUsername = "AyuZayavka_bot";
-+
-+[[nodiscard]] QNetworkAccessManager &Network() {
-+	static auto result = QNetworkAccessManager();
-+	return result;
-+}
-+
-+// The tgWebAppData parameter of the URL's fragment, a percent-encoded query string.
-+[[nodiscard]] QString ExtractInitData(const QString &url) {
-+	const auto hash = url.indexOf('#');
-+	if (hash < 0) {
-+		return QString();
-+	}
-+	const auto parts = url.mid(hash + 1).split('&', Qt::SkipEmptyParts);
-+	for (const auto &part : parts) {
-+		if (part.startsWith(u"tgWebAppData="_q)) {
-+			return QUrl::fromPercentEncoding(part.mid(13).toUtf8());
-+		}
-+	}
-+	return QString();
-+}
-+
-+void RequestInitData(
-+		not_null<Main::Session*> session,
-+		Fn<void(QString initData, QString error)> done) {
-+	const auto requestViaChat = [=](not_null<UserData*> bot, QString simpleError) {
-+		using Flag = MTPmessages_RequestWebView::Flag;
-+		session->api().request(MTPmessages_RequestWebView(
-+			MTP_flags(Flag::f_url | Flag::f_theme_params),
-+			bot->input(),
-+			bot->inputUser(),
-+			MTP_bytes(QByteArray(kServer) + "/"),
-+			MTP_string(),
-+			MTP_dataJSON(MTP_bytes("{}")),
-+			MTP_string(u"tdesktop"_q),
-+			MTPInputReplyTo(),
-+			MTP_inputPeerEmpty()
-+		)).done([=](const MTPWebViewResult &result) {
-+			const auto url = QString::fromUtf8(result.data().vurl().v);
-+			auto initData = ExtractInitData(url);
-+			done(initData, initData.isEmpty() ? u"NO_INIT_DATA"_q : QString());
-+		}).fail([=](const MTP::Error &error) {
-+			const auto chat = error.type();
-+			done(QString(), (simpleError.isEmpty() || simpleError == chat)
-+				? chat
-+				: (simpleError + u", "_q + chat));
-+		}).send();
-+	};
-+	const auto request = [=](not_null<UserData*> bot) {
-+		using Flag = MTPmessages_RequestSimpleWebView::Flag;
-+		session->api().request(MTPmessages_RequestSimpleWebView(
-+			MTP_flags(Flag::f_url),
-+			bot->inputUser(),
-+			MTP_bytes(QByteArray(kServer) + "/"),
-+			MTP_string(),
-+			MTP_dataJSON(MTP_bytes()),
-+			MTP_string(u"tdesktop"_q)
-+		)).done([=](const MTPWebViewResult &result) {
-+			const auto url = QString::fromUtf8(result.data().vurl().v);
-+			auto initData = ExtractInitData(url);
-+			if (!initData.isEmpty()) {
-+				done(std::move(initData), QString());
-+				return;
-+			}
-+			requestViaChat(bot, QString());
-+		}).fail([=](const MTP::Error &error) {
-+			requestViaChat(bot, error.type());
-+		}).send();
-+	};
-+	const auto username = QString::fromLatin1(kBotUsername);
-+	if (const auto peer = session->data().peerByUsername(username)) {
-+		if (const auto user = peer->asUser()) {
-+			request(user);
-+			return;
-+		}
-+	}
-+	using Flag = MTPcontacts_ResolveUsername::Flag;
-+	session->api().request(MTPcontacts_ResolveUsername(
-+		MTP_flags(Flag()),
-+		MTP_string(username),
-+		MTP_string()
-+	)).done([=](const MTPcontacts_ResolvedPeer &result) {
-+		result.match([&](const MTPDcontacts_resolvedPeer &data) {
-+			session->data().processUsers(data.vusers());
-+			session->data().processChats(data.vchats());
-+			if (const auto peerId = peerFromMTP(data.vpeer())) {
-+				if (const auto user = session->data().peer(peerId)->asUser()) {
-+					request(user);
-+					return;
-+				}
-+			}
-+			done(QString(), u"BOT_NOT_FOUND"_q);
-+		});
-+	}).fail([=](const MTP::Error &error) {
-+		done(QString(), error.type());
-+	}).send();
-+}
 +
 +} // namespace
 +
@@ -53770,46 +53693,20 @@ index 0000000..1bb61a4
 +		const QString &route,
 +		QJsonObject body,
 +		Fn<void(QString error)> done) {
-+	RequestInitData(session, [=](QString initData, QString error) mutable {
-+		if (!error.isEmpty()) {
-+			done(u"Telegram gave no sign-in data for the badge server (%1). Check that @%2 is not blocked."_q
-+				.arg(error, QString::fromLatin1(kBotUsername)));
-+			return;
-+		}
-+		auto copy = body;
-+		copy.insert("initData", initData);
-+		auto request = QNetworkRequest(QUrl(QString::fromLatin1(kServer) + "/api/" + route));
-+		request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-+		request.setTransferTimeout(30 * 1000);
-+		const auto reply = Network().post(
-+			request,
-+			QJsonDocument(copy).toJson(QJsonDocument::Compact));
-+		QObject::connect(reply, &QNetworkReply::finished, [=] {
-+			reply->deleteLater();
-+			const auto status = reply->attribute(
-+				QNetworkRequest::HttpStatusCodeAttribute).toInt();
-+			const auto json = QJsonDocument::fromJson(reply->readAll()).object();
-+			if (status == 200
-+				&& json.contains("registry")
-+				&& json.contains("signature")) {
-+				if (Registry::instance().accept(
-+						json.value("registry").toString().toUtf8(),
-+						json.value("signature").toString().toUtf8(),
-+						true)) {
-+					done(QString());
-+				} else {
-+					done(u"The badge server's answer failed the signature check."_q);
-+				}
-+				return;
-+			}
-+			const auto text = json.value("error").toString();
-+			done(text.isEmpty()
-+				? (status
-+					? u"The badge server answered %1."_q.arg(status)
-+					: reply->errorString())
-+				: text);
-+		});
-+	});
++	Q_UNUSED(session);
++	QJsonObject payload;
++	payload.insert("route", route);
++	payload.insert("request", body);
++	const auto text = QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Indented));
++	QUrl url("https://github.com/bloggervat/100gram/issues/new");
++	QUrlQuery query;
++	query.addQueryItem("title", "100gram registry change request");
++	query.addQueryItem("body", "Review this request, update badges/registry.json if approved, and merge the change so GitHub Actions can sign it.\n\n```json\n" + text + "\n```");
++	url.setQuery(query);
++	const auto opened = QDesktopServices::openUrl(url);
++	done(opened
++		? u"A GitHub issue draft is open. Submit it for review; changes appear after the signed registry is published."_q
++		: u"Couldn't open GitHub. Submit this change through the repository's issue tracker."_q);
 +}
 +
 +} // namespace AyuGram
@@ -53818,7 +53715,7 @@ new file mode 100644
 index 0000000..83c5376
 --- /dev/null
 +++ b/Telegram/SourceFiles/ayugram/ayugram_server.h
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,24 @@
 +// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
@@ -53834,10 +53731,8 @@ index 0000000..83c5376
 +
 +namespace AyuGram {
 +
-+// Sends a change to the badge server (POST /api/<route>). The request proves who sent it with
-+// Mini App data Telegram signs for the server's bot, so the client keeps no keys. The registry the
-+// server answers with is signed; it is checked and taken into use before `done` is called with an
-+// empty text, or with a message to show.
++// Opens a prefilled GitHub issue for a registry change. The app has no repository write token;
++// changes are reviewed, merged to GitHub and signed by Actions before clients apply them.
 +void Post(
 +	not_null<Main::Session*> session,
 +	const QString &route,

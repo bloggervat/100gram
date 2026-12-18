@@ -1137,7 +1137,7 @@ new file mode 100644
 index 0000000..d824b69
 --- /dev/null
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ayugram/AyuGramBadges.java
-@@ -0,0 +1,242 @@
+@@ -0,0 +1,255 @@
 +package org.telegram.messenger.ayugram;
 +
 +import android.os.Build;
@@ -1168,13 +1168,14 @@ index 0000000..d824b69
 +import java.util.HashMap;
 +
 +/**
-+ * AyuGram badges, as on iOS: the signed registry from the AyuGram badge server
-+ * (badge.vinx.best). A registry is accepted only when the server's Ed25519 signature matches the
-+ * key built into the app and it is no older than the one in use. A badge shows in the emoji status
++ * AyuGram badges: the signed public registry and detached signature hosted in the 100gram GitHub
++ * repository. A registry is accepted only when its Ed25519 signature matches the key built into
++ * the app and it is no older than the one in use. A badge shows in the emoji status
 + * place next to the name, for people who wear no status of their own, and only in AyuGram.
 + */
 +public final class AyuGramBadges {
-+    private static final String URL_REGISTRY = "https://badge.vinx.best/badges.json";
++    private static final String URL_REGISTRY = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.json";
++    private static final String URL_SIGNATURE = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.sig";
 +    private static final String PUBLIC_KEY = "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=";
 +    /** DER prefix of an Ed25519 SubjectPublicKeyInfo; the raw 32-byte key follows. */
 +    private static final byte[] X509_PREFIX = {0x30, 0x2a, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x03, 0x21, 0x00};
@@ -1224,7 +1225,7 @@ index 0000000..d824b69
 +        return new File(ApplicationLoader.applicationContext.getFilesDir(), "ayugram_badges.json");
 +    }
 +
-+    /** Loads the last signed copy, then re-reads the server now and every 15 minutes. */
++    /** Loads the last signed copy, then re-reads GitHub now and every 15 minutes. */
 +    public static synchronized void start() {
 +        if (started) {
 +            return;
@@ -1261,10 +1262,22 @@ index 0000000..d824b69
 +            if (connection.getResponseCode() != 200) {
 +                return;
 +            }
-+            String signature = connection.getHeaderField("X-AyuGram-Signature");
 +            byte[] data = read(connection.getInputStream());
-+            if (signature != null) {
-+                accept(data, signature, true);
++            connection.disconnect();
++            connection = null;
++            HttpURLConnection signatureConnection = (HttpURLConnection) new URL(URL_SIGNATURE).openConnection();
++            try {
++                signatureConnection.setConnectTimeout(15000);
++                signatureConnection.setReadTimeout(15000);
++                signatureConnection.setUseCaches(false);
++                if (signatureConnection.getResponseCode() == 200) {
++                    String signature = new String(read(signatureConnection.getInputStream()), "UTF-8").trim();
++                    if (!signature.isEmpty()) {
++                        accept(data, signature, true);
++                    }
++                }
++            } finally {
++                signatureConnection.disconnect();
 +            }
 +        } catch (Throwable e) {
 +            FileLog.e(e);

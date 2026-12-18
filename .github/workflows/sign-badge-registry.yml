@@ -1,0 +1,40 @@
+name: Sign public badge registry
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - badges/registry.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate registry
+        run: node scripts/validate-badge-registry.js
+      - name: Sign registry (requires matching repository secret)
+        env:
+          BADGE_SIGNING_KEY: ${{ secrets.BADGE_SIGNING_KEY }}
+        run: node scripts/sign-badge-registry.js
+      - name: Publish detached signature
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges/registry.json badges/registry.sig
+          if git diff --cached --quiet; then
+            echo "Registry signature is already current"
+          else
+            git commit -m "Sign badge registry [skip ci]"
+            git push origin HEAD:main
+          fi

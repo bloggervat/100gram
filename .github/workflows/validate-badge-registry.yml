@@ -1,0 +1,28 @@
+name: Validate badge registry
+
+on:
+  pull_request:
+    paths:
+      - badges/registry.json
+      - scripts/validate-badge-registry.js
+      - .github/workflows/validate-badge-registry.yml
+  push:
+    branches: [main]
+    paths:
+      - badges/registry.json
+      - scripts/validate-badge-registry.js
+      - .github/workflows/validate-badge-registry.yml
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/validate-badge-registry.js
+      - run: node --check scripts/sign-badge-registry.js

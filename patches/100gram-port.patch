@@ -91808,7 +91808,7 @@ index 00000000..1fe23b6b
 +    }
 +
 +    /// The team's label for a Telegram user, channel or group id. Labels the owner gives out on the
-+    /// badge server fill in where the signed list has none.
++    /// signed GitHub registry fill in where the list has none.
 +    public func entry(peerId: Int64) -> Entry? {
 +        self.lock.lock()
 +        let signed = self.entries[peerId]
@@ -160047,8 +160047,8 @@ index 00000000..f241b09d
 +import UIKit
 +import ImageIO
 +
-+/// 100gram's avatar frames: looping transparent PNGs on the badge server, downloaded once. The
-+/// server's catalog says which exist, so new ones need no app update.
++/// 100gram's avatar frames: looping transparent PNGs loaded from the legacy public asset catalog.
++/// Badge identity and permissions come from the GitHub registry, not this asset source.
 +public enum AyuAvatarFrames {
 +    public struct Entry: Equatable {
 +        public let id: String
@@ -162332,7 +162332,7 @@ new file mode 100644
 index 00000000..a6b18470
 --- /dev/null
 +++ b/submodules/Display/Source/AyuOverlayEffects.swift
-@@ -0,0 +1,643 @@
+@@ -0,0 +1,687 @@
 +import Foundation
 +import UIKit
 +import CoreMotion
@@ -162390,7 +162390,10 @@ index 00000000..a6b18470
 +    private var buttons: [String: AyuFloatingButton] = [:]
 +    private var observers: [NSObjectProtocol] = []
 +    private let motionManager = CMMotionManager()
++    private weak var hostContainer: UIView?
++    private var baseHostTransform: CATransform3D?
 +    private var tiltX: CGFloat = 0.0
++    private var tiltY: CGFloat = 0.0
 +    private var lastTiltCellRefresh: CFTimeInterval = 0.0
 +
 +    private init() {
@@ -162401,15 +162404,17 @@ index 00000000..a6b18470
 +        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification, UIApplication.didBecomeActiveNotification] {
 +            self.observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main, using: { [weak self] _ in
 +                self?.relayout()
-+                if AyuOverlayEffects.effect == .snow && !UIAccessibility.isReduceMotionEnabled {
++                if (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled) && !UIAccessibility.isReduceMotionEnabled {
 +                    self?.startTiltUpdates()
 +                } else {
 +                    self?.motionManager.stopDeviceMotionUpdates()
++                    self?.restoreHostTilt()
 +                }
 +            }))
 +        }
 +        self.observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main, using: { [weak self] _ in
 +            self?.motionManager.stopDeviceMotionUpdates()
++            self?.restoreHostTilt()
 +        }))
 +    }
 +
@@ -162452,12 +162457,19 @@ index 00000000..a6b18470
 +        set { UserDefaults.standard.set(max(0.2, min(3.0, newValue)), forKey: key + "speed"); AyuOverlayEffects.shared.applySettings() }
 +    }
 +
++    /// Subtle device-motion parallax for the whole interface, independent of the particle effect.
++    public static var tiltEnabled: Bool {
++        get { return UserDefaults.standard.bool(forKey: key + "interfaceTilt") }
++        set { UserDefaults.standard.set(newValue, forKey: key + "interfaceTilt"); AyuOverlayEffects.shared.applySettings() }
++    }
++
 +    /// The user's own effect, kept apart from plugin overlays.
 +    public func applySettings() {
-+        if AyuOverlayEffects.effect == .snow && !UIAccessibility.isReduceMotionEnabled {
++        if (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled) && !UIAccessibility.isReduceMotionEnabled {
 +            self.startTiltUpdates()
 +        } else {
 +            self.motionManager.stopDeviceMotionUpdates()
++            self.restoreHostTilt()
 +        }
 +        if AyuOverlayEffects.effect == .none {
 +            self.removeParticles(id: "ayu.settings")
@@ -162471,6 +162483,11 @@ index 00000000..a6b18470
 +    // MARK: Hosting
 +
 +    public func attach(to container: UIView) {
++        if self.hostContainer !== container {
++            self.restoreHostTilt()
++            self.hostContainer = container
++            self.baseHostTransform = container.layer.transform
++        }
 +        if self.rootView.superview !== container {
 +            self.rootView.frame = container.bounds
 +            container.addSubview(self.rootView)
@@ -162480,12 +162497,14 @@ index 00000000..a6b18470
 +    }
 +
 +    private func startTiltUpdates() {
-+        guard AyuOverlayEffects.effect == .snow, !UIAccessibility.isReduceMotionEnabled,
++        guard (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled), !UIAccessibility.isReduceMotionEnabled,
 +              !self.motionManager.isDeviceMotionActive, self.motionManager.isDeviceMotionAvailable else { return }
 +        self.motionManager.deviceMotionUpdateInterval = 0.1
 +        self.motionManager.startDeviceMotionUpdates(to: .main, withHandler: { [weak self] motion, _ in
 +            guard let self, let gravity = motion?.gravity else { return }
 +            self.tiltX = CGFloat(max(-1.0, min(1.0, gravity.x)))
++            self.tiltY = CGFloat(max(-1.0, min(1.0, gravity.y)))
++            self.updateHostTilt()
 +            let now = CACurrentMediaTime()
 +            guard now - self.lastTiltCellRefresh >= 0.25 else { return }
 +            self.lastTiltCellRefresh = now
@@ -162493,6 +162512,31 @@ index 00000000..a6b18470
 +                self.emitters[id]?.emitterCells = [self.cell(value)]
 +            }
 +        })
++    }
++
++    private func updateHostTilt() {
++        guard AyuOverlayEffects.tiltEnabled, !UIAccessibility.isReduceMotionEnabled,
++              let container = self.hostContainer, let base = self.baseHostTransform else {
++            self.restoreHostTilt()
++            return
++        }
++        var motionTransform = CATransform3DIdentity
++        motionTransform.m34 = -1.0 / 1400.0
++        motionTransform = CATransform3DRotate(motionTransform, self.tiltY * 0.025, 1.0, 0.0, 0.0)
++        motionTransform = CATransform3DRotate(motionTransform, -self.tiltX * 0.025, 0.0, 1.0, 0.0)
++        motionTransform = CATransform3DScale(motionTransform, 1.025, 1.025, 1.0)
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        container.layer.transform = CATransform3DConcat(base, motionTransform)
++        CATransaction.commit()
++    }
++
++    private func restoreHostTilt() {
++        guard let container = self.hostContainer, let base = self.baseHostTransform else { return }
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        container.layer.transform = base
++        CATransaction.commit()
 +    }
 +
 +    // MARK: Particles
@@ -167424,7 +167468,7 @@ new file mode 100644
 index 00000000..7ed7e447
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAppearancePlusController.swift
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,205 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167463,6 +167507,7 @@ index 00000000..7ed7e447
 +    case effectSpeed = 53
 +    case effectsInfo = 54
 +    case snowShape = 55
++    case interfaceTilt = 56
 +}
 +
 +private func ayuAppearancePlusSignal() -> Signal<Void, NoError> {
@@ -167559,6 +167604,7 @@ index 00000000..7ed7e447
 +        case .swipeUnreadChats:
 +            UserDefaults.standard.set(value, forKey: "ayu.appearance.swipeUnreadChats")
 +            NotificationCenter.default.post(name: AyuAppearancePlus.didChangeNotification, object: nil)
++        case .interfaceTilt: AyuOverlayEffects.tiltEnabled = value
 +        case .noGlass:
 +            AyuAppearancePlus.noGlass = value
 +            if value {
@@ -167609,6 +167655,7 @@ index 00000000..7ed7e447
 +        entries.append(.link(4, AyuAppearancePlusRow.settingsOrder.rawValue, symbol("arrow.up.arrow.down", 0x34C759), ru ? "Порядок пунктов в Настройках" : "Settings rows order", AyuSettingsVisibility.order.isEmpty ? "" : (ru ? "изменён" : "changed")))
 +        entries.append(.link(4, AyuAppearancePlusRow.reset.rawValue, symbol("arrow.counterclockwise", 0xFF3B30), ru ? "Сбросить оформление" : "Reset appearance", ""))
 +        entries.append(.header(5, AyuAppearancePlusRow.effectsHeader.rawValue, ru ? "ЭФФЕКТЫ" : "EFFECTS"))
++        entries.append(.toggle(5, AyuAppearancePlusRow.interfaceTilt.rawValue, symbol("gyroscope", 0x34C759), ru ? "Наклон интерфейса" : "Interface tilt", ru ? "Лёгкая 3D-параллакс реакция всего интерфейса на наклон устройства" : "Subtle 3D parallax for the whole interface as you tilt the device", AyuOverlayEffects.tiltEnabled))
 +        entries.append(.link(5, AyuAppearancePlusRow.effect.rawValue, symbol("snowflake", 0x5AC8FA), ru ? "Эффект поверх Telegram" : "Effect over Telegram", AyuOverlayEffects.effect.title(ru)))
 +        if AyuOverlayEffects.effect == .snow {
 +            entries.append(.link(5, AyuAppearancePlusRow.snowShape.rawValue, symbol("snowflake.circle.fill", 0x5AC8FA), ru ? "Вид снега" : "Snow look", AyuOverlayEffects.snowShape.title(ru)))
@@ -167617,7 +167664,7 @@ index 00000000..7ed7e447
 +            entries.append(.link(5, AyuAppearancePlusRow.effectAmount.rawValue, symbol("circle.grid.3x3.fill", 0xAF52DE), ru ? "Количество" : "Amount", String(format: "%g×", AyuOverlayEffects.amount)))
 +            entries.append(.link(5, AyuAppearancePlusRow.effectSpeed.rawValue, symbol("wind", 0x34C759), ru ? "Скорость" : "Speed", String(format: "%g×", AyuOverlayEffects.speed)))
 +        }
-+        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег — точки, снежинки или знаки 100gram на фоне чата, под сообщениями. Листья и другие эффекты падают поверх приложения и не мешают нажатиям. При включённом «Уменьшении движения» в iOS эффекты не показываются." : "Snow is dots, snowflakes or 100gram marks in the chat background, under the messages. Leaves and other effects fall over the app and never block taps. With iOS Reduce Motion on, effects are hidden."))
++        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег, листья и другие частицы отображаются поверх всего интерфейса и не блокируют нажатия. Снег в чате также рисуется под сообщениями. Наклон интерфейса использует датчики движения. При включённом «Уменьшении движения» эффекты и наклон отключаются." : "Snow, leaves and other particles are drawn over the whole interface without blocking taps. Chat snow is also drawn below messages. Interface tilt uses motion sensors. Reduce Motion disables particles and tilt."))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(ru ? "Панели, стекло и эффекты" : "Tabs, glass & effects"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
@@ -167632,7 +167679,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,388 @@
+@@ -0,0 +1,389 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167643,9 +167690,9 @@ index 00000000..6f5b5b4c
 +/// The colours a sponsor can give their name; nil keeps the theme's own.
 +private let ayuNameColors: [UInt32?] = [nil, 0xFF453A, 0xFF9F0A, 0xFFD60A, 0x32D74B, 0x64D2FF, 0x0A84FF, 0x8E5CF7, 0xFF6BD6, 0xFFFFFF]
 +
-+/// A sponsor's look: the avatar frame (every frame in the server's catalog, playing around a
-+/// circle), how large it is drawn, and the style of their name. A preview on top shows the choice
-+/// before it is saved; Done sends it to the badge server, so everyone on 100gram sees it.
++/// A sponsor's look: the avatar frame (from the current asset catalog), how large it is drawn,
++/// and the style of their name. Done opens a GitHub issue draft; it is public after review and
++/// the signed registry update.
 +private final class AyuAvatarFramePickerController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 +    private final class Cell: UICollectionViewCell {
 +        let frameView = AyuAvatarFrameView()
@@ -167964,25 +168011,26 @@ index 00000000..6f5b5b4c
 +            steps.append((route: "style", body: ["style": value]))
 +        }
 +        self.isSaving = true
-+        self.run(steps: steps, index: 0)
-+    }
-+
-+    private func run(steps: [(route: String, body: [String: Any])], index: Int) {
-+        if index >= steps.count {
++        let peerId = self.context.account.peerId.id._internalGetInt64Value()
++        let payload: [String: Any] = ["peerId": String(peerId), "changes": steps.map { ["route": $0.route, "change": $0.body] }]
++        guard JSONSerialization.isValidJSONObject(payload),
++              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
++              let json = String(data: data, encoding: .utf8),
++              var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else {
 +            self.isSaving = false
-+            self.dismiss(animated: true)
++            self.show(self.ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.")
 +            return
 +        }
-+        self.disposable.set((AyuBadgeServer.post(account: self.context.account, route: steps[index].route, body: steps[index].body, ru: self.ru)
-+        |> deliverOnMainQueue).startStrict(next: { [weak self] _ in
-+            self?.run(steps: steps, index: index + 1)
-+        }, error: { [weak self] text in
-+            guard let self else {
-+                return
-+            }
++        let title = "100gram profile style for Telegram ID \(peerId)"
++        let body = "Please review and, if approved, update badges/registry.json. The registry is published after the signed GitHub Actions workflow.\\n\\n```json\\n\(json)\\n```"
++        components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
++        guard let url = components.url else {
 +            self.isSaving = false
-+            self.show(text)
-+        }))
++            return
++        }
++        self.context.sharedContext.applicationBindings.openUrl(url.absoluteString)
++        self.isSaving = false
++        self.show(self.ru ? "Открыл черновик запроса GitHub. Отправь его для проверки; оформление появится после публикации подписанного registry." : "A GitHub issue draft is open. Submit it for review; the style appears after the signed registry is published.")
 +    }
 +
 +    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -175226,7 +175274,7 @@ new file mode 100644
 index 00000000..04ce4668
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuPluginManagerController.swift
-@@ -0,0 +1,796 @@
+@@ -0,0 +1,807 @@
 +import Foundation
 +import UIKit
 +import UniformTypeIdentifiers
@@ -175517,7 +175565,18 @@ index 00000000..04ce4668
 +        return all.filter { [$0.name, $0.author, $0.description].contains { $0.localizedCaseInsensitiveContains(self.query) } }
 +    }
 +    private func reload() {
++        // Catalog/plugin notifications can arrive while the user is deep in the list. reloadData
++        // may clamp or reset UITableView's offset when row heights change, so restore the same
++        // visible position after the layout settles, clamped to the new content bounds.
++        let previousOffset = self.tableView.contentOffset
 +        self.tableView.reloadData()
++        DispatchQueue.main.async { [weak self] in
++            guard let self, self.viewIfLoaded?.window != nil else { return }
++            let top = -self.tableView.adjustedContentInset.top
++            let bottom = max(top, self.tableView.contentSize.height - self.tableView.bounds.height + self.tableView.adjustedContentInset.bottom)
++            let y = min(bottom, max(top, previousOffset.y))
++            self.tableView.setContentOffset(CGPoint(x: previousOffset.x, y: y), animated: false)
++        }
 +        guard self.items.isEmpty && self.nativeItems.isEmpty && self.scriptItems.isEmpty else {
 +            self.tableView.backgroundView = nil
 +            return
@@ -183951,89 +184010,39 @@ index 00000000..d7c19550
 +        return NSError(domain: "AyuMediaArchive", code: 1, userInfo: [NSLocalizedDescriptionKey: description])
 +    }
 +}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift
 new file mode 100644
 index 00000000..0e7bc335
 --- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift
-@@ -0,0 +1,77 @@
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistry.swift
+@@ -0,0 +1,26 @@
 +import Foundation
-+import Postbox
 +import SwiftSignalKit
 +
-+/// The 100gram badge server, which keeps the badge and gift registry. A request proves who sent it
-+/// with Mini App data Telegram signs for the badge bot, so the phone keeps no keys; the registry it
-+/// answers with is signed by the server and checked before use.
-+public enum AyuBadgeServer {
-+    public static let url = "https://badge.vinx.best"
-+    public static let botUsername = "AyuZayavka_bot"
++/// GitHub is the sole source of truth. The app reads the public signed registry; it never holds
++/// a GitHub token or writes directly to the repository.
++public enum AyuGitHubRegistry {
++    public static let repository = "https://github.com/bloggervat/100gram"
 +
-+    /// Mini App data Telegram signs for the badge bot. Fails with Telegram's error code.
-+    public static func signedInitData(account: Account) -> Signal<String, String> {
-+        return TelegramEngine(account: account).peers.resolvePeerByName(name: AyuBadgeServer.botUsername, referrer: nil)
-+        |> mapToSignal { result -> Signal<EnginePeer?, NoError> in
-+            guard case let .result(peer) = result else {
-+                return .complete()
-+            }
-+            return .single(peer)
-+        }
-+        |> then(.single(nil))
-+        |> take(1)
-+        |> castError(String.self)
-+        |> mapToSignal { peer -> Signal<String, String> in
-+            guard let peer else {
-+                return .fail("BOT_NOT_FOUND")
-+            }
-+            return ayuBotWebAppInitData(account: account, botId: peer.id, url: AyuBadgeServer.url + "/")
-+        }
-+    }
-+
-+    /// POSTs `body` to `/api/<route>` and returns the registry the server committed, or a message to show.
++    /// Legacy mutation call sites are deliberately read-only now. Return a prefilled GitHub
++    /// issue URL so the caller can direct the user to a reviewed repository change request.
 +    public static func post(account: Account, route: String, body: [String: Any], ru: Bool) -> Signal<Data, String> {
-+        return AyuBadgeServer.signedInitData(account: account)
-+        |> mapError { code -> String in
-+            return ru ? "Telegram не выдал данные для входа на сервер бейджей (\(code)). Проверьте, что бот @\(AyuBadgeServer.botUsername) не заблокирован." : "Telegram gave no sign-in data for the badge server (\(code)). Make sure @\(AyuBadgeServer.botUsername) isn't blocked."
++        var components = URLComponents(string: AyuGitHubRegistry.repository + "/issues/new")
++        let payload: [String: Any] = ["route": route, "request": body]
++        guard JSONSerialization.isValidJSONObject(payload),
++              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
++              let text = String(data: data, encoding: .utf8), components != nil else {
++            return .fail(ru ? "Не удалось подготовить запрос GitHub." : "Couldn't prepare the GitHub request.")
 +        }
-+        |> mapToSignal { initData -> Signal<Data, String> in
-+            return Signal { subscriber in
-+                guard let url = URL(string: AyuBadgeServer.url + "/api/" + route) else {
-+                    subscriber.putError("bad route")
-+                    return EmptyDisposable
-+                }
-+                var body = body
-+                body["initData"] = initData
-+                var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30.0)
-+                request.httpMethod = "POST"
-+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-+                request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-+                let session = URLSession(configuration: .ephemeral)
-+                let task = session.dataTask(with: request, completionHandler: { data, response, error in
-+                    session.finishTasksAndInvalidate()
-+                    guard let data, let http = response as? HTTPURLResponse else {
-+                        subscriber.putError(error?.localizedDescription ?? "network")
-+                        return
-+                    }
-+                    let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-+                    if http.statusCode == 200, let registry = json?["registry"] as? String, let signature = json?["signature"] as? String {
-+                        let registryData = Data(registry.utf8)
-+                        guard AyuSupportersManager.shared.applyAyuRegistry(data: registryData, signature: signature) else {
-+                            subscriber.putError(ru ? "Ответ сервера бейджей не прошёл проверку подписи." : "The badge server's answer failed the signature check.")
-+                            return
-+                        }
-+                        subscriber.putNext(registryData)
-+                        subscriber.putCompletion()
-+                    } else {
-+                        subscriber.putError((json?["error"] as? String) ?? (ru ? "Сервер бейджей ответил \(http.statusCode)." : "The badge server answered \(http.statusCode)."))
-+                    }
-+                })
-+                task.resume()
-+                return ActionDisposable {
-+                    task.cancel()
-+                }
-+            }
-+        }
++        components?.queryItems = [
++            URLQueryItem(name: "title", value: "100gram registry change request"),
++            URLQueryItem(name: "body", value: "Review this request, update badges/registry.json if approved, and merge the change so GitHub Actions can sign it.\n\n```json\n\(text)\n```")
++        ]
++        let url = components?.url?.absoluteString ?? AyuGitHubRegistry.repository + "/issues/new"
++        return .fail(ru ? "Изменения публикуются через GitHub после проверки. Создайте запрос: \(url)" : "Changes are published through GitHub after review. Create a request: \(url)")
 +    }
 +}
+
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
 new file mode 100644
 index 00000000..3c5a53bf
@@ -184106,84 +184115,6 @@ index 00000000..3c5a53bf
 +            return .fail(.generic("SIGN_UP_REQUIRED"))
 +        }
 +    }
-+}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift
-new file mode 100644
-index 00000000..fa0cc7d1
---- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift
-@@ -0,0 +1,72 @@
-+import Foundation
-+import Postbox
-+import SwiftSignalKit
-+internal import TelegramApi
-+import MtProtoKit
-+
-+/// The signed Mini App data (`tgWebAppData`) a bot's web app at `url` would receive, for a server
-+/// that checks Telegram's signature. Asks for a simple web view first and, if Telegram refuses,
-+/// for the web view of the chat with the bot, as an inline `web_app` button does. A failure
-+/// carries Telegram's error code, so the caller can show what went wrong.
-+public func ayuBotWebAppInitData(account: Account, botId: PeerId, url: String) -> Signal<String, String> {
-+    return account.postbox.transaction { transaction -> (Api.InputUser, Api.InputPeer)? in
-+        guard let bot = transaction.getPeer(botId), let inputBot = apiInputUser(bot), let inputPeer = apiInputPeer(bot) else {
-+            return nil
-+        }
-+        return (inputBot, inputPeer)
-+    }
-+    |> castError(String.self)
-+    |> mapToSignal { inputs -> Signal<String, String> in
-+        guard let inputs else {
-+            return .fail("BOT_NOT_FOUND")
-+        }
-+        let (inputBot, inputPeer) = inputs
-+        let simple = account.network.request(Api.functions.messages.requestSimpleWebView(flags: 1 << 3, bot: inputBot, url: url, startParam: nil, themeParams: nil, platform: "ios"))
-+        |> mapError { error -> String in
-+            return error.errorDescription ?? "UNKNOWN"
-+        }
-+        |> mapToSignal { result -> Signal<String, String> in
-+            switch result {
-+            case let .webViewResultUrl(webViewResultUrlData):
-+                if let initData = ayuInitData(webAppUrl: webViewResultUrlData.url) {
-+                    return .single(initData)
-+                }
-+                return .fail("NO_INIT_DATA")
-+            }
-+        }
-+        let chat = account.network.request(Api.functions.messages.requestWebView(flags: 1 << 1, peer: inputPeer, bot: inputBot, url: url, startParam: nil, themeParams: nil, platform: "ios", replyTo: nil, sendAs: nil))
-+        |> mapError { error -> String in
-+            return error.errorDescription ?? "UNKNOWN"
-+        }
-+        |> mapToSignal { result -> Signal<String, String> in
-+            switch result {
-+            case let .webViewResultUrl(webViewResultUrlData):
-+                if let initData = ayuInitData(webAppUrl: webViewResultUrlData.url) {
-+                    return .single(initData)
-+                }
-+                return .fail("NO_INIT_DATA")
-+            }
-+        }
-+        return simple
-+        |> `catch` { simpleError -> Signal<String, String> in
-+            return chat
-+            |> mapError { chatError -> String in
-+                return simpleError == chatError ? simpleError : simpleError + ", " + chatError
-+            }
-+        }
-+    }
-+}
-+
-+/// The tgWebAppData parameter of the URL's fragment, which is a percent-encoded query string.
-+public func ayuInitData(webAppUrl: String) -> String? {
-+    guard let hash = webAppUrl.firstIndex(of: "#") else {
-+        return nil
-+    }
-+    for pair in webAppUrl[webAppUrl.index(after: hash)...].split(separator: "&") {
-+        let parts = pair.split(separator: "=", maxSplits: 1)
-+        if parts.count == 2, parts[0] == "tgWebAppData", let value = String(parts[1]).removingPercentEncoding, !value.isEmpty {
-+            return value
-+        }
-+    }
-+    return nil
 +}
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuCameraFlipPolicy.swift b/submodules/TelegramCore/Sources/AyuGram/AyuCameraFlipPolicy.swift
 new file mode 100644
@@ -185160,7 +185091,7 @@ new file mode 100644
 index 00000000..3d0dc90b
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuFeatureGate.swift
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,35 @@
 +import Foundation
 +import CryptoKit
 +
@@ -185174,7 +185105,11 @@ index 00000000..3d0dc90b
 +    private static let codeHash = "200e1491aa18933e5c881537784c2de1052965d31b7d5664d51c4e266b88ea1d"
 +
 +    public static var isUnlocked: Bool {
-+        return UserDefaults.standard.bool(forKey: unlockedKey)
++        let defaults = UserDefaults.standard
++        guard defaults.bool(forKey: unlockedKey) else { return false }
++        guard let peerId = defaults.string(forKey: "ayu.gate.currentPeerId") else { return true }
++        let blocked = defaults.stringArray(forKey: "ayu.gate.blockedPeerIds") ?? []
++        return !blocked.contains(peerId)
 +    }
 +
 +    public static func unlock(code: String) -> Bool {
@@ -185918,7 +185853,7 @@ index 00000000..2e024b72
 +        guard let model, let pattern, let backdrop else {
 +            return .fail(.generic)
 +        }
-+        return AyuBadgeServer.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
++        return AyuGitHubRegistry.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
 +        |> mapError { _ -> UpgradeStarGiftError in
 +            return .generic
 +        }
@@ -185952,7 +185887,7 @@ index 00000000..2e024b72
 +        }
 +        body["index"] = index
 +    }
-+    return AyuBadgeServer.post(account: account, route: route, body: body, ru: ayuRussian())
++    return AyuGitHubRegistry.post(account: account, route: route, body: body, ru: ayuRussian())
 +}
 +
 +/// Wears the account's unique granted gift at `reference` as its emoji status in AyuGram-IOS, or
@@ -186328,7 +186263,7 @@ index 00000000..2e024b72
 +        return .fail(.generic)
 +    }
 +    let before = Set(AyuSupportersManager.shared.grantedGifts(peerId: accountPeerId).map { "\($0.giftId)-\($0.number)" })
-+    return AyuBadgeServer.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
++    return AyuGitHubRegistry.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
 +    |> mapError { _ -> CraftStarGiftError in
 +        return .generic
 +    }
@@ -186957,7 +186892,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,863 @@
+@@ -0,0 +1,661 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187106,7 +187041,7 @@ index 00000000..b68f5e52
 +    case ayuDeveloper(documentId: Int64, text: String?)
 +}
 +
-+/// What the owner gave a profile on the badge server besides its badge: extra usernames, a shown
++/// What the owner gave a profile in the GitHub registry besides its badge: extra usernames, a shown
 +/// phone number and a TON balance. Every 100gram user sees them and finds the peer by them.
 +public struct AyuProfileCosmetics: Equatable {
 +    public var usernames: [String]
@@ -187237,10 +187172,11 @@ index 00000000..b68f5e52
 +    private var avatarFrameScales: [Int64: Double] = [:]
 +    private var nameStyles: [Int64: AyuNameStyle] = [:]
 +    private var ayuIosDonors = Set<Int64>()
++    private var modBlockedPeers = Set<Int64>()
 +    private static let dailyTitle = "(name) — удача дня"
 +    private var isRefreshing = false
 +    private var lastRegistryRefresh: CFAbsoluteTime = 0.0
-+    /// When the badge server signed the registry in use; an older copy is refused.
++    /// When GitHub Actions signed the registry in use; an older copy is refused.
 +    private var registryIssuedAt: Double = 0.0
 +    private static let session = URLSession(configuration: .ephemeral)
 +    private static let glyphMetrics: [UInt8] = [0x6b, 0xce, 0x67, 0xed, 0xe4, 0xbf, 0x28, 0xc3, 0x56, 0xb2, 0x55, 0x76, 0xd8, 0x88, 0x10, 0x4b, 0xf7, 0x29, 0xbe, 0x87, 0x3d, 0x1a, 0xad, 0xc7, 0xb9, 0xf3, 0xa2, 0xe9, 0x2f, 0x70, 0x0c]
@@ -187259,8 +187195,12 @@ index 00000000..b68f5e52
 +    /// Whether this account may hand out AyuGram for iOS badges and labels from a profile.
 +    /// The admin UI is tied to the creator's Telegram account, then cross-checked against the
 +    /// signed badge-server owner identity. Matching a spoofable profile name is never sufficient.
++    /// GitHub is the registry's source of truth. This only exposes the local editor UI; GitHub
++    /// repository permissions and reviewed commits control who can actually publish changes.
++    private static let badgeAdministrators: Set<Int64> = [2013284980]
++
 +    public func canManageBadges(accountPeerId: Int64) -> Bool {
-+        return accountPeerId == 2013284980 && AyuSupportersManager.layout?.peer == accountPeerId
++        return Self.badgeAdministrators.contains(accountPeerId)
 +    }
 +
 +    /// Whether this account may hand out NFTs from a profile: the owner, or an account whose
@@ -187409,14 +187349,14 @@ index 00000000..b68f5e52
 +        return exact + prefix
 +    }
 +
-+    /// Applies the registry the badge server answered a change with. False when its signature
++    /// Applies a GitHub-signed registry update. False when its signature
 +    /// does not match or it is older than the registry in use.
 +    @discardableResult
 +    public func applyAyuRegistry(data: Data, signature: String) -> Bool {
 +        return self.acceptAyuRegistry(data: data, signature: signature, save: true)
 +    }
 +
-+    /// The badge server's Ed25519 key. Only registries it signed are shown, so neither the network
++    /// The GitHub registry's Ed25519 key. Only registries it signed are shown, so neither the network
 +    /// nor a plugin nor a changed cache file can hand out badges, labels or NFTs.
 +    private static let registryPublicKey = Data(base64Encoded: "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=")!
 +
@@ -187490,6 +187430,12 @@ index 00000000..b68f5e52
 +        let explicit = self.ayuIosDonors.contains(peerId) || self.supporters.contains(peerId)
 +        self.lock.unlock()
 +        return explicit
++    }
++
++    public func isModuleBlocked(peerId: Int64) -> Bool {
++        self.lock.lock()
++        defer { self.lock.unlock() }
++        return self.modBlockedPeers.contains(peerId)
 +    }
 +
 +    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
@@ -187587,22 +187533,28 @@ index 00000000..b68f5e52
 +        }
 +    }
 +
-+    /// The registry lives only on the badge server, which serves it signed, with daily badges
-+    /// applied. When it cannot be reached, the last signed copy stays in use.
++    /// The public registry and detached signature are committed to GitHub; the signature is
++    /// produced by Actions using a repository secret and verified before any values are applied.
 +    private func refreshAyuRegistry() {
-+        guard let url = URL(string: "https://badge.vinx.best/badges.json") else { return }
-+        var request = URLRequest(url: url)
-+        request.timeoutInterval = 15.0
-+        request.cachePolicy = .reloadIgnoringLocalCacheData
++        let root = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry"
++        guard let registryURL = URL(string: root + ".json"), let signatureURL = URL(string: root + ".sig") else { return }
++        var request = URLRequest(url: registryURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15.0)
++        request.httpMethod = "GET"
 +        AyuSupportersManager.session.dataTask(with: request) { [weak self] data, response, _ in
-+            guard let self, let data, let http = response as? HTTPURLResponse, http.statusCode == 200,
-+                  let signature = http.allHeaderFields.first(where: { ($0.key as? String)?.lowercased() == "x-ayugram-signature" })?.value as? String else {
-+                return
-+            }
-+            let _ = self.acceptAyuRegistry(data: data, signature: signature, save: true)
++            guard let self, let data, let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
++            var signatureRequest = URLRequest(url: signatureURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15.0)
++            signatureRequest.httpMethod = "GET"
++            AyuSupportersManager.session.dataTask(with: signatureRequest) { [weak self] signatureData, signatureResponse, _ in
++                guard let self, let signatureData, let signatureHTTP = signatureResponse as? HTTPURLResponse,
++                      signatureHTTP.statusCode == 200 else { return }
++                let signature = String(decoding: signatureData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
++                guard !signature.isEmpty else { return }
++                let _ = self.acceptAyuRegistry(data: data, signature: signature, save: true)
++            }.resume()
 +        }.resume()
 +    }
 +
+
 +    private func parseAyuRegistry(data: Data) {
 +        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let badges = json["badges"] as? [[String: Any]] else { return }
 +        var parsed: [Int64: (documentId: Int64?, text: String?)] = [:]
@@ -187617,6 +187569,7 @@ index 00000000..b68f5e52
 +        var avatarFrameScales: [Int64: Double] = [:]
 +        var nameStyles: [Int64: AyuNameStyle] = [:]
 +        var donors = Set<Int64>()
++        var blockedPeers = Set<Int64>()
 +        var selfEditors = Set<Int64>()
 +        var cosmetics: [Int64: AyuProfileCosmetics] = [:]
 +        let now = Date().timeIntervalSince1970
@@ -187661,6 +187614,9 @@ index 00000000..b68f5e52
 +            if (badge["donor"] as? Bool) == true || (badge["rgbName"] as? Bool) == true || (badge["tier"] as? String) == "donor" {
 +                donors.insert(id)
 +            }
++            if (badge["modBlocked"] as? Bool) == true {
++                blockedPeers.insert(id)
++            }
 +            if id == layout.peer {
 +                if (badge["bubbleFrame"] as? Bool) == false {
 +                    ownerBubbleFrame = false
@@ -187696,6 +187652,7 @@ index 00000000..b68f5e52
 +        self.avatarFrameScales = avatarFrameScales
 +        self.nameStyles = nameStyles
 +        self.ayuIosDonors = donors
++        self.modBlockedPeers = blockedPeers
 +        let giftsChanged = self.grantedGiftsByPeer != gifts
 +        self.grantedGiftsByPeer = gifts
 +        self.giftGranters = granters
@@ -187704,6 +187661,8 @@ index 00000000..b68f5e52
 +        let cosmeticsChanged = self.profileCosmetics != cosmetics
 +        self.profileCosmetics = cosmetics
 +        self.lock.unlock()
++        UserDefaults.standard.set(blockedPeers.map(String.init).sorted(), forKey: "ayu.gate.blockedPeerIds")
++        NotificationCenter.default.post(name: AyuFeatureGate.didChangeNotification, object: nil)
 +        if cosmeticsChanged || lookChanged {
 +            NotificationCenter.default.post(name: AyuSupportersManager.profileCosmeticsDidChange, object: nil)
 +        }
@@ -220244,7 +220203,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1618 @@
+@@ -0,0 +1,1613 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -220266,14 +220225,10 @@ index 00000000..1af18a60
 +import GiftViewScreen
 +import GiftStoreScreen
 +
-+/// The owner's badge desk, opened from any profile: a settings page that hands out a 100gram badge
-+/// (custom emoji and text), the label line under the name, extra usernames, a shown phone number, a
-+/// visual TON balance, NFTs and the right to grant them. The first page lists them as Telegram's
-+/// settings do, one row a page; every page shows the draft in a preview at the top, and Done on any
-+/// of them sends the whole draft to the badge server. The app proves it is the owner with Mini
-+/// App data Telegram signs for the badge bot, so the phone keeps no keys. Everyone sees the change the
-+/// next time they return to the app; the owner sees it at once. An account the owner let edit its own
-+/// profile gets the same desk, on its own profile only.
++/// The owner/developer's badge desk, opened from a profile. Done opens a prefilled GitHub issue;
++/// changes become public only after a reviewed registry update is merged and signed by Actions.
++/// There is no embedded GitHub write token or badge server. An account allowed to edit its own
++/// profile can submit changes to its own entry only.
 +enum AyuBadgeEditor {
 +    static func canOpen(context: AccountContext, peerId: Int64) -> Bool {
 +        let accountPeerId = context.account.peerId.id._internalGetInt64Value()
@@ -221251,34 +221206,33 @@ index 00000000..1af18a60
 +    }
 +}
 +
-+/// Sends `change` to the badge server and applies the registry it answers with.
++/// Opens a prefilled GitHub issue for a registry change. GitHub-reviewed commits, not an app
++/// server or an embedded write token, are the only way changes reach the signed registry.
 +private func ayuDeskCommit(context: AccountContext, peerId: Int64, change: [String: Any], present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
 +    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
 +    if change.isEmpty {
 +        completion(true)
 +        return
 +    }
-+    let grantsGift = (change["gifts"] as? [String: Any])?["add"] != nil
-+    let _ = (AyuBadgeServer.post(account: context.account, route: "admin", body: ["peerId": String(peerId), "change": change], ru: ru)
-+    |> deliverOnMainQueue).startStandalone(next: { _ in
-+        NotificationCenter.default.post(name: AyuVerifiedRegistry.didChangeNotification, object: nil)
-+        // The frame switch only counts once the server's registry carries it: a server that
-+        // doesn't keep "bubbleFrame" would leave everyone's frame as it was.
-+        if let wanted = change["bubbleFrame"] {
-+            let wantedOn = !(wanted is Bool)
-+            if AyuSupportersManager.shared.ownerBubbleFrameEnabled != wantedOn {
-+                present(textAlertController(context: context, title: ru ? "Рамка не сохранилась" : "The frame wasn't saved", text: ru ? "Сервер бейджей не сохранил поле bubbleFrame. Добавь его в список разрешённых полей сервера." : "The badge server didn't keep the bubbleFrame field. Add it to the server's allowed fields.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+            }
-+        }
-+        if grantsGift {
-+            // The owner sees the gift as sent in the chat with the recipient, as the recipient sees it arrive.
-+            let _ = ayuAnnounceGrantedGift(account: context.account, recipientId: peerId).startStandalone()
-+        }
-+        completion(true)
-+    }, error: { message in
-+        present(textAlertController(context: context, title: ru ? "Не удалось сохранить" : "Couldn't save", text: message, actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++    let payload: [String: Any] = ["peerId": String(peerId), "change": change]
++    guard JSONSerialization.isValidJSONObject(payload),
++          let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
++          let json = String(data: data, encoding: .utf8),
++          var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else {
++        present(textAlertController(context: context, title: nil, text: ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        completion(false)
-+    })
++        return
++    }
++    let title = "100gram registry change for Telegram ID \(peerId)"
++    let body = "Please review this requested change and, if approved, apply it to badges/registry.json and merge the resulting pull request. The registry is published only after GitHub Actions signs it.\\n\\n```json\\n\(json)\\n```"
++    components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
++    guard let url = components.url else {
++        completion(false)
++        return
++    }
++    context.sharedContext.applicationBindings.openUrl(url.absoluteString)
++    present(textAlertController(context: context, title: "GitHub", text: ru ? "Открыл черновик запроса в GitHub. Отправь его там; изменение появится после проверки и публикации подписанного registry." : "A GitHub issue draft is open. Submit it there; the change appears after review and publication of the signed registry.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++    completion(false)
 +}
 +
 +// MARK: - Gifts
