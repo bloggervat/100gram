@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs 100gram Desktop on any Linux with one command; it finds out the distribution itself:
-#   curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/neosay-dev/AyuGram/main/desktop/install.sh | bash
 #
 #   Arch, Manjaro, EndeavourOS, CachyOS, Garuda, Artix  -> the build made on Arch, into ~/.local
 #   Debian, Ubuntu, Mint, Pop!_OS, Zorin, elementary... -> the .deb, through apt (needs sudo)
@@ -15,11 +15,11 @@
 # Run from an unpacked release archive (./install.sh), it installs that very build into ~/.local.
 set -euo pipefail
 
-repo="neosay-dev/VoidGram"
+repo="neosay-dev/AyuGram"
 here="$PWD"
 [ -n "${BASH_SOURCE[0]:-}" ] && here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 prefix="${PREFIX:-$HOME/.local}"
-app_id="com.voidgram.desktop"
+app_id="com.ayugram.desktop"
 apps="$prefix/share/applications"
 
 uninstall=0
@@ -73,21 +73,21 @@ remove_local() {
   for dir in $(printf '%s' "${XDG_DATA_DIRS:-}" | tr ':' ' '); do
     case "$dir" in "$HOME"/*) rm -f "$dir/applications/$app_id.desktop"; find "$dir/icons" -name "$app_id.*" -delete 2>/dev/null || true;; esac
   done
-  rm -f "$prefix/bin/VoidGram" "$apps/$app_id.desktop" "$prefix/share/dbus-1/services/$app_id.service" \
+  rm -f "$prefix/bin/AyuGram" "$apps/$app_id.desktop" "$prefix/share/dbus-1/services/$app_id.service" \
     "$prefix/share/metainfo/$app_id.metainfo.xml"
   find "$prefix/share/icons" -name "$app_id.*" -delete 2>/dev/null || true
   refresh
 }
 
 if [ "$uninstall" = 1 ]; then
-  if command -v dpkg-query >/dev/null && dpkg-query -W -f='${Status}' voidgram 2>/dev/null | grep -q "ok installed"; then
-    say "Removing the voidgram package (apt)..."
-    as_root apt-get remove -y voidgram
-  elif command -v rpm >/dev/null && rpm -q voidgram >/dev/null 2>&1; then
-    say "Removing the voidgram package..."
-    if command -v dnf >/dev/null; then as_root dnf remove -y voidgram
-    elif command -v zypper >/dev/null; then as_root zypper --non-interactive remove voidgram
-    else as_root rpm -e voidgram; fi
+  if command -v dpkg-query >/dev/null && dpkg-query -W -f='${Status}' ayugram 2>/dev/null | grep -q "ok installed"; then
+    say "Removing the ayugram package (apt)..."
+    as_root apt-get remove -y ayugram
+  elif command -v rpm >/dev/null && rpm -q ayugram >/dev/null 2>&1; then
+    say "Removing the ayugram package..."
+    if command -v dnf >/dev/null; then as_root dnf remove -y ayugram
+    elif command -v zypper >/dev/null; then as_root zypper --non-interactive remove ayugram
+    else as_root rpm -e ayugram; fi
   fi
   remove_local
   echo "100gram removed. Your chats and settings stay in ~/.local/share/AyuGramDesktop."
@@ -130,8 +130,8 @@ download() {
 install_package() {
   local asset file
   case "$family" in
-    debian) asset="voidgram-desktop-x86_64.deb";;
-    *) asset="voidgram-desktop-x86_64.rpm";;
+    debian) asset="ayugram-desktop-x86_64.deb";;
+    *) asset="ayugram-desktop-x86_64.rpm";;
   esac
   find_release "$asset"
   tmp="$(mktemp -d)"
@@ -158,7 +158,7 @@ install_package() {
       as_root zypper --non-interactive install --allow-unsigned-rpm "$file";;
   esac
   # A copy from an earlier ~/.local install would shadow the package in the menu.
-  [ -x "$prefix/bin/VoidGram" ] && remove_local
+  [ -x "$prefix/bin/AyuGram" ] && remove_local
   echo "100gram is installed: look for it in the application menu, or run 100gram"
 }
 
@@ -166,35 +166,35 @@ install_package() {
 
 install_local() {
   local src="$here"
-  if [ ! -x "$src/bin/VoidGram" ]; then
-    local asset="voidgram-desktop-linux-generic-x86_64.tar.zst"
-    [ "$family" = "arch" ] && asset="voidgram-desktop-linux-x86_64.tar.zst"
+  if [ ! -x "$src/bin/AyuGram" ]; then
+    local asset="ayugram-desktop-linux-generic-x86_64.tar.zst"
+    [ "$family" = "arch" ] && asset="ayugram-desktop-linux-x86_64.tar.zst"
     need tar "Install tar with your package manager."
     need zstd "Install zstd with your package manager (for example: sudo pacman -S zstd)."
     find_release "$asset"
     tmp="$(mktemp -d)"
-    download "$asset" "$tmp/voidgram.tar.zst"
+    download "$asset" "$tmp/ayugram.tar.zst"
     mkdir -p "$tmp/unpacked"
-    tar --zstd -xf "$tmp/voidgram.tar.zst" -C "$tmp/unpacked"
+    tar --zstd -xf "$tmp/ayugram.tar.zst" -C "$tmp/unpacked"
     src="$tmp/unpacked"
   fi
-  [ -x "$src/bin/VoidGram" ] || fail "The archive has no bin/VoidGram."
+  [ -x "$src/bin/AyuGram" ] || fail "The archive has no bin/AyuGram."
 
   mkdir -p "$prefix"
   cp -a "$src/share" "$prefix/"
   # Replaced by a rename, so it also works while 100gram is running.
   mkdir -p "$prefix/bin"
-  cp -a "$src/bin/VoidGram" "$prefix/bin/VoidGram.new"
-  mv -f "$prefix/bin/VoidGram.new" "$prefix/bin/VoidGram"
+  cp -a "$src/bin/AyuGram" "$prefix/bin/AyuGram.new"
+  mv -f "$prefix/bin/AyuGram.new" "$prefix/bin/AyuGram"
 
   # The menu entry points at the installed program by its full path, so it starts from any launcher
   # whether or not ~/.local/bin is on PATH. StartupWMClass is the window's app id: the shell groups
   # the window under this entry and shows its name and icon.
   local desktop="$apps/$app_id.desktop"
   sed -i \
-    -e "s|^TryExec=.*|TryExec=$prefix/bin/VoidGram|" \
-    -e "s|^Exec=env DESKTOPINTEGRATION=1 VoidGram|Exec=env DESKTOPINTEGRATION=1 $prefix/bin/VoidGram|" \
-    -e "s|^Exec=VoidGram -quit|Exec=$prefix/bin/VoidGram -quit|" \
+    -e "s|^TryExec=.*|TryExec=$prefix/bin/AyuGram|" \
+    -e "s|^Exec=env DESKTOPINTEGRATION=1 AyuGram|Exec=env DESKTOPINTEGRATION=1 $prefix/bin/AyuGram|" \
+    -e "s|^Exec=AyuGram -quit|Exec=$prefix/bin/AyuGram -quit|" \
     -e "/^DBusActivatable=/d" \
     "$desktop"
   # Launchers that read only XDG_DATA_DIRS (Hyprland setups: hyprlauncher, walker, fuzzel, ...) do
@@ -209,11 +209,11 @@ install_local() {
     esac
   done
   if [ -f "$prefix/share/dbus-1/services/$app_id.service" ]; then
-    sed -i "s|^Exec=.*|Exec=$prefix/bin/VoidGram|" "$prefix/share/dbus-1/services/$app_id.service"
+    sed -i "s|^Exec=.*|Exec=$prefix/bin/AyuGram|" "$prefix/share/dbus-1/services/$app_id.service"
   fi
   refresh
 
-  echo "100gram is installed: look for it in the application menu, or run $prefix/bin/VoidGram"
+  echo "100gram is installed: look for it in the application menu, or run $prefix/bin/AyuGram"
   case ":$PATH:" in *":$prefix/bin:"*) ;; *) echo "(add $prefix/bin to PATH to start it as just '100gram')";; esac
   if [ "$family" = "arch" ]; then
     echo "Built on current Arch: if it fails with a missing library (libssl.so...), run: sudo pacman -Syu"
@@ -223,7 +223,7 @@ install_local() {
 case "$family" in arch) label="Arch family";; debian) label="Debian / Ubuntu family";; fedora) label="Fedora / RHEL family";; suse) label="openSUSE";; *) label="other Linux (generic build)";; esac
 say "Distribution: $label"
 
-if [ -x "$here/bin/VoidGram" ] || [ "$local_only" = 1 ] || [ "$family" = "arch" ] || [ "$family" = "generic" ]; then
+if [ -x "$here/bin/AyuGram" ] || [ "$local_only" = 1 ] || [ "$family" = "arch" ] || [ "$family" = "generic" ]; then
   install_local
 else
   install_package

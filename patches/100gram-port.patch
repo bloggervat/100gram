@@ -149,7 +149,7 @@ index 1ac8279b..fa6518ed 100644
              <key>CFBundleURLSchemes</key>
              <array>
                  <string>telegram</string>
-+                <string>voidgram</string>
++                <string>ayugram</string>
              </array>
          </dict>
          <dict>
@@ -156826,7 +156826,7 @@ new file mode 100644
 index 00000000..814bde09
 --- /dev/null
 +++ b/submodules/Camera/CameraNeo/Sources/AyuRoundVideoMask.swift
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,146 @@
 +import Foundation
 +import UIKit
 +import CoreImage
@@ -156862,7 +156862,7 @@ index 00000000..814bde09
 +    }
 +
 +    private var needsFaces: Bool {
-+        return ["pixelatedFace", "blurredFace", "emojiFace"].contains(self.mask)
++        return ["pixelatedFace", "blurredFace", "blackSquareFace", "emojiFace"].contains(self.mask)
 +    }
 +
 +    private func updateFaces(_ buffer: CVPixelBuffer) {
@@ -156901,7 +156901,7 @@ index 00000000..814bde09
 +        let source = CIImage(cvPixelBuffer: input)
 +        var image = source
 +        switch self.mask {
-+        case "pixelatedFace", "blurredFace", "emojiFace":
++        case "pixelatedFace", "blurredFace", "blackSquareFace", "emojiFace":
 +            for face in self.faces {
 +                let region = face.intersection(source.extent)
 +                guard !region.isEmpty else { continue }
@@ -156910,6 +156910,11 @@ index 00000000..814bde09
 +                    covered = source.applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: max(8.0, region.width / 12.0), kCIInputCenterKey: CIVector(x: region.midX, y: region.midY)]).cropped(to: region)
 +                } else if self.mask == "blurredFace" {
 +                    covered = source.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(10.0, region.width / 10.0)]).cropped(to: region)
++                } else if self.mask == "blackSquareFace" {
++                    // Use an opaque, axis-aligned square: no face detail can leak through.
++                    let side = max(region.width, region.height)
++                    let square = CGRect(x: region.midX - side / 2.0, y: region.midY - side / 2.0, width: side, height: side).intersection(source.extent)
++                    covered = CIImage(color: CIColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1.0)).cropped(to: square)
 +                } else if let overlay = self.emojiOverlay(size: max(region.width, region.height).rounded()) {
 +                    covered = overlay.transformed(by: CGAffineTransform(translationX: region.midX - overlay.extent.width / 2.0, y: region.midY - overlay.extent.height / 2.0))
 +                } else {
@@ -160073,7 +160078,7 @@ index 00000000..f241b09d
 +    }
 +
 +    private static let memory = NSCache<NSString, Decoded>()
-+    private static let queue = DispatchQueue(label: "voidgram.avatarFrames", qos: .userInitiated)
++    private static let queue = DispatchQueue(label: "ayugram.avatarFrames", qos: .userInitiated)
 +
 +    private static func isValid(id: String) -> Bool {
 +        return !id.isEmpty && id.count <= 40 && id.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "_" || $0 == "-") }
@@ -160140,7 +160145,7 @@ index 00000000..f241b09d
 +                }
 +            }
 +        }
-+        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("voidgram-avatar-frames", isDirectory: true)
++        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("ayugram-avatar-frames", isDirectory: true)
 +        let file = directory.appendingPathComponent(id + ".png")
 +        queue.async {
 +            // A day-old copy is fetched again, so a frame redrawn on the server reaches everyone;
@@ -160951,7 +160956,7 @@ index 00000000..95219cc3
 +import Foundation
 +
 +/// AyuFeatureGate as seen by the interface layer (the gate itself lives in TelegramCore under
-+/// the same key). Until `voidgram://unlock` is opened, the restricted extras read as off.
++/// the same key). Until `ayugram://unlock` is opened, the restricted extras read as off.
 +public enum AyuFeatureGateUI {
 +    public static var isUnlocked: Bool {
 +        return UserDefaults.standard.bool(forKey: "ayu.gate.unlocked")
@@ -161745,13 +161750,14 @@ index 00000000..77d642ca
 +    // MARK: Video message masks
 +
 +    public enum Mask: String, CaseIterable {
-+        case none, pixelatedFace, blurredFace, emojiFace, comic, noir, thermal, sketch
++        case none, pixelatedFace, blurredFace, blackSquareFace, emojiFace, comic, noir, thermal, sketch
 +
 +        public func title(_ ru: Bool) -> String {
 +            switch self {
 +            case .none: return ru ? "Без маски" : "No mask"
 +            case .pixelatedFace: return ru ? "Пиксели на лице" : "Pixelated face"
 +            case .blurredFace: return ru ? "Размытое лицо" : "Blurred face"
++            case .blackSquareFace: return ru ? "Чёрный квадрат на лице" : "Black square over face"
 +            case .emojiFace: return ru ? "Эмодзи вместо лица" : "Emoji face"
 +            case .comic: return ru ? "Комикс" : "Comic"
 +            case .noir: return ru ? "Нуар" : "Noir"
@@ -162389,13 +162395,13 @@ index 00000000..a6b18470
 +    public enum SnowShape: String, CaseIterable {
 +        case dots
 +        case flakes
-+        case voidgram
++        case gramMark
 +
 +        public func title(_ russian: Bool) -> String {
 +            switch self {
 +            case .dots: return russian ? "Точки" : "Dots"
 +            case .flakes: return russian ? "Снежинки" : "Snowflakes"
-+            case .voidgram: return russian ? "Знак 100gram" : "100gram mark"
++            case .gramMark: return russian ? "Знак 100gram" : "100gram mark"
 +            }
 +        }
 +    }
@@ -162710,8 +162716,8 @@ index 00000000..a6b18470
 +        switch effect {
 +        case .snow where AyuOverlayEffects.snowShape == .flakes:
 +            return AyuOverlayEffects.snowflakeImage(color: color ?? .white)
-+        case .snow where AyuOverlayEffects.snowShape == .voidgram:
-+            return AyuOverlayEffects.voidGramMarkImage(color: color ?? .white)
++        case .snow where AyuOverlayEffects.snowShape == .gramMark:
++            return AyuOverlayEffects.gram100MarkImage(color: color ?? .white)
 +        case .snow:
 +            let size = CGSize(width: 10.0, height: 10.0)
 +            let dotColor = color ?? .white
@@ -162769,7 +162775,7 @@ index 00000000..a6b18470
 +    }
 +
 +    /// The 100gram mark (two blades and the core between them), 66 × 54.
-+    fileprivate static func voidGramMarkImage(color: UIColor) -> UIImage {
++    fileprivate static func gram100MarkImage(color: UIColor) -> UIImage {
 +        let size = CGSize(width: 66.0, height: 54.0)
 +        // The mark's outline in its drawing units (assets/branding/100gram/mark.py), 646 × 519.
 +        let left: [CGPoint] = [CGPoint(x: 296.6, y: 0.0), CGPoint(x: 296.6, y: 298.5), CGPoint(x: 171.1, y: 519.0), CGPoint(x: 0.0, y: 519.0)]
@@ -171453,7 +171459,7 @@ index 00000000..d839d3f7
 +            .header(6, 70, AyuStrings.links.text(ru)),
 +            link(6, .channel, AyuStrings.channel.text(ru), "@bedrockarzrp"),
 +            link(6, .sourceCode, AyuStrings.sourceCode.text(ru), "GitHub"),
-+            // link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@voidgram_offic"),
++            // link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@ayugram_offic"),
 +        ]
 +        // Hidden until unlocked by five taps on the version (and a relaunch).
 +        if AyuDeveloperSettings.unlockedAtLaunch {
@@ -185078,11 +185084,11 @@ index 00000000..3d0dc90b
 +import CryptoKit
 +
 +/// Ghost Mode, message history, Local Premium and code plugins stay off and out of the settings
-+/// until `voidgram://unlock?k=<code>` is opened once. The unlock persists until reinstall.
++/// until `ayugram://unlock?k=<code>` is opened once. The unlock persists until reinstall.
 +public enum AyuFeatureGate {
 +    public static let unlockedKey = "ayu.gate.unlocked"
 +    public static let didChangeNotification = Notification.Name("AyuFeatureGateDidChange")
-+    public static let scheme = "voidgram"
++    public static let scheme = "ayugram"
 +
 +    private static let codeHash = "200e1491aa18933e5c881537784c2de1052965d31b7d5664d51c4e266b88ea1d"
 +
@@ -185091,14 +185097,14 @@ index 00000000..3d0dc90b
 +    }
 +
 +    public static func unlock(code: String) -> Bool {
-+        let hash = SHA256.hash(data: Data(("voidgram:" + code).utf8)).map { String(format: "%02x", $0) }.joined()
++        let hash = SHA256.hash(data: Data(("ayugram:" + code).utf8)).map { String(format: "%02x", $0) }.joined()
 +        guard hash == codeHash else { return false }
 +        UserDefaults.standard.set(true, forKey: unlockedKey)
 +        NotificationCenter.default.post(name: didChangeNotification, object: nil)
 +        return true
 +    }
 +
-+    /// `voidgram://unlock?k=…`: nil for any other URL, otherwise whether the code was right.
++    /// `ayugram://unlock?k=…`: nil for any other URL, otherwise whether the code was right.
 +    public static func handle(url: URL) -> Bool? {
 +        guard url.scheme?.lowercased() == scheme, url.host?.lowercased() == "unlock" else { return nil }
 +        let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "k" })?.value ?? ""
@@ -187334,7 +187340,7 @@ index 00000000..b68f5e52
 +              let key = try? Curve25519.Signing.PublicKey(rawRepresentation: AyuSupportersManager.registryPublicKey),
 +              key.isValidSignature(signatureData, for: data),
 +              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-+              json["format"] as? String == "voidgram-badges",
++              json["format"] as? String == "ayugram-badges",
 +              let issuedAt = (json["issuedAt"] as? NSNumber)?.doubleValue, issuedAt >= notBefore else {
 +            return nil
 +        }
@@ -187490,7 +187496,7 @@ index 00000000..b68f5e52
 +        request.cachePolicy = .reloadIgnoringLocalCacheData
 +        AyuSupportersManager.session.dataTask(with: request) { [weak self] data, response, _ in
 +            guard let self, let data, let http = response as? HTTPURLResponse, http.statusCode == 200,
-+                  let signature = http.allHeaderFields.first(where: { ($0.key as? String)?.lowercased() == "x-voidgram-signature" })?.value as? String else {
++                  let signature = http.allHeaderFields.first(where: { ($0.key as? String)?.lowercased() == "x-ayugram-signature" })?.value as? String else {
 +                return
 +            }
 +            let _ = self.acceptAyuRegistry(data: data, signature: signature, save: true)
@@ -318248,7 +318254,7 @@ index cf304286..b269787d 100644
              }
          }
          |> deliverOnMainQueue).start(next: { sharedContext, context, authContext in
-+            // voidgram://unlock?k=…: a wrong code is ignored without any reply.
++            // ayugram://unlock?k=…: a wrong code is ignored without any reply.
 +            if let unlocked = AyuFeatureGate.handle(url: url) {
 +                if unlocked {
 +                    let presentationData = sharedContext.currentPresentationData.with { $0 }
@@ -329359,7 +329365,7 @@ index 00000000..f86f9356
 +                completion(.failure(.notVideo))
 +                return
 +            }
-+            let target = FileManager.default.temporaryDirectory.appendingPathComponent("voidgram_video_\(Int64.random(in: 1 ... Int64.max)).mp4")
++            let target = FileManager.default.temporaryDirectory.appendingPathComponent("ayugram_video_\(Int64.random(in: 1 ... Int64.max)).mp4")
 +            do {
 +                try FileManager.default.moveItem(at: location, to: target)
 +                completion(.success(target))
@@ -484309,7 +484315,7 @@ index 00000000..ecb9d2da
 +    UserDefaults.standard.set(false, forKey: AyuFeatureGate.unlockedKey)
 +    check(!gateStore.current.isActive && !gateStore.current.advanced.localPremium && !gateStore.current.appearance.showGhostButton, "Locked gate turns Ghost Mode and Local Premium off")
 +    check(!AyuFeatureGate.unlock(code: "0000000") && !AyuFeatureGate.isUnlocked, "A wrong code keeps the gate locked")
-+    check(AyuFeatureGate.handle(url: URL(string: "https://example.com/unlock?k=0000000")!) == nil && AyuFeatureGate.handle(url: URL(string: "voidgram://unlock?k=0000000")!) == false && !AyuFeatureGate.isUnlocked, "Only a right voidgram:// link unlocks")
++    check(AyuFeatureGate.handle(url: URL(string: "https://example.com/unlock?k=0000000")!) == nil && AyuFeatureGate.handle(url: URL(string: "ayugram://unlock?k=0000000")!) == false && !AyuFeatureGate.isUnlocked, "Only a right ayugram:// link unlocks")
 +    UserDefaults.standard.set(true, forKey: AyuFeatureGate.unlockedKey)
 +    check(gateStore.current.allEnabled && gateStore.current.advanced.localPremium, "Unlocking restores the stored settings")
 +}

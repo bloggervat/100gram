@@ -35,8 +35,8 @@ index b7d5969..54f3466 100644
 +                "-DICON_OUTPUT=${icon_output}"
 +                "-DICONUTIL=${ICONUTIL}"
 +                "-DSIPS=${SIPS}"
-+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/voidgram_mac_icon.cmake"
-+            DEPENDS "${icon_source}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/voidgram_mac_icon.cmake"
++                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ayugram_mac_icon.cmake"
++            DEPENDS "${icon_source}" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ayugram_mac_icon.cmake"
 +            VERBATIM
          )
 -
@@ -88,13 +88,13 @@ index b7d5969..54f3466 100644
  else()
      if (CMAKE_GENERATOR STREQUAL Xcode)
 -        set(bundle_identifier "one.ayugram.AyuGramDesktop$<$<CONFIG:Debug>:Debug>")
-+        set(bundle_identifier "com.voidgram.desktop$<$<CONFIG:Debug>:.debug>")
++        set(bundle_identifier "com.ayugram.desktop$<$<CONFIG:Debug>:.debug>")
      else()
 -        set(bundle_identifier "one.ayugram.AyuGramDesktop")
-+        set(bundle_identifier "com.voidgram.desktop")
++        set(bundle_identifier "com.ayugram.desktop")
      endif()
      set(bundle_entitlements "Telegram.entitlements")
-     set(output_name "VoidGram")
+     set(output_name "AyuGram")
 @@ -2610,9 +2577,6 @@ set_target_properties(Telegram PROPERTIES
      XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER ${bundle_identifier}
      XCODE_ATTRIBUTE_CURRENT_PROJECT_VERSION ${desktop_app_version_string}
@@ -114,7 +114,7 @@ index 7802c5b..a6a06a5 100644
  		};
  		const auto about = main->addAction(
 -			u"About AyuGram"_q,
-+			u"About VoidGram"_q,
++			u"About AyuGram"_q,
  			std::move(callback));
  		about->setMenuRole(QAction::AboutQtRole);
  	}
@@ -123,7 +123,7 @@ index 7802c5b..a6a06a5 100644
  
  void Manager::buildMenu() {
 -	buildAppleMenu(_menuBar->addMenu(u"AyuGram"_q));
-+	buildAppleMenu(_menuBar->addMenu(u"VoidGram"_q));
++	buildAppleMenu(_menuBar->addMenu(u"AyuGram"_q));
  	buildFileMenu(_menuBar->addMenu(u"File"_q));
  	buildEditMenu(_menuBar->addMenu(u"Edit"_q));
  
@@ -136,15 +136,15 @@ index 8d3d2b7..316e894 100644
  	p.setFont(font);
  
 -	p.drawText(titleRect, u"AyuGram"_q, style::al_center);
-+	p.drawText(titleRect, u"VoidGram"_q, style::al_center);
++	p.drawText(titleRect, u"AyuGram"_q, style::al_center);
  
  	auto isGraphite = ([NSColor currentControlTint] == NSGraphiteControlTint);
  	auto buttonSkip = 8;
-diff --git a/Telegram/cmake/voidgram_mac_icon.cmake b/Telegram/cmake/voidgram_mac_icon.cmake
+diff --git a/Telegram/cmake/ayugram_mac_icon.cmake b/Telegram/cmake/ayugram_mac_icon.cmake
 new file mode 100644
 index 0000000..216d9db
 --- /dev/null
-+++ b/Telegram/cmake/voidgram_mac_icon.cmake
++++ b/Telegram/cmake/ayugram_mac_icon.cmake
 @@ -0,0 +1,29 @@
 +set(iconset "${ICON_OUTPUT}.iconset")
 +file(MAKE_DIRECTORY "${iconset}")

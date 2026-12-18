@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
-PACKAGE = "one.voidgram.android"
+PACKAGE = "one.ayugram.android"
 APP_NAME = "100gram"
 
 PATCHES = [
@@ -61,7 +61,7 @@ def main():
     # Easter egg (Settings → 100gram → Other): @natsuk1n_dev's music, shared with iOS.
     raw = source / "TMessagesProj/src/main/res/raw"
     raw.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / "assets/easter/NatsukinMusic.mp3", raw / "voidgram_natsukin_music.mp3")
+    shutil.copy2(ROOT / "assets/easter/NatsukinMusic.mp3", raw / "ayugram_natsukin_music.mp3")
 
     # Application id, version and name. The standalone build adds ".web" to the id.
     version = (ANDROID / "VERSION").read_text().strip()
@@ -96,7 +96,7 @@ def main():
     elif not args.allow_missing_credentials:
         raise SystemExit("TELEGRAM_API_ID and TELEGRAM_API_HASH are required")
     replace_once(build_vars, r"public static boolean CHECK_UPDATES = true;", "public static boolean CHECK_UPDATES = false;")
-    replace_once(build_vars, r'public static String PLAYSTORE_APP_URL = "[^"]*";', 'public static String PLAYSTORE_APP_URL = "https://github.com/neosay-dev/VoidGram/releases/latest";')
+    replace_once(build_vars, r'public static String PLAYSTORE_APP_URL = "[^"]*";', 'public static String PLAYSTORE_APP_URL = "https://github.com/neosay-dev/AyuGram/releases/latest";')
 
     # Google services needs a client entry for every application id; push notifications go through
     # Telegram's Firebase project and do not reach a different id, so they stay off in 100gram.

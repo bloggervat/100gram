@@ -8,4 +8,4 @@
 - **Gifts (NFT)** granted through 100gram show in the profile's gifts tab.
 - **100gram profile**: extra usernames, a phone number, a TON balance and a rating; change your own in your own profile when the owner allows it.
 - **App icons** as in the iOS client; the choice changes the launcher icon.
-- 100gram name, logo and window id `com.voidgram.desktop`, one-command install.
+- 100gram name, logo and window id `com.100gram.desktop`, one-command install.

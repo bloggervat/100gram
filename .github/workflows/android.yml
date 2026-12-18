@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: voidgram-android-${{ github.ref }}
+  group: 100gram-android-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -117,7 +117,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-android
+          name: 100gram-android
           path: out/*.apk
           retention-days: 30
 

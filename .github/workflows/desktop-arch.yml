@@ -67,12 +67,12 @@ jobs:
         run: |
           cp desktop/install.sh "$WORK_DIR/install/install.sh"
           chmod +x "$WORK_DIR/install/install.sh"
-          tar --zstd -cf voidgram-desktop-linux-x86_64.tar.zst -C "$WORK_DIR/install" .
+          tar --zstd -cf 100gram-desktop-linux-x86_64.tar.zst -C "$WORK_DIR/install" .
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: voidgram-desktop-linux-x86_64
-          path: voidgram-desktop-linux-x86_64.tar.zst
+          name: 100gram-desktop-linux-x86_64
+          path: 100gram-desktop-linux-x86_64.tar.zst
           if-no-files-found: error
 
   # A tag desktop-vX.Y.Z publishes a release: the build, the installer and the list of changes since
@@ -90,7 +90,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: voidgram-desktop-linux-x86_64
+          name: 100gram-desktop-linux-x86_64
 
       - name: Write the release notes
         run: bash desktop/changelog.sh "$GITHUB_REF_NAME" > notes.md
@@ -101,5 +101,5 @@ jobs:
         run: |
           cp desktop/install.sh install.sh
           chmod +x install.sh
-          gh release create "$GITHUB_REF_NAME" voidgram-desktop-linux-x86_64.tar.zst install.sh \
+          gh release create "$GITHUB_REF_NAME" 100gram-desktop-linux-x86_64.tar.zst install.sh \
             --title "100gram Desktop ${GITHUB_REF_NAME#desktop-}" --notes-file notes.md

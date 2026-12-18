@@ -25,11 +25,11 @@ on:
         required: false
         default: ''
       linux_run:
-        description: ID of a run with voidgram-desktop-linux-generic (Linux build or repack, optional)
+        description: ID of a run with 100gram-desktop-linux-generic (Linux build or repack, optional)
         required: false
         default: ''
       macos_run:
-        description: ID of a run with voidgram-desktop-macos-universal (macOS build or "from a finished build", optional)
+        description: ID of a run with 100gram-desktop-macos-universal (macOS build or "from a finished build", optional)
         required: false
         default: ''
       android_run:
@@ -58,35 +58,35 @@ jobs:
         with:
           run-id: ${{ inputs.windows_run }}
           github-token: ${{ github.token }}
-          name: voidgram-desktop-windows-x64
+          name: 100gram-desktop-windows-x64
           path: artifact/windows
       - if: inputs.arch_run != ''
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.arch_run }}
           github-token: ${{ github.token }}
-          name: voidgram-desktop-linux-x86_64
+          name: 100gram-desktop-linux-x86_64
           path: artifact/arch
       - if: inputs.linux_run != ''
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.linux_run }}
           github-token: ${{ github.token }}
-          name: voidgram-desktop-linux-generic
+          name: 100gram-desktop-linux-generic
           path: artifact/linux
       - if: inputs.macos_run != ''
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.macos_run }}
           github-token: ${{ github.token }}
-          name: voidgram-desktop-macos-universal
+          name: 100gram-desktop-macos-universal
           path: artifact/macos
       - if: inputs.android_run != ''
         uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.android_run }}
           github-token: ${{ github.token }}
-          name: voidgram-android
+          name: 100gram-android
           path: artifact/android
       - name: Publish
         env:
