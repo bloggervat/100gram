@@ -162332,7 +162332,7 @@ new file mode 100644
 index 00000000..a6b18470
 --- /dev/null
 +++ b/submodules/Display/Source/AyuOverlayEffects.swift
-@@ -0,0 +1,634 @@
+@@ -0,0 +1,643 @@
 +import Foundation
 +import UIKit
 +import CoreMotion
@@ -162401,7 +162401,11 @@ index 00000000..a6b18470
 +        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification, UIApplication.didBecomeActiveNotification] {
 +            self.observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main, using: { [weak self] _ in
 +                self?.relayout()
-+                self?.startTiltUpdates()
++                if AyuOverlayEffects.effect == .snow && !UIAccessibility.isReduceMotionEnabled {
++                    self?.startTiltUpdates()
++                } else {
++                    self?.motionManager.stopDeviceMotionUpdates()
++                }
 +            }))
 +        }
 +        self.observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main, using: { [weak self] _ in
@@ -162450,6 +162454,11 @@ index 00000000..a6b18470
 +
 +    /// The user's own effect, kept apart from plugin overlays.
 +    public func applySettings() {
++        if AyuOverlayEffects.effect == .snow && !UIAccessibility.isReduceMotionEnabled {
++            self.startTiltUpdates()
++        } else {
++            self.motionManager.stopDeviceMotionUpdates()
++        }
 +        if AyuOverlayEffects.effect == .none {
 +            self.removeParticles(id: "ayu.settings")
 +        } else {
@@ -162467,12 +162476,12 @@ index 00000000..a6b18470
 +            container.addSubview(self.rootView)
 +        }
 +        container.bringSubviewToFront(self.rootView)
-+        self.startTiltUpdates()
 +        self.applySettings()
 +    }
 +
 +    private func startTiltUpdates() {
-+        guard !self.motionManager.isDeviceMotionActive, self.motionManager.isDeviceMotionAvailable else { return }
++        guard AyuOverlayEffects.effect == .snow, !UIAccessibility.isReduceMotionEnabled,
++              !self.motionManager.isDeviceMotionActive, self.motionManager.isDeviceMotionAvailable else { return }
 +        self.motionManager.deviceMotionUpdateInterval = 0.1
 +        self.motionManager.startDeviceMotionUpdates(to: .main, withHandler: { [weak self] motion, _ in
 +            guard let self, let gravity = motion?.gravity else { return }
@@ -167623,7 +167632,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,388 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167889,7 +167898,7 @@ index 00000000..6f5b5b4c
 +
 +    @objc private func colorPressed(_ button: UIButton) {
 +        let peerId = self.context.account.peerId.id._internalGetInt64Value()
-+        if ayuNameColors[button.tag] != nil && !AyuSupportersManager.shared.isSupporter(peerId: peerId) {
++        if ayuNameColors[button.tag] != nil && !AyuSupportersManager.shared.canUseRGBName(peerId: peerId) {
 +            self.show(self.ru ? "Цветной ник доступен донатерам 100gram." : "RGB name colours are available to 100gram donors.")
 +            return
 +        }
@@ -167898,7 +167907,17 @@ index 00000000..6f5b5b4c
 +    }
 +
 +    @objc private func glowModeChanged() {
-+        self.nameGlowMode = max(0, self.glowModeControl.selectedSegmentIndex)
++        let requestedMode = max(0, self.glowModeControl.selectedSegmentIndex)
++        let peerId = self.context.account.peerId.id._internalGetInt64Value()
++        guard requestedMode == 0 || AyuSupportersManager.shared.canUseRGBName(peerId: peerId) else {
++            self.glowModeControl.selectedSegmentIndex = 0
++            self.show(self.ru ? "Переливающаяся подсветка доступна донатерам 100gram." : "Animated name glow is available to 100gram donors.")
++            self.nameGlowMode = 0
++            self.nameGlow = false
++            self.updatePreview()
++            return
++        }
++        self.nameGlowMode = requestedMode
 +        self.nameGlow = self.nameGlowMode != 0
 +        self.updatePreview()
 +    }
@@ -186938,7 +186957,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,847 @@
+@@ -0,0 +1,863 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187217,6 +187236,7 @@ index 00000000..b68f5e52
 +    /// How large each sponsor draws their frame ("frameScale"), and how they style their name.
 +    private var avatarFrameScales: [Int64: Double] = [:]
 +    private var nameStyles: [Int64: AyuNameStyle] = [:]
++    private var ayuIosDonors = Set<Int64>()
 +    private static let dailyTitle = "(name) — удача дня"
 +    private var isRefreshing = false
 +    private var lastRegistryRefresh: CFAbsoluteTime = 0.0
@@ -187299,7 +187319,7 @@ index 00000000..b68f5e52
 +    public func nameStyle(peerId: Int64) -> AyuNameStyle? {
 +        // The subject's donor entitlement controls whether their RGB style is applied. The current
 +        // viewer's account is deliberately not consulted, so every 100gram user sees the same name.
-+        let donor = self.isSupporter(peerId: peerId)
++        let donor = self.canUseRGBName(peerId: peerId)
 +        guard AyuFeatureGate.isUnlocked, donor || self.canChooseAvatarFrame(peerId: peerId) else {
 +            return nil
 +        }
@@ -187463,6 +187483,15 @@ index 00000000..b68f5e52
 +        return self.badge(peerId: peerId) != nil
 +    }
 +
++    /// Donor entitlement, distinct from generic creator/VIP badges. The signed registry may grant
++    /// it explicitly; legacy verified supporter IDs remain compatible.
++    public func canUseRGBName(peerId: Int64) -> Bool {
++        self.lock.lock()
++        let explicit = self.ayuIosDonors.contains(peerId) || self.supporters.contains(peerId)
++        self.lock.unlock()
++        return explicit
++    }
++
 +    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
 +    public var ownerBubbleFrameEnabled: Bool {
 +        self.lock.lock()
@@ -187587,6 +187616,7 @@ index 00000000..b68f5e52
 +        var avatarFrames: [Int64: String] = [:]
 +        var avatarFrameScales: [Int64: Double] = [:]
 +        var nameStyles: [Int64: AyuNameStyle] = [:]
++        var donors = Set<Int64>()
 +        var selfEditors = Set<Int64>()
 +        var cosmetics: [Int64: AyuProfileCosmetics] = [:]
 +        let now = Date().timeIntervalSince1970
@@ -187627,6 +187657,10 @@ index 00000000..b68f5e52
 +            if let expiresAt, expiresAt <= now {
 +                continue
 +            }
++            // RGB access is explicit and expires with this signed registry entry.
++            if (badge["donor"] as? Bool) == true || (badge["rgbName"] as? Bool) == true || (badge["tier"] as? String) == "donor" {
++                donors.insert(id)
++            }
 +            if id == layout.peer {
 +                if (badge["bubbleFrame"] as? Bool) == false {
 +                    ownerBubbleFrame = false
@@ -187661,6 +187695,7 @@ index 00000000..b68f5e52
 +        self.avatarFrames = avatarFrames
 +        self.avatarFrameScales = avatarFrameScales
 +        self.nameStyles = nameStyles
++        self.ayuIosDonors = donors
 +        let giftsChanged = self.grantedGiftsByPeer != gifts
 +        self.grantedGiftsByPeer = gifts
 +        self.giftGranters = granters
@@ -220209,7 +220244,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1616 @@
+@@ -0,0 +1,1618 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -220273,7 +220308,9 @@ index 00000000..1af18a60
 +
 +private let ayuLabelTemplates: [AyuLabelTemplate] = [
 +    AyuLabelTemplate(kind: "plugins", titleRu: "Создатель плагинов", titleEn: "Plugin creator", text: "Этот человек официально подтверждён как создатель плагинов для 100gram"),
-+    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек — спонсор 100gram"),
++    AyuLabelTemplate(kind: "sponsor", titleRu: "Донатер", titleEn: "Donor", text: "Этот человек поддержал разработку 100gram"),
++    AyuLabelTemplate(kind: "creator", titleRu: "Создатель", titleEn: "Creator", text: "Этот человек — создатель 100gram"),
++    AyuLabelTemplate(kind: "vip", titleRu: "VIP", titleEn: "VIP", text: "Этот человек — VIP-пользователь 100gram"),
 +    AyuLabelTemplate(kind: "developer", titleRu: "Разработчик", titleEn: "Developer", text: "Этот человек — разработчик 100gram")
 +]
 +
@@ -228522,19 +228559,167 @@ index 00000000..ffb3af06
 +    }
 +    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { self.abort() }
 +}
+diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift
+new file mode 100644
+index 00000000..9f9c1011
+--- /dev/null
++++ b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift
+@@ -0,0 +1,124 @@
++import UIKit
++import Display
++
++/// TikTok-style horizontal effects tray shown before a video-note recording.
++/// The camera screen stays visible behind it, so the user has a live camera preview.
++final class AyuRoundVideoPreviewOverlay: UIView {
++    private struct Effect { let mask: String; let studio: [String]; let emoji: String; let ru: String; let en: String; let icon: String }
++    private let effects = [
++        Effect(mask: "none", studio: [], emoji: "", ru: "Оригинал", en: "Original", icon: "◯"),
++        Effect(mask: "emojiFace", studio: [], emoji: "😎", ru: "Эмодзи", en: "Emoji", icon: "😎"),
++        Effect(mask: "blackSquareFace", studio: [], emoji: "", ru: "Квадрат", en: "Square", icon: "▪︎"),
++        Effect(mask: "blurredFace", studio: [], emoji: "", ru: "Размытие", en: "Blur", icon: "◌"),
++        Effect(mask: "comic", studio: [], emoji: "", ru: "Комикс", en: "Comic", icon: "✦"),
++        Effect(mask: "noir", studio: [], emoji: "", ru: "Нуар", en: "Noir", icon: "◐"),
++        Effect(mask: "thermal", studio: [], emoji: "", ru: "Тепло", en: "Thermal", icon: "🔥"),
++        Effect(mask: "none", studio: ["CIPhotoEffectChrome"], emoji: "", ru: "Хром", en: "Chrome", icon: "✧"),
++        Effect(mask: "none", studio: ["CISepiaTone"], emoji: "", ru: "Сепия", en: "Sepia", icon: "◉")
++    ]
++    private let onStart: () -> Void
++    private let russian = Locale.preferredLanguages.first?.hasPrefix("ru") == true
++    private let panel = UIView()
++    private let title = UILabel()
++    private let hint = UILabel()
++    private let carousel = UIScrollView()
++    private let cards = UIStackView()
++    private let quality = UISegmentedControl(items: ["480p", "640p"])
++    private let startButton = UIButton(type: .system)
++    private let cancelButton = UIButton(type: .system)
++    private var started = false
++
++    init(frame: CGRect, start: @escaping () -> Void) {
++        self.onStart = start
++        super.init(frame: frame)
++        self.backgroundColor = UIColor.black.withAlphaComponent(0.12)
++        self.panel.backgroundColor = UIColor.secondarySystemBackground.withAlphaComponent(0.97)
++        self.panel.layer.cornerRadius = 24.0
++        self.panel.clipsToBounds = true
++        self.addSubview(self.panel)
++        self.title.font = .boldSystemFont(ofSize: 19.0)
++        self.title.text = self.russian ? "Кружок — предпросмотр" : "Video note preview"
++        self.panel.addSubview(self.title)
++        self.cancelButton.setTitle("×", for: .normal)
++        self.cancelButton.titleLabel?.font = .systemFont(ofSize: 28.0, weight: .regular)
++        self.cancelButton.addTarget(self, action: #selector(self.cancelPressed), for: .touchUpInside)
++        self.panel.addSubview(self.cancelButton)
++        self.hint.font = .systemFont(ofSize: 13.0)
++        self.hint.textColor = .secondaryLabel
++        self.hint.text = self.russian ? "Камера живая; эффект применится к записи" : "Live camera; effect is applied to the recording"
++        self.panel.addSubview(self.hint)
++        self.carousel.showsHorizontalScrollIndicator = false
++        self.panel.addSubview(self.carousel)
++        self.cards.axis = .horizontal
++        self.cards.spacing = 10.0
++        self.carousel.addSubview(self.cards)
++        for (index, effect) in self.effects.enumerated() {
++            let card = UIButton(type: .system)
++            card.tag = index
++            card.setTitle("\(effect.icon)\n\(self.russian ? effect.ru : effect.en)", for: .normal)
++            card.titleLabel?.font = .systemFont(ofSize: 13.0, weight: .semibold)
++            card.titleLabel?.numberOfLines = 2
++            card.titleLabel?.textAlignment = .center
++            card.backgroundColor = UIColor.tertiarySystemBackground
++            card.layer.cornerRadius = 14.0
++            card.addTarget(self, action: #selector(self.choose(_:)), for: .touchUpInside)
++            card.widthAnchor.constraint(equalToConstant: 82.0).isActive = true
++            card.heightAnchor.constraint(equalToConstant: 86.0).isActive = true
++            self.cards.addArrangedSubview(card)
++        }
++        self.quality.selectedSegmentIndex = UserDefaults.standard.integer(forKey: "ayu.media.resolution") == 640 ? 1 : 0
++        self.quality.addTarget(self, action: #selector(self.qualityChanged), for: .valueChanged)
++        self.panel.addSubview(self.quality)
++        self.startButton.setTitle(self.russian ? "Начать" : "Start", for: .normal)
++        self.startButton.setTitleColor(.white, for: .normal)
++        self.startButton.backgroundColor = UIColor(rgb: 0x007AFF)
++        self.startButton.layer.cornerRadius = 16.0
++        self.startButton.titleLabel?.font = .boldSystemFont(ofSize: 17.0)
++        self.startButton.addTarget(self, action: #selector(self.startPressed), for: .touchUpInside)
++        self.panel.addSubview(self.startButton)
++        let savedMask = UserDefaults.standard.string(forKey: "ayu.media.mask") ?? "none"
++        let savedStudio = UserDefaults.standard.stringArray(forKey: "ayu.media.studio") ?? []
++        self.applyEffect(self.effects.firstIndex(where: { $0.mask == savedMask && $0.studio == savedStudio }) ?? 0)
++    }
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        let height: CGFloat = 282.0
++        self.panel.frame = CGRect(x: 12.0, y: self.bounds.height - height - self.safeAreaInsets.bottom - 8.0, width: self.bounds.width - 24.0, height: height)
++        self.title.frame = CGRect(x: 18.0, y: 14.0, width: self.panel.bounds.width - 70.0, height: 26.0)
++        self.cancelButton.frame = CGRect(x: self.panel.bounds.width - 54.0, y: 6.0, width: 42.0, height: 38.0)
++        self.hint.frame = CGRect(x: 18.0, y: 42.0, width: self.panel.bounds.width - 36.0, height: 20.0)
++        self.carousel.frame = CGRect(x: 14.0, y: 68.0, width: self.panel.bounds.width - 28.0, height: 94.0)
++        self.cards.frame = CGRect(x: 0.0, y: 0.0, width: CGFloat(self.effects.count) * 92.0, height: 86.0)
++        self.carousel.contentSize = self.cards.bounds.size
++        self.quality.frame = CGRect(x: 18.0, y: 170.0, width: self.panel.bounds.width - 36.0, height: 34.0)
++        self.startButton.frame = CGRect(x: 18.0, y: 216.0, width: self.panel.bounds.width - 36.0, height: 50.0)
++    }
++    @objc private func choose(_ sender: UIButton) { self.applyEffect(sender.tag) }
++    @objc private func cancelPressed() { self.removeFromSuperview() }
++    private func applyEffect(_ index: Int) {
++        guard self.effects.indices.contains(index) else { return }
++        let effect = self.effects[index]
++        let defaults = UserDefaults.standard
++        defaults.set(effect.mask != "none" || !effect.studio.isEmpty, forKey: "ayu.media.masks")
++        defaults.set(effect.mask, forKey: "ayu.media.mask")
++        defaults.set(effect.emoji, forKey: "ayu.media.maskEmoji")
++        defaults.set(effect.studio, forKey: "ayu.media.studio")
++        for (position, card) in self.cards.arrangedSubviews.enumerated() {
++            card.layer.borderWidth = position == index ? 2.0 : 0.0
++            card.layer.borderColor = UIColor(rgb: 0x007AFF).cgColor
++        }
++    }
++    @objc private func qualityChanged() {
++        let high = self.quality.selectedSegmentIndex == 1
++        UserDefaults.standard.set(high ? 640 : 480, forKey: "ayu.media.resolution")
++        UserDefaults.standard.set(high ? 2_500_000 : 1_200_000, forKey: "ayu.media.bitrate")
++    }
++    @objc private func startPressed() {
++        guard !self.started else { return }
++        self.started = true
++        self.removeFromSuperview()
++        self.onStart()
++    }
++}
++
 diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
 index 3d84d7ad..3151f47e 100644
 --- a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
 +++ b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
-@@ -292,6 +292,8 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
+@@ -292,12 +292,17 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
              
              super.init()
              
 +            getController()?.ayuPluginFlipCamera = { [weak self] haptic in self?.togglePosition(haptic: haptic, cooldown: 0.8) }
 +
-             self.startRecording.connect({ [weak self] _ in
-                 if let self, let controller = getController() {
-                     self.startVideoRecording(pressing: !controller.scheduledLock)
+-            self.startRecording.connect({ [weak self] _ in
+-                if let self, let controller = getController() {
+-                    self.startVideoRecording(pressing: !controller.scheduledLock)
+-                    controller.scheduledLock = false
+-                    if controller.recordingStartTime == nil {
+-                        controller.recordingStartTime = CACurrentMediaTime()
+-                    }
+-                }
+-            })
++            self.startRecording.connect({ [weak self] _ in
++                if let self, let controller = getController() {
++                    controller.scheduledLock = false
++                    controller.ayuPrepareRoundVideoRecording {
++                        // The user releases the original press while choosing effects; continue in hands-free mode.
++                        self.startVideoRecording(pressing: false)
++                        if controller.recordingStartTime == nil {
++                            controller.recordingStartTime = CACurrentMediaTime()
++                        }
++                    }
++                }
++            })
 @@ -322,12 +324,12 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
          }
          
@@ -228735,11 +228920,18 @@ index 3d84d7ad..3151f47e 100644
              }
              
              self.progressView.frame = previewBounds
-@@ -1762,6 +1830,7 @@ public class VideoMessageCameraScreen: ViewController {
+@@ -1762,6 +1830,14 @@ public class VideoMessageCameraScreen: ViewController {
      
      private var audioSessionDisposable: Disposable?
      
 +    fileprivate var ayuPluginFlipCamera: ((Bool) -> Void)?
++
++    fileprivate func ayuPrepareRoundVideoRecording(start: @escaping () -> Void) {
++        let overlay = AyuRoundVideoPreviewOverlay(frame: self.view.bounds, start: start)
++        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        self.view.addSubview(overlay)
++    }
++
      private let hapticFeedback = HapticFeedback()
      
      private var validLayout: ContainerViewLayout?
