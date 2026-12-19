@@ -178208,8 +178208,8 @@ index 00000000..e0cecf8e
 +            alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel))
 +            alert.addAction(UIAlertAction(title: ru ? "Открыть" : "Open", style: .default, handler: { _ in
 +                let text = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-+                guard let peerId = Int64(text), peerId > 0, peerId != context.account.peerId.id._internalGetInt64Value() else {
-+                    let invalid = UIAlertController(title: nil, message: ru ? "Нужен числовой Telegram ID (не свой собственный): так оформление выдаётся другому аккаунту." : "Enter a numeric Telegram ID (not your own): styling is granted to another account.", preferredStyle: .alert)
++                guard let peerId = Int64(text), peerId > 0 else {
++                    let invalid = UIAlertController(title: nil, message: ru ? "Нужен числовой Telegram ID." : "Enter a numeric Telegram ID.", preferredStyle: .alert)
 +                    invalid.addAction(UIAlertAction(title: "OK", style: .cancel))
 +                    context.sharedContext.applicationBindings.presentNativeController(invalid)
 +                    return
@@ -220621,7 +220621,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1623 @@
+@@ -0,0 +1,1626 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -221218,7 +221218,8 @@ index 00000000..1af18a60
 +        entries.append(.hubRow(.ton, ru ? "TON и рейтинг" : "TON and rating", draft.tonNano.map { formatTonAmountText($0, dateTimeFormat: presentationData.dateTimeFormat) } ?? none))
 +        let granted = AyuSupportersManager.shared.grantedGifts(peerId: peerId).count
 +        entries.append(.giftsRow(ru ? "Подарки и NFT" : "Gifts and NFTs", granted == 0 ? "" : "\(granted)"))
-+        if isOwnBadge, AyuSupportersManager.shared.ownerPeerId == peerId {
++        let canEditOwnerFrame = AyuSupportersManager.shared.ownerPeerId == peerId && (isOwnBadge || AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()))
++        if canEditOwnerFrame {
 +            entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
 +            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
 +        }
@@ -221301,7 +221302,9 @@ index 00000000..1af18a60
 +// MARK: - Desk
 +
 +func ayuBadgeDeskController(context: AccountContext, peerId: Int64, selfEdit: Bool) -> ViewController {
-+    let isOwnBadge = peerId == context.account.peerId.id._internalGetInt64Value()
++    let isAdmin = AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value())
++    let isOwnBadge = peerId == context.account.peerId.id._internalGetInt64Value() && selfEdit
++    let canEditOwnerFrame = AyuSupportersManager.shared.ownerPeerId == peerId && (isOwnBadge || isAdmin)
 +    let original = ayuDeskOriginal(peerId: peerId, isOwnBadge: isOwnBadge)
 +    let initialState = AyuDeskState(original: original, draft: original)
 +    let statePromise = ValuePromise(initialState, ignoreRepeated: true)
@@ -221460,7 +221463,7 @@ index 00000000..1af18a60
 +        topController?.view.endEditing(true)
 +        let state = stateValue.with { $0 }
 +        let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
-+        let built = ayuDeskChange(state: state, isOwnBadge: isOwnBadge, realUsername: currentPeer.with { $0?.addressName }, ru: ru)
++        let built = ayuDeskChange(state: state, isOwnBadge: isOwnBadge, canEditOwnerFrame: canEditOwnerFrame, realUsername: currentPeer.with { $0?.addressName }, ru: ru)
 +        guard case let .success(change) = built else {
 +            if case let .failure(message) = built {
 +                if message.isPhone {
@@ -221504,7 +221507,7 @@ index 00000000..1af18a60
 +}
 +
 +/// The change the server applies: only what differs from the registry, NSNull to clear.
-+private func ayuDeskChange(state: AyuDeskState, isOwnBadge: Bool, realUsername: String?, ru: Bool) -> Result<[String: Any], AyuDeskError> {
++private func ayuDeskChange(state: AyuDeskState, isOwnBadge: Bool, canEditOwnerFrame: Bool, realUsername: String?, ru: Bool) -> Result<[String: Any], AyuDeskError> {
 +    let draft = state.draft
 +    let original = state.original
 +    var change: [String: Any] = [:]
@@ -221595,7 +221598,7 @@ index 00000000..1af18a60
 +    if !isOwnBadge, draft.editsSelf != original.editsSelf {
 +        change["selfEdit"] = draft.editsSelf ? true as Any : NSNull() as Any
 +    }
-+    if isOwnBadge, draft.bubbleFrame != original.bubbleFrame {
++    if canEditOwnerFrame, draft.bubbleFrame != original.bubbleFrame {
 +        change["bubbleFrame"] = draft.bubbleFrame ? NSNull() as Any : false as Any
 +    }
 +    return .success(change)
