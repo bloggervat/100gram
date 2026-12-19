@@ -1,24 +1,51 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
-const file = path.join(__dirname, "..", "badges", "registry.json");
-const registry = JSON.parse(fs.readFileSync(file, "utf8"));
-if (registry.format !== "ayugram-badges" || !Number.isSafeInteger(registry.version) || registry.version < 1 || !Number.isSafeInteger(registry.issuedAt) || registry.issuedAt < 0 || !Array.isArray(registry.badges)) {
-  throw new Error("Invalid registry envelope");
+
+function isString(value, max = 512) {
+  return typeof value === "string" && value.length <= max;
 }
-const ids = new Set();
-for (const [index, badge] of registry.badges.entries()) {
-  if (!badge || !Number.isSafeInteger(badge.id) || badge.id <= 0 || ids.has(badge.id)) {
-    throw new Error(`Invalid or duplicate Telegram ID at badges[${index}]`);
+
+// Shared by the CLI below and by apply-badge-registry-change.js, so a change that will be
+// published is checked with exactly the rules the signing workflow uses.
+function validateRegistry(registry) {
+  if (!registry || registry.format !== "ayugram-badges" || !Number.isSafeInteger(registry.version) || registry.version < 1 || !Number.isSafeInteger(registry.issuedAt) || registry.issuedAt < 0 || !Array.isArray(registry.badges)) {
+    throw new Error("Invalid registry envelope");
   }
-  ids.add(badge.id);
-  if (badge.nameStyle != null) {
-    const style = badge.nameStyle;
-    if (!Number.isInteger(style.font ?? 0) || style.font < 0 || style.font > 4) throw new Error(`Invalid nameStyle.font for ${badge.id}`);
-    if (style.color != null && !/^#[0-9A-Fa-f]{6}$/.test(style.color)) throw new Error(`Invalid nameStyle.color for ${badge.id}`);
-    if (!Number.isInteger(style.glowMode ?? 0) || style.glowMode < 0 || style.glowMode > 2) throw new Error(`Invalid nameStyle.glowMode for ${badge.id}`);
-    const donor = badge.donor === true || badge.rgbName === true || badge.tier === "donor";
-    if ((style.color != null || (style.glowMode ?? 0) > 0) && !donor) throw new Error(`RGB and animated glow require donor entitlement for ${badge.id}`);
+  const ids = new Set();
+  for (const badge of registry.badges) {
+    if (!badge || typeof badge !== "object" || Array.isArray(badge)) throw new Error("Every badge must be an object");
+    if (!Number.isSafeInteger(badge.id) || badge.id <= 0) throw new Error(`Invalid badge id: ${badge.id}`);
+    if (ids.has(badge.id)) throw new Error(`Duplicate badge id: ${badge.id}`);
+    ids.add(badge.id);
+    for (const flag of ["selfEdit", "grantsGifts", "editsSelf"]) {
+      if (badge[flag] !== undefined && typeof badge[flag] !== "boolean") throw new Error(`${badge.id}: ${flag} must be a boolean`);
+    }
+    for (const field of ["badge", "badgeId", "documentId"]) {
+      if (badge[field] !== undefined && !(Number.isSafeInteger(badge[field]) && badge[field] > 0)) throw new Error(`${badge.id}: ${field} must be a positive integer`);
+    }
+    for (const field of ["emoji", "label", "labelKind", "labelText", "phone", "frame", "nameStyle", "handle"]) {
+      if (badge[field] !== undefined && !isString(badge[field])) throw new Error(`${badge.id}: ${field} must be a string`);
+    }
+    for (const field of ["ton", "tonNano"]) {
+      if (badge[field] !== undefined && !Number.isSafeInteger(badge[field])) throw new Error(`${badge.id}: ${field} must be an integer`);
+    }
+    if (badge.ratingLevel !== undefined && !Number.isSafeInteger(badge.ratingLevel)) throw new Error(`${badge.id}: ratingLevel must be an integer`);
+    if (badge.frameScale !== undefined && !(typeof badge.frameScale === "number" && Number.isFinite(badge.frameScale) && badge.frameScale >= 0.5 && badge.frameScale <= 3)) throw new Error(`${badge.id}: frameScale must be between 0.5 and 3`);
+    if (badge.expiresAt !== undefined && !(typeof badge.expiresAt === "number" && Number.isFinite(badge.expiresAt) && badge.expiresAt >= 0)) throw new Error(`${badge.id}: expiresAt must be a positive timestamp`);
+    if (badge.usernames !== undefined) {
+      if (!Array.isArray(badge.usernames) || badge.usernames.length > 16 || badge.usernames.some((name) => !isString(name, 64) || !/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(name))) throw new Error(`${badge.id}: usernames must be a list of valid usernames`);
+    }
+    for (const field of ["label", "labelText", "emoji", "frame", "nameStyle"]) {
+      if (badge[field] !== undefined && /[\u0000-\u001f]/.test(badge[field])) throw new Error(`${badge.id}: ${field} holds control characters`);
+    }
   }
+  return registry;
 }
-console.log(`Validated ${registry.badges.length} registry entries`);
+
+module.exports = { validateRegistry };
+
+if (require.main === module) {
+  const file = path.join(__dirname, "..", "badges", "registry.json");
+  validateRegistry(JSON.parse(fs.readFileSync(file, "utf8")));
+}

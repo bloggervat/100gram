@@ -161797,6 +161797,12 @@ index 00000000..77d642ca
 +        ("CIFalseColor", "Тепловизор", "Thermal"), ("CILineOverlay", "Набросок", "Sketch")
 +    ]
 +
++    /// Human name of a studio layer, for the preview title and the mask row subtitle.
++    public static func studioName(_ filter: String, russian ru: Bool = true) -> String {
++        guard let entry = studioFilters.first(where: { $0.name == filter }) else { return filter }
++        return AyuDecoyMode.isActive ? filter : (ru ? entry.ru : entry.en)
++    }
++
 +    // MARK: Video message quality
 +
 +    /// Side in pixels; 0 = as in Telegram.
@@ -168091,7 +168097,7 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,343 @@
 +import Foundation
 +import UIKit
 +import AVFoundation
@@ -168101,16 +168107,35 @@ index 00000000..00000000
 +import TelegramCore
 +import AccountContext
 +
-+/// Live, circular camera preview using the same mask preference that recording consumes.
++/// Live, circular camera preview that renders the mask preference exactly the way recording
++/// consumes it (masksEnabled / mask / maskEmoji / studioLayers), so a chosen mask can be seen
++/// before a video message is recorded. Rendering runs off the main thread; the session is torn
++/// down on the preview queue so no camera frame arrives after the screen closes.
 +final class AyuVideoMaskPreviewController: UIViewController, AVCaptureVideoDataOutputSampleBufferDelegate {
 +    private let context: AccountContext
 +    private let session = AVCaptureSession()
-+    private let queue = DispatchQueue(label: "100gram.video-mask-preview", qos: .userInitiated)
++    private let sessionQueue = DispatchQueue(label: "100gram.video-mask-preview.session")
++    private let frameQueue = DispatchQueue(label: "100gram.video-mask-preview.frames", qos: .userInitiated)
 +    private let ciContext = CIContext(options: [.cacheIntermediates: false])
 +    private let imageView = UIImageView()
++    private let spinner = UIActivityIndicatorView(style: .whiteLarge)
 +    private let titleLabel = UILabel()
++    private let closeButton = UIButton(type: .system)
 +    private var configured = false
++    private var stopped = false
 +    private var frameIndex = 0
++    private var maskObserver: NSObjectProtocol?
++    private var faceRects: [CGRect] = []
++
++    /// The settings screen re-renders this title when the mask changes while the preview is open.
++    var statusText: String = "" {
++        didSet {
++            self.restingText = self.statusText
++            self.refreshTitle()
++        }
++    }
++
++    private var restingText: String = ""
 +
 +    init(context: AccountContext) {
 +        self.context = context
@@ -168119,124 +168144,324 @@ index 00000000..00000000
 +
 +    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 +
++    deinit {
++        self.stopSession()
++    }
++
 +    override func viewDidLoad() {
 +        super.viewDidLoad()
 +        self.view.backgroundColor = .black
 +        self.imageView.contentMode = .scaleAspectFill
++        self.imageView.backgroundColor = UIColor(white: 0.12, alpha: 1.0)
 +        self.imageView.clipsToBounds = true
-+        self.imageView.layer.cornerRadius = 160
++        self.imageView.isAccessibilityElement = true
++        self.imageView.accessibilityIdentifier = "ayuVideoMaskPreviewFrame"
 +        self.view.addSubview(self.imageView)
++
++        self.spinner.hidesWhenStopped = true
++        self.spinner.color = .white
++        self.view.addSubview(self.spinner)
++
 +        self.titleLabel.textColor = .white
++        self.titleLabel.font = UIFont.systemFont(ofSize: 14.0, weight: .semibold)
 +        self.titleLabel.textAlignment = .center
-+        self.titleLabel.numberOfLines = 2
++        self.titleLabel.numberOfLines = 3
++        self.titleLabel.accessibilityIdentifier = "ayuVideoMaskPreviewTitle"
 +        self.view.addSubview(self.titleLabel)
-+        let close = UIButton(type: .system)
-+        close.setTitle(ayuIsRussian(self.context) ? "Готово" : "Done", for: .normal)
-+        close.addTarget(self, action: #selector(self.close), for: .touchUpInside)
-+        self.view.addSubview(close)
-+        self.titleLabel.text = ayuIsRussian(self.context) ? "Предпросмотр маски · нажми Готово, чтобы вернуться" : "Live mask preview · tap Done to return"
++
++        self.closeButton.setTitle(ayuIsRussian(self.context) ? "Готово" : "Done", for: .normal)
++        self.closeButton.titleLabel?.font = UIFont.systemFont(ofSize: 17.0, weight: .semibold)
++        self.closeButton.tintColor = .white
++        self.closeButton.backgroundColor = UIColor(white: 1.0, alpha: 0.16)
++        self.closeButton.layer.cornerRadius = 12.0
++        self.closeButton.accessibilityIdentifier = "ayuVideoMaskPreviewDone"
++        self.closeButton.addTarget(self, action: #selector(self.close), for: .touchUpInside)
++        self.view.addSubview(self.closeButton)
++
++        self.refreshTitle()
 +        self.requestCamera()
++    }
++
++    override func viewWillAppear(_ animated: Bool) {
++        super.viewWillAppear(animated)
++        if self.maskObserver == nil {
++            // The settings screen can change the mask behind this preview; the next frame picks
++            // it up because render() reads AyuMediaSettings on every frame, only the title here.
++            self.maskObserver = NotificationCenter.default.addObserver(forName: AyuMediaSettings.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
++                guard let self else { return }
++                self.statusText = ayuVideoMaskSummary(ayuIsRussian(self.context))
++                self.restingText = self.statusText
++            }
++        }
++        if self.configured && !self.stopped {
++            self.startSession()
++        }
++    }
++
++    override func viewWillDisappear(_ animated: Bool) {
++        super.viewWillDisappear(animated)
++        self.stopSession()
++    }
++
++    override func viewDidDisappear(_ animated: Bool) {
++        super.viewDidDisappear(animated)
++        // Drop the observer only when the screen is really gone, not while it is covered.
++        if self.isBeingDismissed || self.navigationController?.isBeingDismissed == true || (self.navigationController?.viewControllers.contains(where: { $0 === self }) == false) {
++            if let observer = self.maskObserver {
++                NotificationCenter.default.removeObserver(observer)
++                self.maskObserver = nil
++            }
++        }
 +    }
 +
 +    override func viewDidLayoutSubviews() {
 +        super.viewDidLayoutSubviews()
-+        let side = min(320.0, self.view.bounds.width - 48.0)
-+        self.imageView.frame = CGRect(x: (self.view.bounds.width - side) / 2.0, y: (self.view.bounds.height - side) / 2.0 - 30.0, width: side, height: side)
++        let bounds = self.view.bounds
++        let side = max(120.0, min(320.0, bounds.width - 48.0))
++        self.imageView.frame = CGRect(x: (bounds.width - side) / 2.0, y: (bounds.height - side) / 2.0 - 40.0, width: side, height: side)
 +        self.imageView.layer.cornerRadius = side / 2.0
-+        self.titleLabel.frame = CGRect(x: 20.0, y: self.imageView.frame.minY - 54.0, width: self.view.bounds.width - 40.0, height: 48.0)
-+        self.view.subviews.last?.frame = CGRect(x: 20.0, y: self.imageView.frame.maxY + 24.0, width: self.view.bounds.width - 40.0, height: 44.0)
++        self.spinner.center = self.imageView.center
++        self.titleLabel.frame = CGRect(x: 20.0, y: self.imageView.frame.minY - 60.0, width: bounds.width - 40.0, height: 52.0)
++        self.closeButton.frame = CGRect(x: 20.0, y: self.imageView.frame.maxY + 24.0, width: bounds.width - 40.0, height: 48.0)
 +    }
++
++    private func refreshTitle() {
++        let ru = ayuIsRussian(self.context)
++        let resting = self.restingText.isEmpty ? (ru ? "Предпросмотр маски" : "Live mask preview") : self.restingText
++        self.titleLabel.text = resting + "\n" + (ru ? "Нажми «Готово», чтобы вернуться" : "Tap Done to return")
++    }
++
++    // MARK: Camera
 +
 +    private func requestCamera() {
 +        switch AVCaptureDevice.authorizationStatus(for: .video) {
-+        case .authorized: self.configure()
++        case .authorized:
++            self.configure()
 +        case .notDetermined:
 +            AVCaptureDevice.requestAccess(for: .video) { [weak self] allowed in
 +                DispatchQueue.main.async {
-+                    if allowed { self?.configure() } else { self?.titleLabel.text = self.map { ayuIsRussian($0.context) ? "Нет доступа к камере" : "Camera access is required" } }
++                    guard let self else { return }
++                    if allowed {
++                        self.configure()
++                    } else {
++                        self.showUnavailable(ayuIsRussian(self.context) ? "Нет доступа к камере. Разреши его в Настройках iOS" : "Camera access is required. Allow it in iOS Settings")
++                    }
 +                }
 +            }
 +        default:
-+            self.titleLabel.text = ayuIsRussian(self.context) ? "Разреши доступ к камере в настройках iOS" : "Allow camera access in iOS Settings"
++            self.showUnavailable(ayuIsRussian(self.context) ? "Разреши доступ к камере в Настройках iOS" : "Allow camera access in iOS Settings")
 +        }
 +    }
 +
++    /// Safe fallback: the circular area stays empty and the reason is shown in place of the mask.
++    private func showUnavailable(_ text: String) {
++        self.configured = false
++        self.restingText = text
++        self.refreshTitle()
++        self.spinner.stopAnimating()
++    }
++
 +    private func configure() {
-+        guard !self.configured else { return }
++        guard !self.configured, !self.stopped else { return }
 +        self.configured = true
-+        self.queue.async {
++        self.spinner.startAnimating()
++        self.sessionQueue.async { [weak self] in
++            guard let self else { return }
 +            self.session.beginConfiguration()
 +            self.session.sessionPreset = .medium
 +            guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
 +                  let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input) else {
-+                self.session.commitConfiguration(); return
++                self.session.commitConfiguration()
++                DispatchQueue.main.async { self.showUnavailable(ayuIsRussian(self.context) ? "Фронтальная камера недоступна" : "Front camera is unavailable") }
++                return
 +            }
 +            self.session.addInput(input)
 +            let output = AVCaptureVideoDataOutput()
 +            output.alwaysDiscardsLateVideoFrames = true
 +            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
-+            output.setSampleBufferDelegate(self, queue: self.queue)
-+            guard self.session.canAddOutput(output) else { self.session.commitConfiguration(); return }
++            output.setSampleBufferDelegate(self, queue: self.frameQueue)
++            guard self.session.canAddOutput(output) else {
++                self.session.commitConfiguration()
++                DispatchQueue.main.async { self.showUnavailable(ayuIsRussian(self.context) ? "Камера недоступна" : "Camera is unavailable") }
++                return
++            }
 +            self.session.addOutput(output)
-+            output.connection(with: .video)?.videoOrientation = .portrait
++            if let connection = output.connection(with: .video), connection.isVideoOrientationSupported {
++                connection.videoOrientation = .portrait
++            }
 +            self.session.commitConfiguration()
++            if !self.stopped {
++                self.session.startRunning()
++                DispatchQueue.main.async { self.spinner.stopAnimating() }
++            }
++        }
++    }
++
++    private func startSession() {
++        self.stopped = false
++        self.sessionQueue.async { [weak self] in
++            guard let self, self.configured, !self.session.isRunning else { return }
 +            self.session.startRunning()
 +        }
++        // A mask changed from the settings screen (or a resumed app) re-renders on the next frame;
++        // until then the title already reflects the new choice.
++        self.refreshTitle()
 +    }
++
++    private func stopSession() {
++        self.stopped = true
++        self.sessionQueue.async { [weak self] in
++            guard let self, self.session.isRunning else { return }
++            self.session.stopRunning()
++        }
++    }
++
++    @objc private func close() {
++        self.stopSession()
++        if let navigationController = self.navigationController, navigationController.viewControllers.first !== self {
++            navigationController.popViewController(animated: true)
++        } else {
++            self.dismiss(animated: true)
++        }
++    }
++
++    // MARK: Frames
 +
 +    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-+        guard let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
++        guard !self.stopped, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 +        self.frameIndex += 1
 +        let source = CIImage(cvPixelBuffer: buffer)
-+        var image = source
-+        if AyuMediaSettings.masksEnabled {
-+            switch AyuMediaSettings.mask {
-+            case .pixelatedFace, .blurredFace, .blackSquareFace, .emojiFace:
-+                if self.frameIndex % 6 == 1 {
-+                    let request = VNDetectFaceRectanglesRequest()
-+                    if (try? VNImageRequestHandler(cvPixelBuffer: buffer).perform([request])) != nil {
-+                        for face in request.results ?? [] {
-+                            let box = face.boundingBox
-+                            let rect = CGRect(x: box.minX * source.extent.width, y: box.minY * source.extent.height, width: box.width * source.extent.width, height: box.height * source.extent.height).insetBy(dx: -box.width * source.extent.width * 0.2, dy: -box.height * source.extent.height * 0.25).intersection(source.extent)
-+                            guard !rect.isEmpty else { continue }
-+                            let cover: CIImage
-+                            switch AyuMediaSettings.mask {
-+                            case .pixelatedFace: cover = source.applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: max(10.0, rect.width / 12.0)]).cropped(to: rect)
-+                            case .blurredFace: cover = source.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(12.0, rect.width / 10.0)]).cropped(to: rect)
-+                            case .blackSquareFace: cover = CIImage(color: .black).cropped(to: rect)
-+                            default:
-+                                let text = AyuMediaSettings.maskEmoji as NSString
-+                                let ui = UIGraphicsImageRenderer(size: rect.size).image { _ in text.draw(in: CGRect(origin: .zero, size: rect.size), withAttributes: [.font: UIFont.systemFont(ofSize: rect.width * 0.8)]) }
-+                                cover = CIImage(image: ui)?.transformed(by: CGAffineTransform(translationX: rect.minX, y: rect.minY)) ?? source
-+                            }
-+                            image = cover.composited(over: image)
-+                        }
-+                    }
-+                }
-+            case .comic: image = image.applyingFilter("CIComicEffect")
-+            case .noir: image = image.applyingFilter("CIPhotoEffectNoir")
-+            case .thermal: image = image.applyingFilter("CIFalseColor")
-+            case .sketch: image = image.applyingFilter("CILineOverlay")
-+            case .none: break
-+            }
-+            for filterName in AyuMediaSettings.studioLayers {
-+                if let filter = CIFilter(name: filterName) { filter.setValue(image, forKey: kCIInputImageKey); image = filter.outputImage ?? image }
-+            }
-+        }
-+        guard let cg = self.ciContext.createCGImage(image.cropped(to: source.extent), from: source.extent) else { return }
++        let image = self.render(source: source, buffer: buffer)
++        guard let cg = self.ciContext.createCGImage(image, from: source.extent) else { return }
 +        let frame = UIImage(cgImage: cg, scale: 1.0, orientation: .leftMirrored)
-+        DispatchQueue.main.async { self.imageView.image = frame }
++        DispatchQueue.main.async { [weak self] in
++            guard let self, !self.stopped else { return }
++            self.imageView.image = frame
++            self.spinner.stopAnimating()
++        }
 +    }
 +
-+    @objc private func close() { self.session.stopRunning(); if let navigationController = self.navigationController { navigationController.popViewController(animated: true) } else { self.dismiss(animated: true) } }
++    /// Mirrors AyuRoundVideoMask: face masks cover detected faces, whole-frame masks recolour it,
++    /// then studio layers are applied in the order they were switched on.
++    private func render(source: CIImage, buffer: CVPixelBuffer) -> CIImage {
++        guard AyuMediaSettings.masksEnabled else { return self.applyStudioLayers(to: source) }
++        var image = source
++        switch AyuMediaSettings.mask {
++        case .pixelatedFace, .blurredFace, .blackSquareFace, .emojiFace:
++            // Face detection is expensive; refresh it every few frames and reuse the last boxes.
++            if self.frameIndex % 6 == 1 {
++                self.faceRects = self.detectFaces(buffer: buffer)
++            }
++            let detected = self.faceRects
++            for rect in detected where !rect.isEmpty {
++                let cover: CIImage
++                switch AyuMediaSettings.mask {
++                case .pixelatedFace:
++                    cover = source.applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: max(10.0, rect.width / 12.0)]).cropped(to: rect)
++                case .blurredFace:
++                    cover = source.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(12.0, rect.width / 10.0)]).cropped(to: rect)
++                case .blackSquareFace:
++                    cover = CIImage(color: .black).cropped(to: rect)
++                default:
++                    let emoji = AyuMediaSettings.maskEmoji
++                    let renderer = UIGraphicsImageRenderer(size: rect.size)
++                    let ui = renderer.image { _ in
++                        (emoji as NSString).draw(in: CGRect(origin: .zero, size: rect.size), withAttributes: [.font: UIFont.systemFont(ofSize: rect.width * 0.8)])
++                    }
++                    guard let emojiImage = CIImage(image: ui) else { continue }
++                    cover = emojiImage.transformed(by: CGAffineTransform(translationX: rect.minX, y: rect.minY))
++                }
++                image = cover.composited(over: image)
++            }
++        case .comic:
++            image = image.applyingFilter("CIComicEffect")
++        case .noir:
++            image = image.applyingFilter("CIPhotoEffectNoir")
++        case .thermal:
++            image = image.applyingFilter("CIFalseColor")
++        case .sketch:
++            image = image.applyingFilter("CILineOverlay")
++        case .none:
++            break
++        }
++        return self.applyStudioLayers(to: image)
++    }
 +
-+    deinit { self.session.stopRunning() }
++    private func detectFaces(buffer: CVPixelBuffer) -> [CGRect] {
++        let request = VNDetectFaceRectanglesRequest()
++        guard (try? VNImageRequestHandler(cvPixelBuffer: buffer, options: [:]).perform([request])) != nil else { return [] }
++        let width = CGFloat(CVPixelBufferGetWidth(buffer))
++        let height = CGFloat(CVPixelBufferGetHeight(buffer))
++        return (request.results ?? []).map { face -> CGRect in
++            let box = face.boundingBox
++            // Grow the box so hair and chin are covered too.
++            let rect = CGRect(x: box.minX * width, y: box.minY * height, width: box.width * width, height: box.height * height)
++            return rect.insetBy(dx: -rect.width * 0.22, dy: -rect.height * 0.28).intersection(CGRect(x: 0.0, y: 0.0, width: width, height: height))
++        }
++    }
++
++    private func applyStudioLayers(to image: CIImage) -> CIImage {
++        var result = image
++        for filterName in AyuMediaSettings.studioLayers {
++            guard let filter = CIFilter(name: filterName) else { continue }
++            let blurred = filterName == "CIGaussianBlur" || filterName == "CIBloom" || filterName == "CIVignette"
++            filter.setValue(blurred ? result.clampedToExtent() : result, forKey: kCIInputImageKey)
++            let output = filter.outputImage ?? result
++            result = blurred ? output.cropped(to: image.extent) : output
++        }
++        return result.cropped(to: image.extent)
++    }
++}
++
++/// One line describing what recording will apply right now, shared by the settings row and the
++/// preview title so both always say the same thing.
++func ayuVideoMaskSummary(_ ru: Bool) -> String {
++    guard AyuMediaSettings.masksEnabled else {
++        return ru ? "Маски выключены — запись пойдёт без маски" : "Masks are off — recording stays unmasked"
++    }
++    var parts: [String] = []
++    if AyuMediaSettings.mask != .none {
++        parts.append(AyuMediaSettings.mask.title(ru))
++    }
++    if !AyuMediaSettings.studioLayers.isEmpty {
++        let names = AyuMediaSettings.studioLayers.map { AyuMediaSettings.studioName($0, russian: ru) }
++        parts.append((ru ? "Студия: " : "Studio: ") + names.joined(separator: ", "))
++    }
++    if parts.isEmpty {
++        return ru ? "Маска не выбрана — запись пойдёт как есть" : "No mask selected — recording stays as is"
++    }
++    return parts.joined(separator: " · ")
 +}
 +
 +func ayuVideoMaskPreviewController(context: AccountContext) -> UIViewController {
-+    return AyuVideoMaskPreviewController(context: context)
++    let ru = ayuIsRussian(context)
++    let controller = AyuVideoMaskPreviewController(context: context)
++    controller.statusText = ayuVideoMaskSummary(ru)
++    return UINavigationController(rootViewController: controller)
 +}
-
+diff --git a/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift b/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift
+new file mode 100644
+index 00000000..00000000
+--- /dev/null
++++ b/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift
+@@ -0,0 +1,23 @@
++import Foundation
++
++/// Where admin changes are published from: the workflow lives in the repository's `main` branch,
++/// so the link works only after that workflow is merged there.
++enum AyuRegistryAdmin {
++    static let repository = "bloggervat/100gram"
++    static let workflowFile = "admin-badge-registry.yml"
++    static let workflowUrl = "https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml"
++
++    /// The exact text a publisher pastes into the `registry_change` input: the payload copied from
++    /// the desk, unchanged. Kept here so the settings screen and the desk share one wording.
++    static func instructions(ru: Bool) -> String {
++        return ru
++            ? "1. Открой GitHub Actions → Admin badge registry update.\n2. Нажми Run workflow.\n3. Вставь JSON в поле registry_change и запусти.\nWorkflow проверит изменение, обновит badges/registry.json в main и подпишет его секретом BADGE_SIGNING_KEY."
++            : "1. Open GitHub Actions → Admin badge registry update.\n2. Press Run workflow.\n3. Paste the JSON into registry_change and start it.\nThe workflow validates the change, updates badges/registry.json on main and signs it with the BADGE_SIGNING_KEY secret."
++    }
++}
 diff --git a/submodules/SettingsUI/Sources/AyuBackup.swift b/submodules/SettingsUI/Sources/AyuBackup.swift
 new file mode 100644
 index 00000000..037d6aa0
@@ -177982,8 +178207,15 @@ index 00000000..e0cecf8e
 +            alert.addTextField { field in field.placeholder = "Telegram ID"; field.keyboardType = .numberPad }
 +            alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel))
 +            alert.addAction(UIAlertAction(title: ru ? "Открыть" : "Open", style: .default, handler: { _ in
-+                guard let text = alert.textFields?.first?.text, let peerId = Int64(text), peerId > 0 else { return }
-+                AyuBadgeAdminBridge.open?(context, peerId, { push?($0) })
++                let text = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
++                guard let peerId = Int64(text), peerId > 0, peerId != context.account.peerId.id._internalGetInt64Value() else {
++                    let invalid = UIAlertController(title: nil, message: ru ? "Нужен числовой Telegram ID (не свой собственный): так оформление выдаётся другому аккаунту." : "Enter a numeric Telegram ID (not your own): styling is granted to another account.", preferredStyle: .alert)
++                    invalid.addAction(UIAlertAction(title: "OK", style: .cancel))
++                    context.sharedContext.applicationBindings.presentNativeController(invalid)
++                    return
++                }
++                guard let open = AyuBadgeAdminBridge.open else { return }
++                open(context, peerId, { push?($0) })
 +            }))
 +            context.sharedContext.applicationBindings.presentNativeController(alert)
 +        }
@@ -178013,9 +178245,6 @@ index 00000000..e0cecf8e
 +        ]
 +        if AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) {
 +            entries.append(.link(1, ExteraGramRow.badgeAdmin.rawValue, icons[.badgeAdmin] ?? nil, ru ? "Админ-панель: бейджи и оформление" : "Admin panel: badges and styling", ""))
-+        }
-+        if !AyuFeatureGate.isUnlocked {
-+            entries.remove(at: 5)
 +        }
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(""), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
@@ -221396,8 +221625,10 @@ index 00000000..1af18a60
 +    }
 +}
 +
-+/// Opens a prefilled GitHub issue for a registry change. GitHub-reviewed commits, not an app
-+/// server or an embedded write token, are the only way changes reach the signed registry.
++/// Publishes a registry change through GitHub Actions. An owner account copies the exact JSON and
++/// opens the workflow dispatch page, where a signed-in GitHub user with write access pastes it
++/// into `registry_change`. Everything else keeps the reviewed issue draft. Neither path carries a
++/// GitHub token, and the signing key never leaves the Actions secret.
 +private func ayuDeskCommit(context: AccountContext, peerId: Int64, change: [String: Any], present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
 +    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
 +    if change.isEmpty {
@@ -221407,17 +221638,17 @@ index 00000000..1af18a60
 +    let payload: [String: Any] = ["peerId": String(peerId), "change": change]
 +    guard JSONSerialization.isValidJSONObject(payload),
 +          let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+          let json = String(data: data, encoding: .utf8) else {
-+        present(textAlertController(context: context, title: nil, text: ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++          let json = String(data: data, encoding: .utf8), json.utf8.count <= 15000 else {
++        present(textAlertController(context: context, title: nil, text: ru ? "Не удалось подготовить запрос для GitHub. Возможно, он слишком большой." : "Couldn't prepare the GitHub request. It may be too large.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        completion(false)
 +        return
 +    }
 +    let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +    if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
 +        UIPasteboard.general.string = json
-+        context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
-+        present(textAlertController(context: context, title: "GitHub Actions", text: ru ? "Изменение скопировано. На GitHub запусти Admin badge registry update и вставь JSON в registry_change. Публикация доступна только аккаунтам с правом записи." : "Change copied. On GitHub run Admin badge registry update and paste the JSON into registry_change. Only accounts with repository write access can publish.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+        completion(false)
++        context.sharedContext.applicationBindings.openUrl(AyuRegistryAdmin.workflowUrl)
++        present(textAlertController(context: context, title: "GitHub Actions", text: ru ? "Изменение скопировано в буфер. На открывшейся странице нажми Run workflow, вставь JSON в registry_change и запусти. Workflow сам проверит изменение, опубликует registry в main и подпишет его. Публиковать может только аккаунт GitHub с правом записи в репозиторий." : "The change is in the clipboard. On the page that just opened, press Run workflow, paste the JSON into registry_change and start it. The workflow validates the change, publishes the registry to main and signs it. Only a GitHub account with repository write access can publish.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++        completion(true)
 +        return
 +    }
 +    guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { completion(false); return }

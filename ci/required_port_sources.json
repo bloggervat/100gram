@@ -272,5 +272,7 @@
   "submodules/SettingsUI/Sources/AyuPlayerNightLookController.swift",
   "submodules/TelegramUIPreferences/Sources/AyuPlayerNightLook.swift",
   "submodules/SettingsUI/Sources/AyuNatsukinMusic.swift",
-  "submodules/TelegramUI/Resources/NatsukinMusic.mp3"
+  "submodules/TelegramUI/Resources/NatsukinMusic.mp3",
+  "submodules/SettingsUI/Sources/AyuRegistryAdmin.swift",
+  "submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift"
 ]
