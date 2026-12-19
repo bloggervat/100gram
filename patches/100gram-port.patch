@@ -161728,7 +161728,7 @@ new file mode 100644
 index 00000000..77d642ca
 --- /dev/null
 +++ b/submodules/Display/Source/AyuMediaSettings.swift
-@@ -0,0 +1,260 @@
+@@ -0,0 +1,266 @@
 +import Foundation
 +import UIKit
 +
@@ -168097,7 +168097,7 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift
-@@ -0,0 +1,343 @@
+@@ -0,0 +1,341 @@
 +import Foundation
 +import UIKit
 +import AVFoundation
@@ -168444,7 +168444,7 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift
-@@ -0,0 +1,23 @@
+@@ -0,0 +1,17 @@
 +import Foundation
 +
 +/// Where admin changes are published from: the workflow lives in the repository's `main` branch,
@@ -178149,7 +178149,7 @@ new file mode 100644
 index 00000000..e0cecf8e
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -0,0 +1,862 @@
+@@ -0,0 +1,866 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -184461,7 +184461,6 @@ index 00000000..0e7bc335
 +        return .fail(ru ? "Изменения публикуются через GitHub после проверки. Создайте запрос: \(url)" : "Changes are published through GitHub after review. Create a request: \(url)")
 +    }
 +}
-
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
 new file mode 100644
 index 00000000..3c5a53bf
@@ -220622,7 +220621,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1621 @@
+@@ -0,0 +1,1623 @@
 +import Foundation
 +import UIKit
 +import Display
