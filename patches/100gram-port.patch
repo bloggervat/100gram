@@ -186892,7 +186892,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,661 @@
+@@ -0,0 +1,887 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187554,7 +187554,7 @@ index 00000000..b68f5e52
 +        }.resume()
 +    }
 +
-
++
 +    private func parseAyuRegistry(data: Data) {
 +        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let badges = json["badges"] as? [[String: Any]] else { return }
 +        var parsed: [Int64: (documentId: Int64?, text: String?)] = [:]
