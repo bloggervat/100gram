@@ -168091,12 +168091,13 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift
-@@ -0,0 +1,143 @@
+@@ -0,0 +1,144 @@
 +import Foundation
 +import UIKit
 +import AVFoundation
 +import CoreImage
 +import Vision
++import Display
 +import TelegramCore
 +import AccountContext
 +
@@ -168874,9 +168875,9 @@ index 00000000..2450ec24
 +        let ru = ayuIsRussian(context)
 +        switch id {
 +        case 2:
-+            ayuChoose(present, title: ru ? "Маска" : "Mask", ru: ru, options: AyuMediaSettings.Mask.allCases, current: AyuMediaSettings.mask, label: { $0.title(ru) }, equal: { $0 == $1 }, pick: { AyuMediaSettings.mask = $0; AyuMediaSettings.masksEnabled = $0 != .none; if $0 != .none { push(ayuVideoMaskPreviewController(context: context)) } })
++            ayuChoose(present, title: ru ? "Маска" : "Mask", ru: ru, options: AyuMediaSettings.Mask.allCases, current: AyuMediaSettings.mask, label: { $0.title(ru) }, equal: { $0 == $1 }, pick: { AyuMediaSettings.mask = $0; AyuMediaSettings.masksEnabled = $0 != .none; if $0 != .none { present(ayuVideoMaskPreviewController(context: context)) } })
 +        case 5:
-+            push(ayuVideoMaskPreviewController(context: context))
++            present(ayuVideoMaskPreviewController(context: context))
 +        case 3, 32:
 +            let alert = UIAlertController(title: id == 3 ? (ru ? "Эмодзи для маски" : "Mask emoji") : (ru ? "Текст знака" : "Watermark text"), message: nil, preferredStyle: .alert)
 +            alert.addTextField { $0.text = id == 3 ? AyuMediaSettings.maskEmoji : AyuMediaSettings.watermarkText }
@@ -177923,7 +177924,7 @@ new file mode 100644
 index 00000000..e0cecf8e
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -0,0 +1,863 @@
+@@ -0,0 +1,862 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -177982,7 +177983,6 @@ index 00000000..e0cecf8e
 +            alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel))
 +            alert.addAction(UIAlertAction(title: ru ? "Открыть" : "Open", style: .default, handler: { _ in
 +                guard let text = alert.textFields?.first?.text, let peerId = Int64(text), peerId > 0 else { return }
-+                let accountId = context.account.peerId.id._internalGetInt64Value()
 +                AyuBadgeAdminBridge.open?(context, peerId, { push?($0) })
 +            }))
 +            context.sharedContext.applicationBindings.presentNativeController(alert)
