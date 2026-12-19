@@ -1,0 +1,38 @@
+name: Admin badge registry update
+
+on:
+  workflow_dispatch:
+    inputs:
+      registry_change:
+        description: 'Paste the JSON change copied from the 100gram admin panel'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply requested registry fields
+        env:
+          REGISTRY_CHANGE: ${{ inputs.registry_change }}
+        run: node scripts/apply-badge-registry-change.js
+      - name: Validate registry
+        run: node scripts/validate-badge-registry.js
+      - name: Publish registry update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges/registry.json
+          git diff --cached --quiet && { echo "No changes to publish"; exit 0; }
+          git commit -m "Update badge registry via admin workflow"
+          git push origin HEAD:main
