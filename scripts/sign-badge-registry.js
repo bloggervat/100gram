@@ -2,7 +2,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const publicKeyBase64 = "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=";
+const publicKeyBase64 = "DHmI6K6i7ifyhv7wrHu5NUSauuTPBbF+TXMPfgVS0/8=";
 const registryPath = path.join(__dirname, "..", "badges", "registry.json");
 const signaturePath = path.join(__dirname, "..", "badges", "registry.sig");
 const pem = process.env.BADGE_SIGNING_KEY;

@@ -187358,7 +187358,7 @@ index 00000000..b68f5e52
 +
 +    /// The GitHub registry's Ed25519 key. Only registries it signed are shown, so neither the network
 +    /// nor a plugin nor a changed cache file can hand out badges, labels or NFTs.
-+    private static let registryPublicKey = Data(base64Encoded: "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=")!
++    private static let registryPublicKey = Data(base64Encoded: "DHmI6K6i7ifyhv7wrHu5NUSauuTPBbF+TXMPfgVS0/8=")!
 +
 +    /// The time the server signed `data`, if `signature` is its and the copy is a 100gram registry
 +    /// no older than `notBefore`.
