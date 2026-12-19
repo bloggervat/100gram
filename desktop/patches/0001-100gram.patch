@@ -53224,7 +53224,7 @@ index 0000000..f6b0ccc
 constexpr auto kSignatureUrl = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.sig";
 +constexpr auto kFormat = "ayugram-badges";
 +// The GitHub registry's Ed25519 key, pinned in all clients.
-+constexpr auto kPublicKey = "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=";
++constexpr auto kPublicKey = "DHmI6K6i7ifyhv7wrHu5NUSauuTPBbF+TXMPfgVS0/8=";
 +constexpr auto kInterval = 15 * 60 * 1000;
 +constexpr auto kTimeout = 15 * 1000;
 +

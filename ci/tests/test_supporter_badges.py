@@ -1,10 +1,20 @@
+import base64
 import json
+import re
 import struct
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Every client verifies the same signed GitHub registry, so all of them must pin one key.
+REGISTRY_KEY_SOURCES = {
+    "iOS": ("patches/100gram-port.patch", r'registryPublicKey = Data\(base64Encoded: "([^"]+)"\)'),
+    "desktop": ("desktop/patches/0001-100gram.patch", r'constexpr auto kPublicKey = "([^"]+)";'),
+    "Android": ("android/patches/100gram-android-features.patch", r'private static final String PUBLIC_KEY = "([^"]+)";'),
+    "signer": ("scripts/sign-badge-registry.js", r'const publicKeyBase64 = "([^"]+)";'),
+}
 
 
 class SupporterBadgeTests(unittest.TestCase):
@@ -160,6 +170,31 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertIn('setTitleColor(.white', overlay)
         self.assertIn('self.startButton.backgroundColor = UIColor(rgb: 0x007AFF)', overlay)
         self.assertIn("controller.ayuPrepareRoundVideoRecording", patch)
+
+    def test_registry_key_is_identical_in_every_client_and_the_signer(self):
+        keys = {}
+        for client, (relative, pattern) in REGISTRY_KEY_SOURCES.items():
+            text = (ROOT / relative).read_text()
+            found = re.findall(pattern, text)
+            self.assertEqual(len(found), 1, f"{client} must pin the registry key exactly once")
+            raw = base64.b64decode(found[0], validate=True)
+            self.assertEqual(len(raw), 32, f"{client} registry key must be a raw Ed25519 key")
+            keys[client] = found[0]
+
+        self.assertEqual(len(set(keys.values())), 1, f"registry keys diverge: {keys}")
+
+    def test_registry_signature_matches_the_pinned_key(self):
+        text = (ROOT / "scripts" / "sign-badge-registry.js").read_text()
+        public_key = re.search(REGISTRY_KEY_SOURCES["signer"][1], text).group(1)
+        registry = (ROOT / "badges" / "registry.json").read_bytes()
+        signature = base64.b64decode((ROOT / "badges" / "registry.sig").read_text().strip(), validate=True)
+
+        self.assertEqual(len(signature), 64)
+        try:
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        except ImportError:  # stdlib has no Ed25519 verifier below 3.13
+            self.skipTest("cryptography is not installed")
+        Ed25519PublicKey.from_public_bytes(base64.b64decode(public_key)).verify(signature, registry)
 
     def test_position_setting_is_removed_and_ios_badges_always_lead(self):
         patch = (ROOT / "patches" / "100gram-port.patch").read_text()
