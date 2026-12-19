@@ -221645,7 +221645,7 @@ index 00000000..1af18a60
 +    let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +    if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
 +        UIPasteboard.general.string = json
-+        context.sharedContext.applicationBindings.openUrl(AyuRegistryAdmin.workflowUrl)
++        context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
 +        present(textAlertController(context: context, title: "GitHub Actions", text: ru ? "Изменение скопировано в буфер. На открывшейся странице нажми Run workflow, вставь JSON в registry_change и запусти. Workflow сам проверит изменение, опубликует registry в main и подпишет его. Публиковать может только аккаунт GitHub с правом записи в репозиторий." : "The change is in the clipboard. On the page that just opened, press Run workflow, paste the JSON into registry_change and start it. The workflow validates the change, publishes the registry to main and signs it. Only a GitHub account with repository write access can publish.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        completion(true)
 +        return
