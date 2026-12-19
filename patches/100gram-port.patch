@@ -167679,7 +167679,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,389 @@
+@@ -0,0 +1,406 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167697,12 +167697,16 @@ index 00000000..6f5b5b4c
 +    private final class Cell: UICollectionViewCell {
 +        let frameView = AyuAvatarFrameView()
 +        let circle = UIView()
++        let avatar = UIImageView(image: UIImage(systemName: "person.fill"))
 +        let title = UILabel()
 +
 +        override init(frame: CGRect) {
 +            super.init(frame: frame)
 +            self.circle.backgroundColor = UIColor(white: 0.5, alpha: 0.35)
 +            self.contentView.addSubview(self.circle)
++            self.avatar.tintColor = .secondaryLabel
++            self.avatar.contentMode = .scaleAspectFit
++            self.circle.addSubview(self.avatar)
 +            self.contentView.addSubview(self.frameView)
 +            self.frameView.fitsInside = true
 +            self.frameView.extentUpdated = { [weak self] in
@@ -167725,6 +167729,7 @@ index 00000000..6f5b5b4c
 +            let avatar = side * AyuAvatarFrames.avatarFraction / self.frameView.extent
 +            self.circle.frame = CGRect(x: (side - avatar) / 2.0, y: (side - avatar) / 2.0, width: avatar, height: avatar)
 +            self.circle.layer.cornerRadius = avatar / 2.0
++            self.avatar.frame = CGRect(x: avatar * 0.24, y: avatar * 0.18, width: avatar * 0.52, height: avatar * 0.64)
 +            self.title.frame = CGRect(x: 0.0, y: side, width: side, height: 20.0)
 +        }
 +    }
@@ -167748,6 +167753,7 @@ index 00000000..6f5b5b4c
 +    private let header = UIView()
 +    private let previewArea = UIView()
 +    private let previewCircle = UIView()
++    private let previewAvatar = UIImageView(image: UIImage(systemName: "person.fill"))
 +    private let previewFrame = AyuAvatarFrameView()
 +    private let previewName = UILabel()
 +    private let scaleTitle = UILabel()
@@ -167831,6 +167837,9 @@ index 00000000..6f5b5b4c
 +        self.header.addSubview(self.previewArea)
 +        self.previewCircle.backgroundColor = UIColor(white: 0.5, alpha: 0.35)
 +        self.previewArea.addSubview(self.previewCircle)
++        self.previewAvatar.tintColor = .secondaryLabel
++        self.previewAvatar.contentMode = .scaleAspectFit
++        self.previewCircle.addSubview(self.previewAvatar)
 +        self.previewArea.addSubview(self.previewFrame)
 +
 +        self.previewName.textAlignment = .center
@@ -167900,6 +167909,7 @@ index 00000000..6f5b5b4c
 +        let center = CGPoint(x: width / 2.0, y: 95.0)
 +        self.previewCircle.frame = CGRect(x: center.x - avatar / 2.0, y: center.y - avatar / 2.0, width: avatar, height: avatar)
 +        self.previewCircle.layer.cornerRadius = avatar / 2.0
++        self.previewAvatar.frame = CGRect(x: avatar * 0.24, y: avatar * 0.18, width: avatar * 0.52, height: avatar * 0.64)
 +        let frameSide = avatar / AyuAvatarFrames.avatarFraction
 +        self.previewFrame.bounds = CGRect(x: 0.0, y: 0.0, width: frameSide, height: frameSide)
 +        self.previewFrame.center = center
@@ -168015,12 +168025,19 @@ index 00000000..6f5b5b4c
 +        let payload: [String: Any] = ["peerId": String(peerId), "changes": steps.map { ["route": $0.route, "change": $0.body] }]
 +        guard JSONSerialization.isValidJSONObject(payload),
 +              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+              let json = String(data: data, encoding: .utf8),
-+              var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else {
++              let json = String(data: data, encoding: .utf8) else {
 +            self.isSaving = false
 +            self.show(self.ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.")
 +            return
 +        }
++        if AyuSupportersManager.shared.canManageBadges(accountPeerId: peerId) {
++            UIPasteboard.general.string = json
++            self.context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
++            self.isSaving = false
++            self.show(self.ru ? "Изменение скопировано. На GitHub запусти Admin badge registry update и вставь JSON в registry_change. Только аккаунтам с правом записи доступна публикация." : "Change copied. On GitHub run Admin badge registry update and paste the JSON into registry_change. Only accounts with repository write access can publish.")
++            return
++        }
++        guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { self.isSaving = false; return }
 +        let title = "100gram profile style for Telegram ID \(peerId)"
 +        let body = "Please review and, if approved, update badges/registry.json. The registry is published after the signed GitHub Actions workflow.\n\n```json\n\(json)\n```"
 +        components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
@@ -220203,7 +220220,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1613 @@
+@@ -0,0 +1,1621 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -221217,12 +221234,20 @@ index 00000000..1af18a60
 +    let payload: [String: Any] = ["peerId": String(peerId), "change": change]
 +    guard JSONSerialization.isValidJSONObject(payload),
 +          let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+          let json = String(data: data, encoding: .utf8),
-+          var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else {
++          let json = String(data: data, encoding: .utf8) else {
 +        present(textAlertController(context: context, title: nil, text: ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        completion(false)
 +        return
 +    }
++    let accountPeerId = context.account.peerId.id._internalGetInt64Value()
++    if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
++        UIPasteboard.general.string = json
++        context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
++        present(textAlertController(context: context, title: "GitHub Actions", text: ru ? "Изменение скопировано. На GitHub запусти Admin badge registry update и вставь JSON в registry_change. Публикация доступна только аккаунтам с правом записи." : "Change copied. On GitHub run Admin badge registry update and paste the JSON into registry_change. Only accounts with repository write access can publish.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++        completion(false)
++        return
++    }
++    guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { completion(false); return }
 +    let title = "100gram registry change for Telegram ID \(peerId)"
 +    let body = "Please review this requested change and, if approved, apply it to badges/registry.json and merge the resulting pull request. The registry is published only after GitHub Actions signs it.\n\n```json\n\(json)\n```"
 +    components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
@@ -224596,7 +224621,7 @@ index 08e627e3..e6737b2b 100644
 +            // edit its own profile changes all of it.
 +            let ayuPeerId = user.id.id._internalGetInt64Value()
 +            let ayuName = EnginePeer.user(user).compactDisplayTitle
-+            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж 100gram…" : "My 100gram badge…", action: {
++            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) ? (presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Админ-панель бейджей…" : "Badge admin panel…") : (presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж 100gram…" : "My 100gram badge…"), action: {
 +                AyuBadgeEditor.present(context: context, peerId: ayuPeerId, name: ayuName, controller: interaction.getController())
 +            }))
 +        }
