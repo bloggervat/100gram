@@ -318613,7 +318613,7 @@ index 17119cc3..af45073f 100644
      init(sharedApplicationContext: SharedApplicationContext, mainWindow: Window1, context: AccountContextImpl, accountManager: AccountManager<TelegramAccountManagerTypes>, showCallsTab: Bool, reinitializedNotificationSettings: @escaping () -> Void) {
          self.sharedApplicationContext = sharedApplicationContext
          
-@@ -167,6 +169,31 @@ final class AuthorizedApplicationContext {
+@@ -167,6 +169,30 @@ final class AuthorizedApplicationContext {
          self.lockedCoveringView = LockedWindowCoveringView(theme: presentationData.theme)
          
          self.context = context
@@ -318629,8 +318629,7 @@ index 17119cc3..af45073f 100644
 +            }
 +        })
 +        Queue.mainQueue().after(8.0, { [weak context, weak mainWindow] in
-+            guard let context, let mainWindow, !UserDefaults.standard.bool(forKey: "ayu.onboarding.channelPromptDismissed"),
-+                  let presenter = mainWindow.rootViewController, presenter.presentedViewController == nil else { return }
++            guard let context, let mainWindow, !UserDefaults.standard.bool(forKey: "ayu.onboarding.channelPromptDismissed") else { return }
 +            let russian = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
 +            let alert = UIAlertController(title: "100gram", message: russian ? "Поддержите разработку — подпишитесь на канал. Напоминание появится только один раз." : "Support development by joining the Telegram channel. This prompt is shown only once.", preferredStyle: .alert)
 +            alert.addAction(UIAlertAction(title: russian ? "Подписаться" : "Subscribe", style: .default, handler: { _ in
@@ -318640,7 +318639,7 @@ index 17119cc3..af45073f 100644
 +            alert.addAction(UIAlertAction(title: russian ? "Больше не напоминать" : "Don't remind me", style: .cancel, handler: { _ in
 +                UserDefaults.standard.set(true, forKey: "ayu.onboarding.channelPromptDismissed")
 +            }))
-+            presenter.present(alert, animated: true)
++            mainWindow.presentNative(alert)
 +        })
  
          self.showCallsTab = showCallsTab
