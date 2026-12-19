@@ -168022,7 +168022,7 @@ index 00000000..6f5b5b4c
 +            return
 +        }
 +        let title = "100gram profile style for Telegram ID \(peerId)"
-+        let body = "Please review and, if approved, update badges/registry.json. The registry is published after the signed GitHub Actions workflow.\\n\\n```json\\n\(json)\\n```"
++        let body = "Please review and, if approved, update badges/registry.json. The registry is published after the signed GitHub Actions workflow.\n\n```json\n\(json)\n```"
 +        components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
 +        guard let url = components.url else {
 +            self.isSaving = false
@@ -221224,7 +221224,7 @@ index 00000000..1af18a60
 +        return
 +    }
 +    let title = "100gram registry change for Telegram ID \(peerId)"
-+    let body = "Please review this requested change and, if approved, apply it to badges/registry.json and merge the resulting pull request. The registry is published only after GitHub Actions signs it.\\n\\n```json\\n\(json)\\n```"
++    let body = "Please review this requested change and, if approved, apply it to badges/registry.json and merge the resulting pull request. The registry is published only after GitHub Actions signs it.\n\n```json\n\(json)\n```"
 +    components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
 +    guard let url = components.url else {
 +        completion(false)
