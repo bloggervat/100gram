@@ -20,8 +20,11 @@ patches = [
     root / "patches" / "100gram-port.patch",
 ]
 for patch in patches:
-    subprocess.run(["git", "apply", "--recount", "--check", str(patch)], cwd=source, check=True)
-    subprocess.run(["git", "apply", "--recount", str(patch)], cwd=source, check=True)
+    # The port patch contains Git binary sections; --recount rewrites hunk boundaries
+    # across those sections and makes Git misclassify later new-file diffs as depending
+    # on old contents. Keep the original, generated hunk counts intact.
+    subprocess.run(["git", "apply", "--check", str(patch)], cwd=source, check=True)
+    subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
 
 # The largest in-app logo is 100 pt (AyuSettingsHeaderItem); the icon picker is
 # at most 72 pt. Ship 300 px previews for 3x screens instead of decoding 1254 px
