@@ -177923,7 +177923,7 @@ new file mode 100644
 index 00000000..e0cecf8e
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -0,0 +1,843 @@
+@@ -0,0 +1,863 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -177939,6 +177939,10 @@ index 00000000..e0cecf8e
 +
 +// The exteraGram pages: the main page, General, Chats, Interface, Message Menu, MessageShot, Other.
 +
++public enum AyuBadgeAdminBridge {
++    public static var open: ((AccountContext, Int64, @escaping (ViewController) -> Void) -> Void)?
++}
++
 +private enum ExteraGramRow: Int32 {
 +    case general = 11
 +    case appearance
@@ -177946,6 +177950,7 @@ index 00000000..e0cecf8e
 +    case plugins
 +    case materialDesign
 +    case other
++    case badgeAdmin = 17
 +}
 +
 +/// exteraGram preferences (MainPreferencesActivity): the logo header, then Categories
@@ -177970,6 +177975,17 @@ index 00000000..e0cecf8e
 +            push?(ayuMaterialDesignController(context: context))
 +        case .other:
 +            push?(ayuOtherSettingsController(context: context, navigation: navigation?()))
++        case .badgeAdmin:
++            let ru = ayuIsRussian(context)
++            let alert = UIAlertController(title: ru ? "Админ-панель бейджей" : "Badge admin panel", message: ru ? "Введи Telegram ID пользователя, чтобы изменить его бейдж и оформление." : "Enter a Telegram ID to edit that user's badge and profile styling.", preferredStyle: .alert)
++            alert.addTextField { field in field.placeholder = "Telegram ID"; field.keyboardType = .numberPad }
++            alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel))
++            alert.addAction(UIAlertAction(title: ru ? "Открыть" : "Open", style: .default, handler: { _ in
++                guard let text = alert.textFields?.first?.text, let peerId = Int64(text), peerId > 0 else { return }
++                let accountId = context.account.peerId.id._internalGetInt64Value()
++                AyuBadgeAdminBridge.open?(context, peerId, { push?($0) })
++            }))
++            context.sharedContext.applicationBindings.presentNativeController(alert)
 +        }
 +    }, toggle: { _, _ in })
 +    let icons: [ExteraGramRow: UIImage?] = [
@@ -177978,7 +177994,8 @@ index 00000000..e0cecf8e
 +        .chats: AyuSettingsIcons.glyph("AyuGram/Chats", color: UIColor(rgb: 0x34C759), side: 20.0),
 +        .plugins: AyuSettingsIcons.glyph("AyuGram/Plugins", color: UIColor(rgb: 0x007AFF), side: 20.0),
 +        .materialDesign: AyuSettingsIcons.symbol("switch.2", color: UIColor(rgb: 0x6750A4)),
-+        .other: AyuSettingsIcons.symbol("star.fill", color: UIColor(rgb: 0xFF9500))
++        .other: AyuSettingsIcons.symbol("star.fill", color: UIColor(rgb: 0xFF9500)),
++        .badgeAdmin: AyuSettingsIcons.symbol("shield.lefthalf.filled", color: UIColor(rgb: 0xFF9500))
 +    ]
 +    let signal = context.sharedContext.presentationData
 +    |> deliverOnMainQueue
@@ -177994,6 +178011,9 @@ index 00000000..e0cecf8e
 +            .link(1, ExteraGramRow.materialDesign.rawValue, icons[.materialDesign] ?? nil, AyuStrings.materialDesignToggle.text(ru), ""),
 +            .link(1, ExteraGramRow.other.rawValue, icons[.other] ?? nil, AyuStrings.other.text(ru), "")
 +        ]
++        if AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) {
++            entries.append(.link(1, ExteraGramRow.badgeAdmin.rawValue, icons[.badgeAdmin] ?? nil, ru ? "Админ-панель: бейджи и оформление" : "Admin panel: badges and styling", ""))
++        }
 +        if !AyuFeatureGate.isUnlocked {
 +            entries.remove(at: 5)
 +        }
@@ -221052,7 +221072,7 @@ index 00000000..1af18a60
 +
 +// MARK: - Desk
 +
-+private func ayuBadgeDeskController(context: AccountContext, peerId: Int64, selfEdit: Bool) -> ViewController {
++func ayuBadgeDeskController(context: AccountContext, peerId: Int64, selfEdit: Bool) -> ViewController {
 +    let isOwnBadge = peerId == context.account.peerId.id._internalGetInt64Value()
 +    let original = ayuDeskOriginal(peerId: peerId, isOwnBadge: isOwnBadge)
 +    let initialState = AyuDeskState(original: original, draft: original)
@@ -226182,12 +226202,16 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Pe
 index bb413618..6e50d8c3 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
-@@ -52,6 +52,12 @@ extension PeerInfoScreenNode {
+@@ -52,6 +52,16 @@ extension PeerInfoScreenNode {
              }
          }
          switch section {
 +        case .ayuGram:
 +            let context = self.context
++            AyuBadgeAdminBridge.open = { context, peerId, push in
++                let accountId = context.account.peerId.id._internalGetInt64Value()
++                push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: peerId == accountId))
++            }
 +            ayuOpenSettingsAuthenticated(context: context, { push(ayuSettingsController(context: context)) })
 +        case .ayuGramPreferences:
 +            let context = self.context
