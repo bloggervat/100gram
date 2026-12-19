@@ -168655,7 +168655,7 @@ new file mode 100644
 index 00000000..2450ec24
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuCategoryScreens.swift
-@@ -0,0 +1,588 @@
+@@ -0,0 +1,591 @@
 +import Foundation
 +import UIKit
 +import Display
