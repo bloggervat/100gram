@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${APP_PATH:?set APP_PATH to the built VoidGram.app}"
+: "${APP_PATH:?set APP_PATH to the built AyuGram.app}"
 dist="${DIST_DIR:-$PWD/dist}"
 test "$(uname -s)" = Darwin || { echo "Packaging needs macOS." >&2; exit 1; }
 test -d "$APP_PATH"
 mkdir -p "$dist"
 dist="$(cd "$dist" && pwd)"
-stage="$(mktemp -d "${TMPDIR:-/tmp}/voidgram-dmg.XXXXXX")"
+stage="$(mktemp -d "${TMPDIR:-/tmp}/ayugram-dmg.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
-app="$stage/VoidGram.app"
+app="$stage/AyuGram.app"
 ditto "$APP_PATH" "$app"
 plist="$app/Contents/Info.plist"
-test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = VoidGram
+test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")" = AyuGram
 case "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")" in
-  com.voidgram.desktop|com.voidgram.desktop.debug) ;;
+  com.ayugram.desktop|com.ayugram.desktop.debug) ;;
   *) echo "Unexpected application bundle identifier." >&2; exit 1 ;;
 esac
 test -s "$app/Contents/Resources/AppIcon-Default.icns"
-lipo "$app/Contents/MacOS/VoidGram" -verify_arch x86_64 arm64
+lipo "$app/Contents/MacOS/AyuGram" -verify_arch x86_64 arm64
 
 while IFS= read -r -d '' library; do
   codesign --force --sign - "$library"
@@ -26,17 +26,17 @@ done < <(find "$app/Contents/Frameworks" -type f -name '*.dylib' -print0)
 codesign --force --sign - "$app"
 codesign --verify --deep --strict --verbose=2 "$app"
 
-ditto -c -k --sequesterRsrc --keepParent "$app" "$dist/voidgram-desktop-macos-universal.zip"
+ditto -c -k --sequesterRsrc --keepParent "$app" "$dist/ayugram-desktop-macos-universal.zip"
 ln -s /Applications "$stage/Applications"
 # hdiutil sometimes answers "Resource busy" on a CI runner (Spotlight holds the folder): try again.
 for attempt in 1 2 3 4 5; do
   if hdiutil create -ov -format UDZO -volname 100gram -srcfolder "$stage" \
-    "$dist/voidgram-desktop-macos-universal.dmg"; then break; fi
+    "$dist/ayugram-desktop-macos-universal.dmg"; then break; fi
   [ "$attempt" -lt 5 ] || { echo "hdiutil failed 5 times" >&2; exit 1; }
   sleep 15
 done
 (
   cd "$dist"
-  shasum -a 256 voidgram-desktop-macos-universal.zip voidgram-desktop-macos-universal.dmg > SHA256SUMS-macos.txt
+  shasum -a 256 ayugram-desktop-macos-universal.zip ayugram-desktop-macos-universal.dmg > SHA256SUMS-macos.txt
 )
 echo "Packages: $dist"

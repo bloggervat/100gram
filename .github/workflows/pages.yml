@@ -1,6 +1,6 @@
 name: Website
 
-# Publishes website/dist to GitHub Pages: https://voidgram.vinx.best/ (GitHub Pages, also neosay-dev.github.io/VoidGram)
+# Publishes website/dist to GitHub Pages: https://100gram.vinx.best/ (GitHub Pages, also neosay-dev.github.io/100gram)
 on:
   push:
     branches: [main]

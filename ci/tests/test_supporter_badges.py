@@ -135,6 +135,32 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertTrue(all("100gram" in badge["title"] for badge in badges if badge["id"] in {8276132300, 7556953433, 7864640050}))
         self.assertFalse(any("ayugram-ios" in badge.get("title", "").lower() for badge in badges))
 
+    def test_rgb_name_access_is_donor_scoped_but_rendered_for_every_viewer(self):
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
+        name_style = patch[patch.index("public func nameStyle(peerId:"):patch.index("public func canChooseAvatarFrame(peerId:")]
+        self.assertIn("canUseRGBName(peerId: peerId)", name_style)
+        self.assertIn("donor || style.color == nil", name_style)
+        self.assertIn('badge[\"donor\"]', patch)
+        self.assertIn('badge[\"rgbName\"]', patch)
+        self.assertIn('badge[\"tier\"] as? String) == \"donor\"', patch)
+        editor = patch[patch.index("@objc private func colorPressed"):patch.index("@objc private func glowModeChanged")]
+        self.assertIn("canUseRGBName(peerId: peerId)", editor)
+
+    def test_round_video_picker_precedes_capture_and_configures_effect_quality(self):
+        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
+        overlay_start = patch.index("final class AyuRoundVideoPreviewOverlay")
+        overlay_end = patch.index("diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift", overlay_start)
+        overlay = patch[overlay_start:overlay_end]
+        self.assertIn("Live camera; effect is applied to the recording", overlay)
+        self.assertIn("Камера живая; эффект применится к записи", overlay)
+        self.assertIn('forKey: \"ayu.media.mask\"', overlay)
+        self.assertIn('forKey: \"ayu.media.studio\"', overlay)
+        self.assertIn('forKey: \"ayu.media.resolution\"', overlay)
+        self.assertIn('forKey: \"ayu.media.bitrate\"', overlay)
+        self.assertIn('setTitleColor(.white', overlay)
+        self.assertIn('self.startButton.backgroundColor = UIColor(rgb: 0x007AFF)', overlay)
+        self.assertIn("controller.ayuPrepareRoundVideoRecording", patch)
+
     def test_position_setting_is_removed_and_ios_badges_always_lead(self):
         patch = (ROOT / "patches" / "100gram-port.patch").read_text()
         additions = "\n".join(line[1:] for line in patch.splitlines() if line.startswith("+") and not line.startswith("+++"))

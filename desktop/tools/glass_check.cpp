@@ -1,8 +1,8 @@
-// Visual check of the Liquid Glass shader (voidgram_liquid_glass.cpp) without building the app:
-//   g++ -std=c++20 -DVOIDGRAM_GLASS_STANDALONE -I <src>/Telegram/SourceFiles $(pkg-config --cflags Qt6Gui) \
-//     desktop/tools/glass_check.cpp <src>/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.cpp $(pkg-config --libs Qt6Gui) -o glass_check
+// Visual check of the Liquid Glass shader (ayugram_liquid_glass.cpp) without building the app:
+//   g++ -std=c++20 -DAYUGRAM_GLASS_STANDALONE -I <src>/Telegram/SourceFiles $(pkg-config --cflags Qt6Gui) \
+//     desktop/tools/glass_check.cpp <src>/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.cpp $(pkg-config --libs Qt6Gui) -o glass_check
 //   QT_QPA_PLATFORM=offscreen ./glass_check glass.png
-#include "voidgram/voidgram_liquid_glass.h"
+#include "ayugram/ayugram_liquid_glass.h"
 #include <QtGui/QGuiApplication>
 #include <QtGui/QPainter>
 #include <QtGui/QLinearGradient>
@@ -25,7 +25,7 @@ int main(int argc, char **argv) {
 	const QPoint spots[] = { QPoint(60, 100), QPoint(330, 90), QPoint(640, 170) };
 	for (int i = 0; i < 3; ++i) {
 		const QRect r(spots[i], QSize(sizes[i], sizes[i]));
-		QImage glass = VoidGram::RenderLiquidGlass(page.copy(r), true);
+		QImage glass = AyuGram::RenderLiquidGlass(page.copy(r), true);
 		assert(glass.size() == r.size());
 		assert(qAlpha(glass.pixel(0, 0)) == 0);             // outside the circle stays clear
 		assert(qAlpha(glass.pixel(r.width() / 2, r.height() / 2)) == 255); // the middle is solid glass

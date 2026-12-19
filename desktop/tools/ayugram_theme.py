@@ -1,6 +1,6 @@
 """Builds the 100gram night theme (Telegram iOS's night palette) from tdesktop's night theme.
 
-    python3 desktop/tools/voidgram_theme.py <tdesktop>/Telegram/Resources/night.tdesktop-theme <out.tdesktop-theme>
+    python3 desktop/tools/ayugram_theme.py <tdesktop>/Telegram/Resources/night.tdesktop-theme <out.tdesktop-theme>
 
 Every blue-tinted dark grey of the night theme becomes a neutral grey of about half its lightness, every blue
 becomes iOS's blue at the same lightness, and the colours the screens are built from are set to the iOS night

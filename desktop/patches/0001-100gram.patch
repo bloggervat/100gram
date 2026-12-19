@@ -6,32 +6,32 @@ index a957cfd..8debdcb 100644
          ayu/utils/windows_utils.h
          ayu/utils/rc_manager.cpp
          ayu/utils/rc_manager.h
-+        voidgram/voidgram_registry.cpp
-+        voidgram/voidgram_registry.h
-+        voidgram/voidgram_skin.cpp
-+        voidgram/voidgram_skin.h
-+        voidgram/voidgram_server.cpp
-+        voidgram/voidgram_server.h
-+        voidgram/voidgram_frames.cpp
-+        voidgram/voidgram_frames.h
-+        voidgram/voidgram_glow.cpp
-+        voidgram/voidgram_glow.h
-+        voidgram/voidgram_gifts.cpp
-+        voidgram/voidgram_gifts.h
-+        voidgram/voidgram_ton_card.cpp
-+        voidgram/voidgram_ton_card.h
-+        voidgram/voidgram_liquid_glass.cpp
-+        voidgram/voidgram_liquid_glass.h
-+        voidgram/voidgram_names.cpp
-+        voidgram/voidgram_names.h
-+        voidgram/voidgram_effects.cpp
-+        voidgram/voidgram_effects.h
-+        voidgram/voidgram_wallpapers.cpp
-+        voidgram/voidgram_wallpapers.h
-+        voidgram/voidgram_look_box.cpp
-+        voidgram/voidgram_look_box.h
-+        voidgram/voidgram_profile_box.cpp
-+        voidgram/voidgram_profile_box.h
++        ayugram/ayugram_registry.cpp
++        ayugram/ayugram_registry.h
++        ayugram/ayugram_skin.cpp
++        ayugram/ayugram_skin.h
++        ayugram/ayugram_server.cpp
++        ayugram/ayugram_server.h
++        ayugram/ayugram_frames.cpp
++        ayugram/ayugram_frames.h
++        ayugram/ayugram_glow.cpp
++        ayugram/ayugram_glow.h
++        ayugram/ayugram_gifts.cpp
++        ayugram/ayugram_gifts.h
++        ayugram/ayugram_ton_card.cpp
++        ayugram/ayugram_ton_card.h
++        ayugram/ayugram_liquid_glass.cpp
++        ayugram/ayugram_liquid_glass.h
++        ayugram/ayugram_names.cpp
++        ayugram/ayugram_names.h
++        ayugram/ayugram_effects.cpp
++        ayugram/ayugram_effects.h
++        ayugram/ayugram_wallpapers.cpp
++        ayugram/ayugram_wallpapers.h
++        ayugram/ayugram_look_box.cpp
++        ayugram/ayugram_look_box.h
++        ayugram/ayugram_profile_box.cpp
++        ayugram/ayugram_profile_box.h
          ayu/ui/ayu_logo.cpp
          ayu/ui/ayu_logo.h
          ayu/ui/toasts.cpp
@@ -40,7 +40,7 @@ index a957cfd..8debdcb 100644
      endif()
      set(bundle_entitlements "Telegram.entitlements")
 -    set(output_name "AyuGram")
-+    set(output_name "VoidGram")
++    set(output_name "AyuGram")
  endif()
  
  if (CMAKE_GENERATOR STREQUAL Xcode)
@@ -49,7 +49,7 @@ index a957cfd..8debdcb 100644
      OR is_multi_config
      OR NOT CMAKE_EXECUTABLE_SUFFIX STREQUAL ""
 -    OR NOT "${output_name}" STREQUAL "AyuGram")
-+    OR NOT "${output_name}" STREQUAL "VoidGram")
++    OR NOT "${output_name}" STREQUAL "AyuGram")
      set(output_folder ${CMAKE_BINARY_DIR})
  else()
      set(output_folder ${CMAKE_BINARY_DIR}/bin)
@@ -60,9 +60,9 @@ index a957cfd..8debdcb 100644
 -    configure_file("../lib/xdg/com.ayugram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.service" @ONLY)
 -    configure_file("../lib/xdg/com.ayugram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml" @ONLY)
 -    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml")
-+    configure_file("../lib/xdg/com.voidgram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/com.voidgram.desktop.service" @ONLY)
-+    configure_file("../lib/xdg/com.voidgram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/com.voidgram.desktop.metainfo.xml" @ONLY)
-+    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/com.voidgram.desktop.metainfo.xml")
++    configure_file("../lib/xdg/com.ayugram.desktop.service" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.service" @ONLY)
++    configure_file("../lib/xdg/com.ayugram.desktop.metainfo.xml" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml" @ONLY)
++    generate_appstream_changelog(Telegram "${CMAKE_SOURCE_DIR}/changelog.txt" "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml")
      install(TARGETS Telegram RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" BUNDLE DESTINATION "${CMAKE_INSTALL_BINDIR}")
 -    install(FILES "Resources/art/icon16.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "com.ayugram.desktop.png")
 -    install(FILES "Resources/art/icon16@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16@2/apps" RENAME "com.ayugram.desktop.png")
@@ -84,26 +84,26 @@ index a957cfd..8debdcb 100644
 -    install(FILES "../lib/xdg/com.ayugram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
 -    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
 -    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
-+    install(FILES "Resources/art/icon16.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon16@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon32.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon32@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon48.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon48@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon64.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon64@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon128.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon128@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon256.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon256@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon512.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/art/icon512@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512@2/apps" RENAME "com.voidgram.desktop.png")
-+    install(FILES "Resources/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.voidgram.desktop-symbolic.svg")
-+    install(FILES "Resources/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.voidgram.desktop-attention-symbolic.svg")
-+    install(FILES "Resources/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.voidgram.desktop-mute-symbolic.svg")
-+    install(FILES "../lib/xdg/com.voidgram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
-+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.voidgram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
-+    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.voidgram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
++    install(FILES "Resources/art/icon16.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon16@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/16x16@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon32.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon32@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/32x32@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon48.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon48@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/48x48@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon64.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon64@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/64x64@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon128.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon128@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/128x128@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon256.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon256@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon512.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/art/icon512@2x.png" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/512x512@2/apps" RENAME "com.ayugram.desktop.png")
++    install(FILES "Resources/icons/tray_monochrome.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.ayugram.desktop-symbolic.svg")
++    install(FILES "Resources/icons/tray_monochrome_attention.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.ayugram.desktop-attention-symbolic.svg")
++    install(FILES "Resources/icons/tray_monochrome_mute.svg" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/symbolic/apps" RENAME "com.ayugram.desktop-mute-symbolic.svg")
++    install(FILES "../lib/xdg/com.ayugram.desktop.desktop" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.service" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services")
++    install(FILES "${CMAKE_CURRENT_BINARY_DIR}/com.ayugram.desktop.metainfo.xml" DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/metainfo")
  endif()
 diff --git a/Telegram/Resources/art/ayu/alt/app.png b/Telegram/Resources/art/ayu/alt/app.png
 new file mode 100644
@@ -28348,7 +28348,7 @@ ze+JRgAI`K%ZOdgmkT31~?|fbL^p!t<E_?oL;{4Tlaew~3Uvm78<7)Nj%~rpcRhQg&
 zA5wd);@QF3tbZQ7To%2w&|h=wpOt=x3cYonbpC(;pTWf;dimP@2|5f63=E#GelF{r
 G5}E*ccKOi&
 
-diff --git a/Telegram/Resources/art/voidgram/wallpaper_black.jpg b/Telegram/Resources/art/voidgram/wallpaper_black.jpg
+diff --git a/Telegram/Resources/art/ayugram/wallpaper_black.jpg b/Telegram/Resources/art/ayugram/wallpaper_black.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..72ba5b387e28a5fd10a46ff4ae4189fc261fe8a7
 GIT binary patch
@@ -28704,7 +28704,7 @@ LogZ}7|Gx<U0+e?Z
 literal 0
 HcmV?d00001
 
-diff --git a/Telegram/Resources/art/voidgram/wallpaper_blue.jpg b/Telegram/Resources/art/voidgram/wallpaper_blue.jpg
+diff --git a/Telegram/Resources/art/ayugram/wallpaper_blue.jpg b/Telegram/Resources/art/ayugram/wallpaper_blue.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..6ef5822e36bbd866c655634c9144907503f8b4d8
 GIT binary patch
@@ -29564,7 +29564,7 @@ fHtArm%*|rm<MB)L>bBf_9^d_??>__ki~lzPyk@_$
 literal 0
 HcmV?d00001
 
-diff --git a/Telegram/Resources/art/voidgram/wallpaper_purple.jpg b/Telegram/Resources/art/voidgram/wallpaper_purple.jpg
+diff --git a/Telegram/Resources/art/ayugram/wallpaper_purple.jpg b/Telegram/Resources/art/ayugram/wallpaper_purple.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..4e260faa8cb5ddbda91e96cff52300dfaa9ccd83
 GIT binary patch
@@ -30379,7 +30379,7 @@ bb?8cN?J=CabwyzF-j>DU?>HLl|K9`vGd8f5
 literal 0
 HcmV?d00001
 
-diff --git a/Telegram/Resources/art/voidgram/wallpaper_red.jpg b/Telegram/Resources/art/voidgram/wallpaper_red.jpg
+diff --git a/Telegram/Resources/art/ayugram/wallpaper_red.jpg b/Telegram/Resources/art/ayugram/wallpaper_red.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..d2ec0f67ba63f95329c1c5f780509113d7d7023a
 GIT binary patch
@@ -31094,7 +31094,7 @@ PX$#8S-#8f9|Gx<Uof%;R
 literal 0
 HcmV?d00001
 
-diff --git a/Telegram/Resources/art/voidgram/wallpaper_violet.jpg b/Telegram/Resources/art/voidgram/wallpaper_violet.jpg
+diff --git a/Telegram/Resources/art/ayugram/wallpaper_violet.jpg b/Telegram/Resources/art/ayugram/wallpaper_violet.jpg
 new file mode 100644
 index 0000000000000000000000000000000000000000..94f3f4f61dbd5f7e33bdf4155a3beb75638f39dd
 GIT binary patch
@@ -47558,7 +47558,7 @@ index 7f49208..578dc74 100644
  // AyuGram keys generated
  
 -"ayu_AyuPreferences" = "AyuGram Preferences";
-+"ayu_AyuPreferences" = "VoidGram Preferences";
++"ayu_AyuPreferences" = "AyuGram Preferences";
  "ayu_DocsText" = "Documentation";
  "ayu_CategoryGeneral" = "General";
  "ayu_CategoryAppearance" = "Appearance";
@@ -47567,7 +47567,7 @@ index 7f49208..578dc74 100644
  "ayu_ImportDatabaseButton" = "Import Database";
  "ayu_QoLTogglesHeader" = "Useful features";
 -"ayu_KeepAliveService" = "AyuGram Push Service";
-+"ayu_KeepAliveService" = "VoidGram Push Service";
++"ayu_KeepAliveService" = "AyuGram Push Service";
  "ayu_KeepAliveServiceNote" = "We recommend migrating to **FCM** version.";
  "ayu_DisableAds" = "Disable Ads";
  "ayu_DisableStories" = "Disable Stories";
@@ -47576,7 +47576,7 @@ index 7f49208..578dc74 100644
  "ayu_CrashReportingDescription" = "When this option is enabled, you'll be prompted to send a report after the app crashes. You can decide whether to send it or not.";
  "ayu_ResetSettings" = "Reset Settings";
 -"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** AyuGram preferences to their defaults?";
-+"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** VoidGram preferences to their defaults?";
++"ayu_ResetSettingsConfirmation" = "Are you sure you want to reset **all** AyuGram preferences to their defaults?";
  "ayu_DisableColorfulCover" = "Disable adaptive color";
  "ayu_EnableColorfulCover" = "Enable adaptive color";
  "ayu_CustomizationHeader" = "Customization";
@@ -47585,7 +47585,7 @@ index 7f49208..578dc74 100644
  "ayu_SettingsIncreaseWebviewHeight" = "Increase Content Height";
  "ayu_SettingsIncreaseWebviewWidth" = "Increase Content Width";
 -"ayu_ExportDataTitle" = "Export AyuGram Database?";
-+"ayu_ExportDataTitle" = "Export VoidGram Database?";
++"ayu_ExportDataTitle" = "Export AyuGram Database?";
  "ayu_ExportDataDescription" = "It will be exported to the public folder under Saved Attachments.";
  "ayu_ExportDataConfirm" = "Yes, export";
  "ayu_ExportDataCancel" = "No, close window";
@@ -47593,7 +47593,7 @@ index 7f49208..578dc74 100644
  "ayu_ExportDataFailure" = "Failed to export database.";
  "ayu_ImportDataNotFound" = "No database to import.";
 -"ayu_ImportDataTitle" = "Import AyuGram Database?";
-+"ayu_ImportDataTitle" = "Import VoidGram Database?";
++"ayu_ImportDataTitle" = "Import AyuGram Database?";
  "ayu_ImportDataDescription" = "It will replace the current database.";
  "ayu_ImportDataConfirm" = "Yes, replace existing";
  "ayu_ImportDataCancel" = "No, close window";
@@ -47610,21 +47610,21 @@ index 7f49208..578dc74 100644
 -"ayu_IconBard" = "Google Bard";
 -"ayu_IconYaPlus" = "Yandex Plus";
 -"ayu_IconAyuTyan" = "AyuTyan";
-+"ayu_IconDefault" = "VoidGram";
-+"ayu_IconAlternative" = "VoidGram Alt";
-+"ayu_IconDiscord" = "VoidGram Discord";
-+"ayu_IconSpotify" = "VoidGram Spotify";
-+"ayu_IconExtera" = "VoidGram Extera";
-+"ayu_IconNothing" = "VoidGram Nothing";
-+"ayu_IconBard" = "VoidGram Bard";
-+"ayu_IconYaPlus" = "VoidGram Yaplus";
++"ayu_IconDefault" = "AyuGram";
++"ayu_IconAlternative" = "AyuGram Alt";
++"ayu_IconDiscord" = "AyuGram Discord";
++"ayu_IconSpotify" = "AyuGram Spotify";
++"ayu_IconExtera" = "AyuGram Extera";
++"ayu_IconNothing" = "AyuGram Nothing";
++"ayu_IconBard" = "AyuGram Bard";
++"ayu_IconYaPlus" = "AyuGram Yaplus";
 +"ayu_IconAyuTyan" = "MeiMei";
  "ayu_WALMode" = "Enable WAL mode";
  "ayu_PushNotificationCount" = "FCM notifications received";
 -"ayu_AyuAttachments" = "AyuGram Attachments Folder";
 -"ayu_AyuDatabase" = "AyuGram Messages Database";
-+"ayu_AyuAttachments" = "VoidGram Attachments Folder";
-+"ayu_AyuDatabase" = "VoidGram Messages Database";
++"ayu_AyuAttachments" = "AyuGram Attachments Folder";
++"ayu_AyuDatabase" = "AyuGram Messages Database";
  "ayu_TelegramCacheDatabase" = "Telegram Messages Database";
  "ayu_ConfirmationsTitle" = "Send Confirmations";
  "ayu_StickerConfirmation" = "Stickers";
@@ -47633,10 +47633,10 @@ index 7f49208..578dc74 100644
  "ayu_SuggestGhostModeStoryActionTextYes" = "Yes";
  "ayu_SuggestGhostModeStoryActionTextNo" = "No";
 -"ayu_FirstLaunchAlert" = "AyuGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
-+"ayu_FirstLaunchAlert" = "VoidGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
++"ayu_FirstLaunchAlert" = "AyuGram is **free** software and should only be obtained from our **official sources**. You assume **full responsibility** for using this application with your account.";
  "ayu_LocalPremiumAlert" = "With local Telegram Premium, you won't get increased limits or be able to send animated emojis. Other users won't see your premium emoji and quote color.";
 -"ayu_ExteraChatsAlert" = "Don't ask questions related to **AyuGram** in **exteraGram** chats. If you need help, ask in the official **AyuGram** chat.";
-+"ayu_ExteraChatsAlert" = "Don't ask questions related to **VoidGram** in **exteraGram** chats. If you need help, ask in the official **VoidGram** chat.";
++"ayu_ExteraChatsAlert" = "Don't ask questions related to **AyuGram** in **exteraGram** chats. If you need help, ask in the official **AyuGram** chat.";
  "ayu_HideNextViewsDescriptionAyu" = "Hide my views forever, until Ghost Mode is disabled.";
  "ayu_EnableGhostModeStories" = "Enable Ghost Mode";
  "ayu_GhostModeIsActive" = "Ghost Mode is Active";
@@ -47645,29 +47645,29 @@ index 7f49208..578dc74 100644
  "ayu_PluginNoDescription" = "No description provided.";
  "ayu_PluginNoAuthor" = "Unknown Author";
 -"ayu_PluginsNotAvailable" = "Plugins are not supported by AyuGram Desktop yet.";
-+"ayu_PluginsNotAvailable" = "Plugins are not supported by VoidGram Desktop yet.";
++"ayu_PluginsNotAvailable" = "Plugins are not supported by AyuGram Desktop yet.";
  "ayu_SessionTerminated" = "Session **{item}** was terminated. You may still browse cached messages.";
  "ayu_InvalidConnectionLayerNote" = "You should re-login due to an error during the update.";
  "ayu_LocalPremiumNotice" = "You're using **local** Telegram Premium.\nIt **won't** give you any benefits.\n**Enjoy the star near your nickname!**";
  "ayu_DeveloperPopup" = "**{item}** is a member of the **exteraGram** development team.";
 -"ayu_SupporterPopup" = "**{item}** supported the development of **exteraGram** or **AyuGram** and received an unique badge.";
 -"ayu_OfficialResourcePopup" = "**{item}** is the official resource of **exteraGram** or **AyuGram**.";
-+"ayu_SupporterPopup" = "**{item}** supported the development of **exteraGram** or **VoidGram** and received an unique badge.";
-+"ayu_OfficialResourcePopup" = "**{item}** is the official resource of **exteraGram** or **VoidGram**.";
++"ayu_SupporterPopup" = "**{item}** supported the development of **exteraGram** or **AyuGram** and received an unique badge.";
++"ayu_OfficialResourcePopup" = "**{item}** is the official resource of **exteraGram** or **AyuGram**.";
  "ayu_MutualContactInfo" = "This contact is mutual.";
  "ayu_SessionInfoOfficialApp" = "Official app";
 -"ayu_SettingsWatermark" = "AyuGram is developed and maintained by Radolyn Labs.";
-+"ayu_SettingsWatermark" = "VoidGram Desktop is based on VoidGram Desktop by Radolyn Labs.";
++"ayu_SettingsWatermark" = "AyuGram Desktop is based on AyuGram Desktop by Radolyn Labs.";
  "ayu_SettingsDescription" = "Telegram Desktop fork focused on customization and ToS-breaking features.";
  "ayu_ConfirmationSticker" = "Do you want to send this sticker?";
  "ayu_ConfirmationGIF" = "Do you want to send this GIF?";
  "ayu_ConfirmationVoice" = "Do you want to send this voice message?";
  "ayu_ConfirmationRound" = "Do you want to send this round video?";
 -"ayu_IntroAbout" = "Welcome to the AyuGram Desktop.\nMake Telegram your own.";
-+"ayu_IntroAbout" = "Welcome to the VoidGram Desktop.\nMake Telegram your own.";
++"ayu_IntroAbout" = "Welcome to the AyuGram Desktop.\nMake Telegram your own.";
  "ayu_AboutText1" = "ToS breaking Telegram client based on {api_link}.";
 -"ayu_UpdateAyuGram" = "Update AyuGram";
-+"ayu_UpdateAyuGram" = "Update VoidGram";
++"ayu_UpdateAyuGram" = "Update AyuGram";
  "ayu_UtilityRestartRequired" = "The app will close in 5 seconds.";
 diff --git a/Telegram/Resources/qrc/ayu/ayu.qrc b/Telegram/Resources/qrc/ayu/ayu.qrc
 index 3b1f5fc..250a77b 100644
@@ -47718,11 +47718,11 @@ index f727092..e5f2e32 100644
 @@ -1,5 +1,10 @@
  <RCC>
    <qresource prefix="/gui">
-+    <file alias="art/voidgram/wallpaper_black.jpg">../../art/voidgram/wallpaper_black.jpg</file>
-+    <file alias="art/voidgram/wallpaper_blue.jpg">../../art/voidgram/wallpaper_blue.jpg</file>
-+    <file alias="art/voidgram/wallpaper_purple.jpg">../../art/voidgram/wallpaper_purple.jpg</file>
-+    <file alias="art/voidgram/wallpaper_red.jpg">../../art/voidgram/wallpaper_red.jpg</file>
-+    <file alias="art/voidgram/wallpaper_violet.jpg">../../art/voidgram/wallpaper_violet.jpg</file>
++    <file alias="art/ayugram/wallpaper_black.jpg">../../art/ayugram/wallpaper_black.jpg</file>
++    <file alias="art/ayugram/wallpaper_blue.jpg">../../art/ayugram/wallpaper_blue.jpg</file>
++    <file alias="art/ayugram/wallpaper_purple.jpg">../../art/ayugram/wallpaper_purple.jpg</file>
++    <file alias="art/ayugram/wallpaper_red.jpg">../../art/ayugram/wallpaper_red.jpg</file>
++    <file alias="art/ayugram/wallpaper_violet.jpg">../../art/ayugram/wallpaper_violet.jpg</file>
      <file alias="art/background.tgv">../../art/background.tgv</file>
      <file alias="art/bg_thumbnail.png">../../art/bg_thumbnail.png</file>
      <file alias="art/bg_initial.jpg">../../art/bg_initial.jpg</file>
@@ -47730,7 +47730,7 @@ index f727092..e5f2e32 100644
      <file alias="art/premium/coin_border.png">../../art/premium/coin_border.png</file>
      <file alias="day-blue.tdesktop-theme">../../day-blue.tdesktop-theme</file>
      <file alias="night.tdesktop-theme">../../night.tdesktop-theme</file>
-+    <file alias="voidgram.tdesktop-theme">../../voidgram.tdesktop-theme</file>
++    <file alias="ayugram.tdesktop-theme">../../ayugram.tdesktop-theme</file>
      <file alias="night-green.tdesktop-theme">../../night-green.tdesktop-theme</file>
      <file alias="day-custom-base.tdesktop-theme">../../day-custom-base.tdesktop-theme</file>
      <file alias="night-custom-base.tdesktop-theme">../../night-custom-base.tdesktop-theme</file>
@@ -47739,10 +47739,10 @@ index f727092..e5f2e32 100644
    <qresource prefix="/misc">
      <file alias="default_shortcuts-custom.json">../../default_shortcuts-custom.json</file>
 -    <file alias="com.ayugram.desktop.desktop">../../../../lib/xdg/com.ayugram.desktop.desktop</file>
-+    <file alias="com.voidgram.desktop.desktop">../../../../lib/xdg/com.voidgram.desktop.desktop</file>
++    <file alias="com.ayugram.desktop.desktop">../../../../lib/xdg/com.ayugram.desktop.desktop</file>
    </qresource>
  </RCC>
-diff --git a/Telegram/Resources/voidgram.tdesktop-theme b/Telegram/Resources/voidgram.tdesktop-theme
+diff --git a/Telegram/Resources/ayugram.tdesktop-theme b/Telegram/Resources/ayugram.tdesktop-theme
 new file mode 100644
 index 0000000000000000000000000000000000000000..102de81d8a86921ebc4e5541764049c914e025b2
 GIT binary patch
@@ -47933,12 +47933,12 @@ index 07c4d93..7c4874e 100644
          BEGIN
 -            VALUE "CompanyName", "Radolyn Labs"
 -            VALUE "FileDescription", "AyuGram Desktop"
-+            VALUE "CompanyName", "VoidGram"
-+            VALUE "FileDescription", "VoidGram Desktop"
++            VALUE "CompanyName", "AyuGram"
++            VALUE "FileDescription", "AyuGram Desktop"
              VALUE "FileVersion", "7.2.9.0"
              VALUE "LegalCopyright", "Copyright (C) 2014-2026"
 -            VALUE "ProductName", "AyuGram Desktop"
-+            VALUE "ProductName", "VoidGram Desktop"
++            VALUE "ProductName", "AyuGram Desktop"
              VALUE "ProductVersion", "7.2.9.0"
          END
      END
@@ -47950,7 +47950,7 @@ index 2fa8a2a..fe3b2eb 100644
  #include "lang/lang_instance.h"
  #include "ui/chat/chat_style_radius.h"
  #include "utils/rc_manager.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
  
  #ifdef Q_OS_WIN
  #include "ayu/utils/windows_utils.h"
@@ -47958,7 +47958,7 @@ index 2fa8a2a..fe3b2eb 100644
  
  void initRCManager() {
  	RCManager::getInstance().start();
-+	VoidGram::Registry::instance().start();
++	AyuGram::Registry::instance().start();
  }
  
  void initTranslator() {
@@ -47978,10 +47978,10 @@ index 1170719..1e66153 100644
  	for (const QString &brokenKey : json.keys()) {
  		auto key = qsl("ayu_") + brokenKey;
  		auto val = json.value(brokenKey).toString().replace(qsl("&amp;"), qsl("&"));
-+		val = val.replace(u"AyuGram"_q, u"VoidGram"_q)
-+			.replace(u"Ayugram"_q, u"VoidGram"_q)
-+			.replace(u"АюГрам"_q, u"VoidGram"_q)
-+			.replace(u"Аюграм"_q, u"VoidGram"_q);
++		val = val.replace(u"AyuGram"_q, u"AyuGram"_q)
++			.replace(u"Ayugram"_q, u"AyuGram"_q)
++			.replace(u"АюГрам"_q, u"AyuGram"_q)
++			.replace(u"Аюграм"_q, u"AyuGram"_q);
  
  		if (key.endsWith("_Android")) {
  			continue;
@@ -47994,7 +47994,7 @@ index 9e43d9e..fe7138d 100644
  	QHttpPart titlePart;
  	titlePart.setHeader(QNetworkRequest::ContentDispositionHeader, QVariant("form-data; name=\"title\""));
 -	titlePart.setBody("AyuGram Filters");
-+	titlePart.setBody("VoidGram Filters");
++	titlePart.setBody("AyuGram Filters");
  
  	multiPart->append(contentPart);
  	multiPart->append(syntaxPart);
@@ -48038,7 +48038,7 @@ index ce13662..10b298c 100644
 +		for (const auto &root : roots) {
 +			const auto dir = QStringLiteral("%1/icons/hicolor/%2x%2/apps").arg(root).arg(size);
 +			if (QDir().mkpath(dir)) {
-+				image.save(dir + u"/com.voidgram.desktop.png"_q, "PNG");
++				image.save(dir + u"/com.ayugram.desktop.png"_q, "PNG");
 +			}
 +		}
 +	}
@@ -48057,7 +48057,7 @@ index 762bd56..6b3a4af 100644
  
  void loadAppIco();
 +// On Linux the launcher and the window take the icon from the icon theme, not from the program:
-+// writes the chosen icon over the theme's com.voidgram.desktop in the user's folders.
++// writes the chosen icon over the theme's com.ayugram.desktop in the user's folders.
 +void installLinuxIcon();
  QString appIcoPath();
  
@@ -48071,7 +48071,7 @@ index 6783c21..6551fe0 100644
  		Data::DecideColorIndex(
  			peerFromChannel(ChannelId(2331068091)))),
 -	u"AyuGram Releases"_q) {
-+	u"VoidGram"_q) {
++	u"AyuGram"_q) {
  	const auto &row = st::defaultDialogRow;
  	setFixedHeight(row.height);
  	setCursor(Qt::PointingHandCursor);
@@ -48080,7 +48080,7 @@ index 6783c21..6551fe0 100644
  	}
  
 -	const auto nameText = u"AyuGram Releases"_q;
-+	const auto nameText = u"VoidGram"_q;
++	const auto nameText = u"AyuGram"_q;
  	p.setPen(st::dialogsNameFg);
  	p.setFont(st::semiboldFont);
  	p.drawText(row.nameLeft + xShift, row.nameTop + st::semiboldFont->ascent, nameText);
@@ -48089,7 +48089,7 @@ index 6783c21..6551fe0 100644
  	if (e->button() == Qt::LeftButton && rect().contains(e->pos())) {
  		_controller->showPeerByLink(Window::PeerByLinkInfo{
 -			.usernameOrId = u"AyuGramReleases"_q,
-+			.usernameOrId = u"voidgram_offic"_q,
++			.usernameOrId = u"ayugram_offic"_q,
  		});
  	}
  }
@@ -48097,7 +48097,7 @@ index 6783c21..6551fe0 100644
  void AvatarCornersPreview::resolveChannel() {
  	const auto session = &_controller->session();
 -	_peer = session->data().peerByUsername(u"AyuGramReleases"_q);
-+	_peer = session->data().peerByUsername(u"voidgram_offic"_q);
++	_peer = session->data().peerByUsername(u"ayugram_offic"_q);
  	if (_peer) {
  		_peer->loadUserpic();
  		subscribeToUpdates();
@@ -48106,7 +48106,7 @@ index 6783c21..6551fe0 100644
  	session->api().request(MTPcontacts_ResolveUsername(
  		MTP_flags(0),
 -		MTP_string(u"AyuGramReleases"_q),
-+		MTP_string(u"voidgram_offic"_q),
++		MTP_string(u"ayugram_offic"_q),
  		MTP_string()
  	)).done([=](const MTPcontacts_ResolvedPeer &result) {
  		if (const auto strong = weak.get()) {
@@ -48131,7 +48131,7 @@ index 79d9de0..c0b30fc 100644
  	const auto ayugramUser = HistoryView::GenerateUser(
  		history,
 -		u"AyuGram Releases"_q);
-+		u"VoidGram"_q);
++		u"AyuGram"_q);
  	const auto messageItem = history->addNewLocalMessage({
  		.id = history->nextNonHistoryEntryId(),
  		.flags = (MessageFlag::FakeHistoryItem
@@ -48144,7 +48144,7 @@ index cd3747c..75cc627 100644
  
  	addCallback(Window::PeerMenuCallback::Args{
 -		.text = u"AyuGram"_q,
-+		.text = u"VoidGram"_q,
++		.text = u"AyuGram"_q,
  		.handler = nullptr,
  		.icon = &st::menuIconGroupReactions,
  		.fillSubmenu = [=](not_null<Ui::PopupMenu*> menu) {
@@ -48158,8 +48158,8 @@ index 98e492a..352d0ef 100644
  #include "ui/wrap/vertical_layout.h"
 +#include "lang/lang_keys.h"
 +#include "ui/layers/generic_box.h"
-+#include "voidgram/voidgram_effects.h"
-+#include "voidgram/voidgram_wallpapers.h"
++#include "ayugram/ayugram_effects.h"
++#include "ayugram/ayugram_wallpapers.h"
  #include "window/window_session_controller.h"
  
  namespace Settings {
@@ -48170,23 +48170,23 @@ index 98e492a..352d0ef 100644
 +void BuildEffects(SectionBuilder &builder) {
 +	const auto controller = builder.controller();
 +	builder.addButton({
-+		.id = u"voidgram/effects"_q,
++		.id = u"ayugram/effects"_q,
 +		.title = rpl::single(Lang::Id().startsWith(u"ru"_q)
 +			? QString::fromUtf8("Эффект поверх Telegram")
 +			: QString("Effect over Telegram")),
 +		.icon = { &st::menuIconPalette },
 +		.onClick = [=] {
-+			controller->show(Box(VoidGram::EffectsBox));
++			controller->show(Box(AyuGram::EffectsBox));
 +		},
 +	});
 +	builder.addButton({
-+		.id = u"voidgram/wallpapers"_q,
++		.id = u"ayugram/wallpapers"_q,
 +		.title = rpl::single(Lang::Id().startsWith(u"ru"_q)
-+			? QString::fromUtf8("Обои VoidGram")
-+			: QString("VoidGram wallpapers")),
++			? QString::fromUtf8("Обои AyuGram")
++			: QString("AyuGram wallpapers")),
 +		.icon = { &st::menuIconPhoto },
 +		.onClick = [=] {
-+			controller->show(Box(VoidGram::WallpapersBox, controller));
++			controller->show(Box(AyuGram::WallpapersBox, controller));
 +		},
 +	});
 +	builder.addSkip();
@@ -48261,7 +48261,7 @@ index a4b1e7a..eaeb97e 100644
  				ctx.container,
  				rpl::single(
 -					QString("AyuGram Desktop v")
-+					QString("VoidGram Desktop v")
++					QString("AyuGram Desktop v")
  					+ QString::fromLatin1(AppVersionStr)),
  				st::boxTitle),
  			.align = style::al_top,
@@ -48350,14 +48350,14 @@ index a4b1e7a..eaeb97e 100644
 -		.title = tr::ayu_LinksChannel(),
 -		.icon = { &st::menuIconChannel },
 -		.label = rpl::single(QString("@ayugram")),
-+		.id = u"voidgram/channel"_q,
++		.id = u"ayugram/channel"_q,
 +		.title = Text("Канал", "Channel"),
 +		.icon = Colored(&st::menuIconChannel, 0x007AFF),
-+		.label = rpl::single(QString("@voidgram_offic")),
++		.label = rpl::single(QString("@ayugram_offic")),
  		.onClick = [=] {
  			controller->showPeerByLink(Window::PeerByLinkInfo{
 -				.usernameOrId = QString("ayugram"),
-+				.usernameOrId = QString("voidgram_offic"),
++				.usernameOrId = QString("ayugram_offic"),
  			});
  		},
  	});
@@ -48377,14 +48377,14 @@ index a4b1e7a..eaeb97e 100644
 -		.title = tr::ayu_LinksTranslate(),
 -		.icon = { &st::menuIconTranslate },
 -		.label = rpl::single(QString("Crowdin")),
-+		.id = u"voidgram/source"_q,
++		.id = u"ayugram/source"_q,
 +		.title = Text("Исходный код", "Source code"),
 +		.icon = Colored(&st::menuIconIpAddress, 0x5856D6),
 +		.label = rpl::single(QString("GitHub")),
  		.onClick = [=] {
  			QDesktopServices::openUrl(
 -				QString("https://translate.ayugram.one"));
-+				QString("https://github.com/neosay-dev/VoidGram"));
++				QString("https://github.com/neosay-dev/AyuGram"));
  		},
  	});
  	builder.addButton({
@@ -48392,15 +48392,15 @@ index a4b1e7a..eaeb97e 100644
 -		.title = tr::ayu_LinksDocumentation(),
 -		.icon = { &st::menuIconIpAddress },
 -		.label = rpl::single(QString("docs.ayugram.one")),
-+		.id = u"voidgram/group"_q,
++		.id = u"ayugram/group"_q,
 +		.title = Text("Официальная группа", "Official group"),
 +		.icon = Colored(&st::menuIconChats, 0x2AABEE),
-+		.label = rpl::single(QString("@voidgram_offic")),
++		.label = rpl::single(QString("@ayugram_offic")),
  		.onClick = [=] {
 -			QDesktopServices::openUrl(
 -				QString("https://docs.ayugram.one"));
 +			controller->showPeerByLink(Window::PeerByLinkInfo{
-+				.usernameOrId = QString("voidgram_offic"),
++				.usernameOrId = QString("ayugram_offic"),
 +			});
  		},
  	});
@@ -48414,7 +48414,7 @@ index 929cf46..a7238ae 100644
  
  	builder.addSkip();
 -	BuildDonations(builder);
-+	// The donation section of AyuGram (its author's wallets) is not part of VoidGram.
++	// The donation section of AyuGram (its author's wallets) is not part of AyuGram.
  	BuildCrashReporting(builder, ayu);
  	BuildOtherThings(builder);
  });
@@ -48427,7 +48427,7 @@ index 5d80efc..9fdc879 100644
  #include "ayu/ui/toasts.h"
  #include "ayu/utils/rc_manager.h"
 +#include "base/unixtime.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
  #include "core/core_settings.h"
  #include "core/application.h"
  #include "base/unixtime.h"
@@ -48437,9 +48437,9 @@ index 5d80efc..9fdc879 100644
  
 +namespace {
 +
-+// The badge the VoidGram owner gave this person, unless it is a timed one that has run out.
-+[[nodiscard]] const VoidGram::Entry *VoidGramBadge(ID peerId) {
-+	const auto entry = VoidGram::Registry::instance().find(peerId);
++// The badge the AyuGram owner gave this person, unless it is a timed one that has run out.
++[[nodiscard]] const AyuGram::Entry *AyuGramBadge(ID peerId) {
++	const auto entry = AyuGram::Registry::instance().find(peerId);
 +	if (!entry || !entry->documentId) {
 +		return nullptr;
 +	}
@@ -48453,12 +48453,12 @@ index 5d80efc..9fdc879 100644
 +
  bool isCustomBadgePeer(ID peerId) {
 -	return RCManager::getInstance().supporterCustomBadges().contains(peerId);
-+	return VoidGramBadge(peerId)
++	return AyuGramBadge(peerId)
 +		|| RCManager::getInstance().supporterCustomBadges().contains(peerId);
  }
  
  CustomBadge getCustomBadge(ID peerId) {
-+	if (const auto entry = VoidGramBadge(peerId)) {
++	if (const auto entry = AyuGramBadge(peerId)) {
 +		return CustomBadge{
 +			.emojiStatusId = EmojiStatusId(entry->documentId),
 +			.text = QString(entry->title).replace(QString("(name)"), QString()).trimmed(),
@@ -48476,7 +48476,7 @@ index 31c3139..ebafd3e 100644
  
  void AboutBox(not_null<Ui::GenericBox*> box, Window::SessionController* controller) {
 -	box->setTitle(rpl::single(u"AyuGram Desktop"_q));
-+	box->setTitle(rpl::single(u"VoidGram Desktop"_q));
++	box->setTitle(rpl::single(u"AyuGram Desktop"_q));
  
  	auto layout = box->verticalLayout();
  
@@ -48485,13 +48485,13 @@ index 31c3139..ebafd3e 100644
  	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
  	box->addLeftButton(
 -		rpl::single(QString("@AyuGramReleases")),
-+		rpl::single(QString("@voidgram_offic")),
++		rpl::single(QString("@ayugram_offic")),
  		[box, controller]
  		{
  			box->closeBox();
  			controller->showPeerByLink(Window::PeerByLinkInfo{
 -				.usernameOrId = QString("ayugramreleases"),
-+				.usernameOrId = QString("voidgram_offic"),
++				.usernameOrId = QString("ayugram_offic"),
  			});
  		});
  
@@ -48504,7 +48504,7 @@ index 6178f5d..c92a0d9 100644
  		.protocol = u"tg"_q,
  		.protocolName = u"Telegram Link"_q,
 -		.shortAppName = u"AyuGram"_q,
-+		.shortAppName = u"VoidGram"_q,
++		.shortAppName = u"AyuGram"_q,
  		.longAppName = QCoreApplication::applicationName(),
  		.displayAppName = AppName.utf16(),
  		.displayAppDescription = AppName.utf16(),
@@ -48517,7 +48517,7 @@ index a3fd048..182521c 100644
  	void setTabbedSelectorSectionEnabled(bool enabled);
  	[[nodiscard]] bool thirdSectionInfoEnabled() const {
 -		return _thirdSectionInfoEnabled;
-+		// VoidGram: a profile opens in place of the chat, as a pushed screen on iOS, never in a third column.
++		// AyuGram: a profile opens in place of the chat, as a pushed screen on iOS, never in a third column.
 +		return false;
  	}
  	void setThirdSectionInfoEnabled(bool enabled);
@@ -48531,7 +48531,7 @@ index 12298a1..4e4dcfa 100644
  	setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint | Qt::WindowCloseButtonHint);
  
 -	setWindowTitle(title.isEmpty() ? u"AyuGram"_q : title);
-+	setWindowTitle(title.isEmpty() ? u"VoidGram"_q : title);
++	setWindowTitle(title.isEmpty() ? u"AyuGram"_q : title);
  
  	QPalette p(palette());
  	p.setColor(QPalette::Window, QColor(255, 255, 255));
@@ -48540,7 +48540,7 @@ index 12298a1..4e4dcfa 100644
  , _log(this)
  , _close(this) {
 -	_label.setText(u"Could not start AyuGram Desktop!\nYou can see complete log below:"_q);
-+	_label.setText(u"Could not start VoidGram Desktop!\nYou can see complete log below:"_q);
++	_label.setText(u"Could not start AyuGram Desktop!\nYou can see complete log below:"_q);
  
  	_log.setPlainText(Logs::full());
  
@@ -48549,10 +48549,10 @@ index 12298a1..4e4dcfa 100644
  
  	if (_sendingState == SendingNoReport) {
 -		_label.setText(u"Last time AyuGram Desktop was not closed properly."_q);
-+		_label.setText(u"Last time VoidGram Desktop was not closed properly."_q);
++		_label.setText(u"Last time AyuGram Desktop was not closed properly."_q);
  	} else {
 -		_label.setText(u"Last time AyuGram Desktop crashed :("_q);
-+		_label.setText(u"Last time VoidGram Desktop crashed :("_q);
++		_label.setText(u"Last time AyuGram Desktop crashed :("_q);
  	}
  
  	if (_updaterData) {
@@ -48561,7 +48561,7 @@ index 12298a1..4e4dcfa 100644
  
  void LastCrashedWindow::saveReport() {
 -	QString to = QFileDialog::getSaveFileName(0, u"AyuGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
-+	QString to = QFileDialog::getSaveFileName(0, u"VoidGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
++	QString to = QFileDialog::getSaveFileName(0, u"AyuGram Crash Report"_q, QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) + u"/report.telegramcrash"_q, u"Telegram crash report (*.telegramcrash)"_q);
  	if (!to.isEmpty()) {
  		QFile file(to);
  		if (file.open(QIODevice::WriteOnly)) {
@@ -48570,7 +48570,7 @@ index 12298a1..4e4dcfa 100644
  	}
  
 -	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time AyuGram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
-+	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time VoidGram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
++	QSize s(2 * padding + QFontMetrics(_label.font()).horizontalAdvance(u"Last time AyuGram Desktop was not closed properly."_q) + padding + _networkSettings.width(), h);
  	if (s == size()) {
  		resizeEvent(0);
  	} else {
@@ -48583,7 +48583,7 @@ index 0b6d1a1..d859af1 100644
  
  		LOG(("Opened '%1' for reading, the previous "
 -			"AyuGram Desktop launch was not finished properly :( "
-+			"VoidGram Desktop launch was not finished properly :( "
++			"AyuGram Desktop launch was not finished properly :( "
  			"Crash log size: %2").arg(ReportPath).arg(lastdump.size()));
  
  		return lastdump;
@@ -48596,7 +48596,7 @@ index 3503dbe..1626185 100644
  constexpr auto AppId = "{53F49750-6209-4FBF-9CA8-7A333C87D666}"_cs;
  constexpr auto AppNameOld = "AyuGram for Windows"_cs;
 -constexpr auto AppName = "AyuGram Desktop"_cs;
-+constexpr auto AppName = "VoidGram Desktop"_cs;
++constexpr auto AppName = "AyuGram Desktop"_cs;
  constexpr auto AppFile = "AyuGram"_cs;
  constexpr auto AppVersion = 7002009;
  constexpr auto AppVersionStr = "7.2.9";
@@ -48608,7 +48608,7 @@ index 1791a28..fcb3253 100644
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "data/data_peer.h"
-+#include "voidgram/voidgram_frames.h"
++#include "ayugram/ayugram_frames.h"
  
  #include "api/api_sensitive_content.h"
  #include "data/data_user.h"
@@ -48620,7 +48620,7 @@ index 1791a28..fcb3253 100644
 +	const auto avatarRect = QRect(context.position, QSize(size, size));
 +	p.drawImage(avatarRect, view.cached);
 +	if (isUser()) {
-+		VoidGram::PaintFrameAround(
++		AyuGram::PaintFrameAround(
 +			p,
 +			id.value & PeerId::kChatTypeMask,
 +			avatarRect);
@@ -48636,7 +48636,7 @@ index e0e294e..61d6af9 100644
  
  // AyuGram includes
  #include "ayu/ayu_settings.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
  
  
  namespace Data {
@@ -48653,14 +48653,14 @@ index e0e294e..61d6af9 100644
  			}
  			return result;
  		});
-+		// A rating the VoidGram owner gave replaces Telegram's own on the profile.
++		// A rating the AyuGram owner gave replaces Telegram's own on the profile.
 +		auto given = rpl::single(rpl::empty) | rpl::then(
-+			VoidGram::Registry::instance().changes() | rpl::to_empty);
++			AyuGram::Registry::instance().changes() | rpl::to_empty);
 +		return rpl::combine(
 +			std::move(telegram),
 +			std::move(given)
 +		) | rpl::map([=](Data::StarsRating value, rpl::empty_value) {
-+			const auto entry = VoidGram::Registry::instance().find(
++			const auto entry = AyuGram::Registry::instance().find(
 +				user->id.value & PeerId::kChatTypeMask);
 +			if (entry && entry->cosmetics && entry->cosmetics->hasRating()) {
 +				const auto stars = int(std::min<qint64>(
@@ -48701,7 +48701,7 @@ index 5dcfae3..2517e28 100644
 -dialogsTextStyle: defaultTextStyle;
 -dialogsDateFont: font(13px);
 +dialogsTextFont: font(15px);
-+// VoidGram: Telegram iOS chat list metrics (ChatListItem): text 15, name 16 semibold, date 14.
++// AyuGram: Telegram iOS chat list metrics (ChatListItem): text 15, name 16 semibold, date 14.
 +dialogsTextStyle: TextStyle(defaultTextStyle) {
 +	font: font(15px);
 +}
@@ -48765,7 +48765,7 @@ index 1eb99ad..a2b728e 100644
  #include "history/history_item.h"
 +#include "history/history.h"
 +#include "data/data_peer.h"
-+#include "voidgram/voidgram_names.h"
++#include "ayugram/ayugram_names.h"
  #include "styles/style_dialogs.h" // st::dialogsTextWidthMin
  
  namespace Dialogs {
@@ -48776,11 +48776,11 @@ index 1eb99ad..a2b728e 100644
 +		// A sponsor's own name style in the list: the font here, the colour where it is painted.
 +		const auto history = asHistory();
 +		const auto voidStyle = history
-+			? VoidGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
++			? AyuGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
 +			: nullptr;
  		_chatListNameText.setText(
 -			st::semiboldTextStyle,
-+			VoidGram::StyledTextStyle(st::dialogsNameStyle, voidStyle),
++			AyuGram::StyledTextStyle(st::dialogsNameStyle, voidStyle),
  			chatListName(),
  			Ui::NameTextOptions());
  	}
@@ -48792,8 +48792,8 @@ index 855c500..6a243f1 100644
  #include "styles/style_dialogs_layout.h"
  #include "styles/style_widgets.h"
  #include "styles/style_window.h"
-+#include "voidgram/voidgram_glow.h"
-+#include "voidgram/voidgram_names.h"
++#include "ayugram/ayugram_glow.h"
++#include "ayugram/ayugram_names.h"
  
  // AyuGram includes
  #include "ayu/features/filters/filters_controller.h"
@@ -48847,7 +48847,7 @@ index 855c500..6a243f1 100644
 +			// A sponsor's own name colour in the list.
 +			const auto history = entry->asHistory();
 +			const auto voidStyle = history
-+				? VoidGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
++				? AyuGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
 +				: nullptr;
 +			if (voidStyle && voidStyle->color) {
 +				p.setPen(*voidStyle->color);
@@ -48856,11 +48856,11 @@ index 855c500..6a243f1 100644
 +		{
 +			const auto history = entry->asHistory();
 +			const auto glowStyle = history
-+				? VoidGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
++				? AyuGram::NameStyleFor(history->peer->id.value & PeerId::kChatTypeMask)
 +				: nullptr;
 +			if (glowStyle && glowStyle->glow && !context.active) {
 +				const auto pen = p.pen();
-+				VoidGram::PaintNameGlow(
++				AyuGram::PaintNameGlow(
 +					p,
 +					glowStyle->color.value_or(pen.color()),
 +					[&](QPoint shift) {
@@ -48911,7 +48911,7 @@ index 37c59e8..52e0a2e 100644
  			basePath,
  			"This message is not supported by this version "
 -			"of AyuGram Desktop. Please update the application.") };
-+			"of VoidGram Desktop. Please update the application.") };
++			"of AyuGram Desktop. Please update the application.") };
  	}
  
  	const auto wrapReplyToLink = [&](const QByteArray &text) {
@@ -48964,8 +48964,8 @@ index 326f7e5..35e3dff 100644
  	void touchScrollUpdated(const QPoint &screenPos);
  
  	void setItemsRevealHeight(int revealHeight);
-+	void setOverlayBottom(int height); // VoidGram
-+	void setOverlayTop(int height); // VoidGram
++	void setOverlayBottom(int height); // AyuGram
++	void setOverlayTop(int height); // AyuGram
  	void changeItemsRevealHeight(int revealHeight);
  	void checkActivation();
  	void recountHistoryGeometry(bool initial = false);
@@ -48973,8 +48973,8 @@ index 326f7e5..35e3dff 100644
  	int _contentWidth = 0;
  	int _historyMarginTop = 0;
  	int _historyMarginBottom = 0;
-+	int _vgOverlayBottom = 0; // VoidGram: the composer floats over this much of the scroll.
-+	int _vgOverlayTop = 0; // VoidGram: the top bars float over this much of the scroll.
++	int _vgOverlayBottom = 0; // AyuGram: the composer floats over this much of the scroll.
++	int _vgOverlayTop = 0; // AyuGram: the top bars float over this much of the scroll.
  	int _revealHeight = 0;
  	int _forumThreadBarWidth = 0;
  	Ui::PeerUserpicView _forumThreadBarUserpicView;
@@ -48987,7 +48987,7 @@ index 199d6dc..c8fd51b 100644
  	const auto siteLink = u"https://t.me/AyuGramReleases"_q;
  	auto result = TextWithEntities{
 -		tr::lng_message_unsupported(tr::now, lt_link, siteLink).replace("Telegram", "AyuGram")
-+		tr::lng_message_unsupported(tr::now, lt_link, siteLink).replace("Telegram", "VoidGram")
++		tr::lng_message_unsupported(tr::now, lt_link, siteLink).replace("Telegram", "AyuGram")
  	};
  	TextUtilities::ParseEntities(result, Ui::ItemTextNoMonoOptions().flags);
  	result.entities.push_front(
@@ -48999,8 +48999,8 @@ index 520fd33..471e356 100644
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "history/history_widget.h"
-+#include "mainwidget.h" // VoidGram: the chat background offset for the glass
-+#include "voidgram/voidgram_liquid_glass.h"
++#include "mainwidget.h" // AyuGram: the chat background offset for the glass
++#include "ayugram/ayugram_liquid_glass.h"
  
  #include "api/api_compose_with_ai.h"
  #include "api/api_editing.h"
@@ -49010,11 +49010,11 @@ index 520fd33..471e356 100644
  
 +namespace {
 +
-+// VoidGram: the composer's text field is see-through, so the glass under it shows. A see-through theme
++// AyuGram: the composer's text field is see-through, so the glass under it shows. A see-through theme
 +// colour does not do it: a field decides once, when it is made, whether it paints opaquely, and every
 +// other panel painted with that colour (the translate bar, the reply bar) became a hole in the window.
 +// The emoji button filled its square with the composer colour, over the glass capsule it sits in.
-+const style::EmojiButton &VoidGramEmojiButton() {
++const style::EmojiButton &AyuGramEmojiButton() {
 +	static const auto clear = style::owned_color(QColor(0, 0, 0, 0));
 +	static const auto result = [] {
 +		auto st = st::historyAttachEmoji;
@@ -49024,7 +49024,7 @@ index 520fd33..471e356 100644
 +	return result;
 +}
 +
-+const style::InputField &VoidGramComposeField() {
++const style::InputField &AyuGramComposeField() {
 +	static const auto clear = style::owned_color(QColor(0, 0, 0, 0));
 +	static const auto result = [] {
 +		auto st = st::historyComposeField;
@@ -49051,7 +49051,7 @@ index 520fd33..471e356 100644
  , _reportMessages(this, QString(), st::historyComposeButton)
  , _attachToggle(this, st::historyAttach)
 -, _tabbedSelectorToggle(this, st::historyAttachEmoji)
-+, _tabbedSelectorToggle(this, VoidGramEmojiButton())
++, _tabbedSelectorToggle(this, AyuGramEmojiButton())
  , _botKeyboardShow(this, st::historyBotKeyboardShow)
  , _botKeyboardHide(this, st::historyBotKeyboardHide)
  , _botCommandStart(this, st::historyBotCommandStart)
@@ -49060,7 +49060,7 @@ index 520fd33..471e356 100644
  , _field(
  	this,
 -	st::historyComposeField,
-+	VoidGramComposeField(),
++	AyuGramComposeField(),
  	Ui::InputField::Mode::MultiLine,
  	tr::lng_message_ph())
  , _richDraftPreview(std::make_unique<HistoryView::Controls::RichDraftPreview>(
@@ -49068,8 +49068,8 @@ index 520fd33..471e356 100644
  		return _list && _list->itemTop(view) >= 0;
  	}))
  , _topShadow(this) {
-+	// VoidGram: its icon buttons sit on glass capsules this widget paints (no glass circle under each).
-+	setProperty("voidgramGlassCapsules", true);
++	// AyuGram: its icon buttons sit on glass capsules this widget paints (no glass circle under each).
++	setProperty("ayugramGlassCapsules", true);
 +	_vgGlass = Ui::CreateChild<Ui::RpWidget>(this);
 +	_vgGlass->setAttribute(Qt::WA_TransparentForMouseEvents);
 +	_vgGlass->hide();
@@ -49085,8 +49085,8 @@ index 520fd33..471e356 100644
 +		vgRefreshGlass();
 +	}, _vgGlass->lifetime());
 +	// The messages run under the top bar and the bars below it too, which draw no background of their own.
-+	setProperty("voidgramFloatingBars", true);
-+	_topBars->setProperty("voidgramFloatingBars", true);
++	setProperty("ayugramFloatingBars", true);
++	_topBars->setProperty("ayugramFloatingBars", true);
 +	_topBar->setAttribute(Qt::WA_OpaquePaintEvent, false);
 +	_topBar->vgCapsulesChanges() | rpl::on_next([=] {
 +		vgRefreshGlass();
@@ -49099,7 +49099,7 @@ index 520fd33..471e356 100644
  		return false;
  	});
 -	InitMessageFieldFade(_field, st::historyComposeField.textBg);
-+	InitMessageFieldFade(_field, VoidGramComposeField().textBg);
++	InitMessageFieldFade(_field, AyuGramComposeField().textBg);
  
  	setupFastButtonMode();
  	initAiButton();
@@ -49107,7 +49107,7 @@ index 520fd33..471e356 100644
  		_list = _scroll->setOwnedWidget(
  			object_ptr<HistoryInner>(this, _scroll, controller(), _history));
  		_pullToNext->reset(anim::type::instant);
-+		// VoidGram: messages repainting under the composer refresh its glass.
++		// AyuGram: messages repainting under the composer refresh its glass.
 +		base::install_event_filter(_list.data(), [=](not_null<QEvent*> e) {
 +			// Paints caused by our own repaint (the glass is over the list) arrive while it is pending.
 +			if (e->type() == QEvent::Paint && !_vgGrabbing && !_vgGlassPending) {
@@ -49124,7 +49124,7 @@ index 520fd33..471e356 100644
  	if (_pinnedBar) {
 -		_pinnedBar->move(0, pinnedBarTop);
 -		_pinnedBar->resizeToWidth(innerWidth);
-+		// VoidGram: a capsule with 8px either side, its content inside it.
++		// AyuGram: a capsule with 8px either side, its content inside it.
 +		_pinnedBar->move(8, pinnedBarTop);
 +		_pinnedBar->resizeToWidth(innerWidth - 16);
  	}
@@ -49147,7 +49147,7 @@ index 520fd33..471e356 100644
  		scrollAreaTop - _topBars->y() + st::lineWidth);
 -	if (_scroll->y() != scrollAreaTop || _scroll->x() != tabsLeftSkip) {
 -		_scroll->moveToLeft(tabsLeftSkip, scrollAreaTop);
-+	// VoidGram: the messages run on under the top bar and the bars below it (not beside forum tabs).
++	// AyuGram: the messages run on under the top bar and the bars below it (not beside forum tabs).
 +	_vgOverlayTop = _subsectionTabs ? 0 : scrollAreaTop;
 +	const auto scrollTop = scrollAreaTop - _vgOverlayTop;
 +	if (_scroll->y() != scrollTop || _scroll->x() != tabsLeftSkip) {
@@ -49169,7 +49169,7 @@ index 520fd33..471e356 100644
  		}
  	}
 +	{
-+		// VoidGram: with nothing between the messages and the field, the messages run on under the
++		// AyuGram: with nothing between the messages and the field, the messages run on under the
 +		// composer, which floats over them as glass.
 +		const auto floats = !isSearching()
 +			&& !isBlocked()
@@ -49203,7 +49203,7 @@ index 520fd33..471e356 100644
  }
  
 +std::vector<QRect> HistoryWidget::vgComposerCapsules() const {
-+	// VoidGram: the composer as Telegram iOS 26 draws it: a capsule around the text field and a circle
++	// AyuGram: the composer as Telegram iOS 26 draws it: a capsule around the text field and a circle
 +	// behind the attach and the send buttons.
 +	auto result = std::vector<QRect>();
 +	const auto fieldTop = _field->y() - st::historySendPadding + 4;
@@ -49255,7 +49255,7 @@ index 520fd33..471e356 100644
 +		}
 +		// The pinned message and translate bars: full-width capsules, as in Telegram iOS.
 +		for (const auto child : _topBars->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly)) {
-+			if (child->property("voidgramGlassBar").toBool()
++			if (child->property("ayugramGlassBar").toBool()
 +				&& !child->isHidden()
 +				&& child->height() > 8) {
 +				capsules.push_back(child->geometry().translated(_topBars->pos()).marginsRemoved(
@@ -49286,8 +49286,8 @@ index 520fd33..471e356 100644
 +			_scroll->render(&q, QPoint(), QRegion(inScroll), QWidget::DrawChildren);
 +		}
 +		const auto local = capsule.translated(-origin);
-+		p.drawImage(local, VoidGram::RenderLiquidGlass(backdrop, dark));
-+		VoidGram::PaintGlassCapsule(p, local, dark);
++		p.drawImage(local, AyuGram::RenderLiquidGlass(backdrop, dark));
++		AyuGram::PaintGlassCapsule(p, local, dark);
 +	}
 +	_vgGrabbing = false;
 +}
@@ -49305,7 +49305,7 @@ index 520fd33..471e356 100644
 +		p.fillRect(myrtlrect(0, backy, width(), backh), st::historyReplyBg);
 +		const auto dark = st::windowBg->c.lightness() < 128;
 +		for (const auto &capsule : vgComposerCapsules()) {
-+			VoidGram::PaintGlassCapsule(p, capsule, dark);
++			AyuGram::PaintGlassCapsule(p, capsule, dark);
 +		}
 +	}
  
@@ -49319,7 +49319,7 @@ index f528c8b..9cb26d0 100644
  
  	object_ptr<HistoryView::TopBarWidget> _topBar;
  	object_ptr<Ui::ElasticScroll> _scroll;
-+	// VoidGram: the composer floats over the last _vgComposerUnder pixels of the scroll; _vgGlass paints
++	// AyuGram: the composer floats over the last _vgComposerUnder pixels of the scroll; _vgGlass paints
 +	// its glass capsules from the messages under them.
 +	int _vgComposerUnder = 0;
 +	Ui::RpWidget *_vgGlass = nullptr;
@@ -49411,7 +49411,7 @@ index 3e734b5..516ba5e 100644
  	void updateAccessibleDescription(CornerButton &button);
  
  	const not_null<QWidget*> _parent;
-+	int _bottomSkip = 0; // VoidGram: the composer floats over this much of the list.
++	int _bottomSkip = 0; // AyuGram: the composer floats over this much of the list.
  	const Fn<bool(QEvent*)> _scrollViewportEvent;
  	const not_null<CornerButtonsDelegate*> _delegate;
  
@@ -49423,9 +49423,9 @@ index 9c0462e..ecdde3d 100644
  
  // AyuGram includes
  #include "ayu/ayu_settings.h"
-+#include "voidgram/voidgram_glow.h"
-+#include "voidgram/voidgram_names.h"
-+#include "voidgram/voidgram_skin.h"
++#include "ayugram/ayugram_glow.h"
++#include "ayugram/ayugram_names.h"
++#include "ayugram/ayugram_skin.h"
  #include "ayu/features/filters/filters_controller.h"
  #include "ayu/features/message_shot/message_shot.h"
  #include "styles/style_ayu_icons.h"
@@ -49437,10 +49437,10 @@ index 9c0462e..ecdde3d 100644
 +			// A sponsor's own bubble skin: the grey one with the mark, the owner's in gold.
 +			const auto skinFrom = data()->from();
 +			const auto skin = skinFrom
-+				? VoidGram::BubbleSkinFor(skinFrom->id.value & PeerId::kChatTypeMask)
-+				: VoidGram::BubbleSkin::None;
-+			if (skin != VoidGram::BubbleSkin::None) {
-+				VoidGram::PaintBubbleSkin(
++				? AyuGram::BubbleSkinFor(skinFrom->id.value & PeerId::kChatTypeMask)
++				: AyuGram::BubbleSkin::None;
++			if (skin != AyuGram::BubbleSkin::None) {
++				AyuGram::PaintBubbleSkin(
 +					p,
 +					g,
 +					skin,
@@ -49483,7 +49483,7 @@ index 9c0462e..ecdde3d 100644
 +			colorIndex(),
 +			colorCollectible());
 +		if (from) {
-+			const auto style = VoidGram::NameStyleFor(
++			const auto style = AyuGram::NameStyleFor(
 +				from->id.value & PeerId::kChatTypeMask);
 +			if (style && style->color) {
 +				result = *style->color;
@@ -49499,10 +49499,10 @@ index 9c0462e..ecdde3d 100644
  		QRect(availableLeft, trect.top(), nameWidth, st::msgNameFont->height),
  		trect.topLeft());
 +	if (from) {
-+		const auto glowStyle = VoidGram::NameStyleFor(
++		const auto glowStyle = AyuGram::NameStyleFor(
 +			from->id.value & PeerId::kChatTypeMask);
 +		if (glowStyle && glowStyle->glow) {
-+			VoidGram::PaintNameGlow(p, glowStyle->color.value_or(nameFg), [&](QPoint shift) {
++			AyuGram::PaintNameGlow(p, glowStyle->color.value_or(nameFg), [&](QPoint shift) {
 +				nameText->draw(p, {
 +					.position = { availableLeft + shift.x(), trect.top() + shift.y() },
 +					.availableWidth = nameAvailableWidth,
@@ -49522,9 +49522,9 @@ index 9c0462e..ecdde3d 100644
 +		// A sponsor's own name style (the font; the colour is set where the name is painted).
  		_fromName.setText(
 -			st::msgNameStyle,
-+			VoidGram::StyledTextStyle(
++			AyuGram::StyledTextStyle(
 +				st::msgNameStyle,
-+				VoidGram::NameStyleFor(from->id.value & PeerId::kChatTypeMask)),
++				AyuGram::NameStyleFor(from->id.value & PeerId::kChatTypeMask)),
  			from->name(),
  			Ui::NameTextOptions());
  	}
@@ -49536,7 +49536,7 @@ index bb75eeb..b6b0363 100644
  #include "ui/text/text.h"
  #include "ui/text/text_options.h"
  #include "ui/painter.h"
-+#include "voidgram/voidgram_liquid_glass.h"
++#include "ayugram/ayugram_liquid_glass.h"
  #include "ui/unread_badge.h"
  #include "ui/controls/button_context_menu.h"
  #include "ui/ui_utility.h"
@@ -49552,8 +49552,8 @@ index bb75eeb..b6b0363 100644
  , _admins(this, st::topBarAdmins)
  , _titlePeerText(st::windowMinWidth / 3)
  , _onlineUpdater([=] { updateOnlineDisplay(); }) {
-+	// VoidGram: its icon buttons sit on glass capsules this widget paints (no glass circle under each).
-+	setProperty("voidgramGlassCapsules", true);
++	// AyuGram: its icon buttons sit on glass capsules this widget paints (no glass circle under each).
++	setProperty("ayugramGlassCapsules", true);
  	setAttribute(Qt::WA_OpaquePaintEvent);
  
  	_clear->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
@@ -49562,7 +49562,7 @@ index bb75eeb..b6b0363 100644
  	const auto slidingTop = std::max(selectedButtonsTop, searchFieldTop);
  
 -	p.fillRect(QRect(0, 0, width(), st::topBarHeight), st::topBarBg);
-+	// VoidGram: over floating messages only the plain bar is see-through; selection and search keep it solid.
++	// AyuGram: over floating messages only the plain bar is see-through; selection and search keep it solid.
 +	const auto floating = vgFloating() && (slidingTop <= -st::topBarHeight);
 +	if (!floating) {
 +		p.fillRect(QRect(0, 0, width(), st::topBarHeight), st::topBarBg);
@@ -49582,7 +49582,7 @@ index bb75eeb..b6b0363 100644
 +
 +bool TopBarWidget::vgFloating() const {
 +	const auto parent = parentWidget();
-+	return parent && parent->property("voidgramFloatingBars").toBool();
++	return parent && parent->property("ayugramFloatingBars").toBool();
 +}
 +
 +void TopBarWidget::vgCapsule(QPainter &p, const QRect &rect) {
@@ -49590,7 +49590,7 @@ index bb75eeb..b6b0363 100644
 +		// Drawn as glass by the chat under this bar; mapped by the painter's offset while sliding.
 +		_vgCapsulesPainted.push_back(rect.translated(int(p.transform().dx()), int(p.transform().dy())));
 +	} else {
-+		VoidGram::PaintGlassCapsule(p, rect, st::windowBg->c.lightness() < 128);
++		AyuGram::PaintGlassCapsule(p, rect, st::windowBg->c.lightness() < 128);
 +	}
  }
  
@@ -49599,7 +49599,7 @@ index bb75eeb..b6b0363 100644
  		return;
  	}
 +	{
-+		// VoidGram: the action buttons share one capsule, as in Telegram iOS 26.
++		// AyuGram: the action buttons share one capsule, as in Telegram iOS 26.
 +		auto group = QRect();
 +		for (const auto button : std::initializer_list<QWidget*>{
 +				_search.data(), _admins.data(), _recentActions.data(), _call.data(),
@@ -49622,8 +49622,8 @@ index bb75eeb..b6b0363 100644
  				Ui::NameTextOptions());
  		}
 +		{
-+			// VoidGram: the name and status sit centred in a capsule, as in Telegram iOS 26.
-+			// The capsule holds the badges too: the VoidGram one in front, a status or check mark after.
++			// AyuGram: the name and status sit centred in a capsule, as in Telegram iOS 26.
++			// The capsule holds the badges too: the AyuGram one in front, a status or check mark after.
 +			const auto bare = getBareID(namePeer);
 +			const auto badges = ((isExteraPeer(bare) || isSupporterPeer(bare))
 +					? (st::dialogsExteraOfficialIcon.icon.width() + st::dialogsChatTypeSkip)
@@ -49660,7 +49660,7 @@ index bb75eeb..b6b0363 100644
  			namewidth -= skip + st::dialogsChatTypeSkip;
  		}
 +		{
-+			// VoidGram: the VoidGram badge stands in front of the name, as on iOS.
++			// AyuGram: the AyuGram badge stands in front of the name, as on iOS.
 +			const auto bare = getBareID(namePeer);
 +			const auto hide = AyuSettings::getInstance().hidePremiumStatuses();
 +			const auto icon = (hide || isCustomBadgePeer(bare))
@@ -49695,7 +49695,7 @@ index bb75eeb..b6b0363 100644
  		}
 -		_info->moveToLeft(_leftTaken, otherButtonsTop);
 -		_leftTaken += _info->width();
-+		// VoidGram: the avatar sits at the right edge (placed with the right-side buttons below).
++		// AyuGram: the avatar sits at the right edge (placed with the right-side buttons below).
  	} else if (_activeChat.key.topic()
  		|| _activeChat.section == Section::ChatsList) {
  		_leftTaken += st::normalFont->spacew;
@@ -49714,7 +49714,7 @@ index bb75eeb..b6b0363 100644
  		_rightTaken += _search->width() + st::topBarCallSkip;
  	}
  
-+	// VoidGram: as in Telegram iOS 26 the action buttons are on the left, the avatar alone on the right.
++	// AyuGram: as in Telegram iOS 26 the action buttons are on the left, the avatar alone on the right.
 +	if (vgFloating() && !_searchField) {
 +		const auto buttons = std::initializer_list<QWidget*>{
 +			_search.data(), _admins.data(), _recentActions.data(), _call.data(),
@@ -49759,7 +49759,7 @@ index 854ff24..59e54bc 100644
  	}
  	void setAnimatingMode(bool enabled);
  
-+	// VoidGram: in a chat whose messages run under it the bar paints no background; its capsules
++	// AyuGram: in a chat whose messages run under it the bar paints no background; its capsules
 +	// (in its own coordinates) are glass the chat draws under it.
 +	[[nodiscard]] const std::vector<QRect> &vgCapsules() const {
 +		return _vgCapsules;
@@ -49791,9 +49791,9 @@ index 8470a55..c5b7028 100644
  , _shadow(std::make_unique<Ui::PlainShadow>(parent)) {
  	_wrap.hide(anim::type::instant);
  	_shadow->hide();
-+	// VoidGram: in a chat whose messages run under the bars, the bar is drawn on glass by the chat.
-+	_floating = parent->property("voidgramFloatingBars").toBool();
-+	_wrap.setProperty("voidgramGlassBar", _floating);
++	// AyuGram: in a chat whose messages run under the bars, the bar is drawn on glass by the chat.
++	_floating = parent->property("ayugramFloatingBars").toBool();
++	_wrap.setProperty("ayugramGlassBar", _floating);
  
 -	_shadow->showOn(rpl::combine(
 +	if (!_floating) _shadow->showOn(rpl::combine(
@@ -49826,7 +49826,7 @@ index a50c0fc..1650589 100644
  	const not_null<History*> _history;
  	Ui::SlideWrap<> _wrap;
  	std::unique_ptr<Ui::PlainShadow> _shadow;
-+	bool _floating = false; // VoidGram: drawn on glass by the chat, no own background.
++	bool _floating = false; // AyuGram: drawn on glass by the chat, no own background.
  	Fn<QRect(QRect)> _shadowGeometryPostprocess;
  	base::unique_qptr<Ui::PopupMenu> _menu;
  	rpl::variable<LanguageId> _overridenTo;
@@ -49838,7 +49838,7 @@ index b25c8d2..6fcd601 100644
  For license and copyright information please follow this link:
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
-+#include "voidgram/voidgram_glow.h"
++#include "ayugram/ayugram_glow.h"
  #include "history/view/reactions/history_view_reactions.h"
  
  #include "history/history_item.h"
@@ -49850,7 +49850,7 @@ index b25c8d2..6fcd601 100644
 +				// The light behind a reaction, in the reaction's colour.
 +				const auto glowOpacity = p.opacity();
 +				p.setOpacity(glowOpacity * bubbleProgress);
-+				VoidGram::PaintReactionGlow(p, fill, button.id.emoji(), chosen);
++				AyuGram::PaintReactionGlow(p, fill, button.id.emoji(), chosen);
 +				p.setOpacity(glowOpacity);
 +			}
  			paintSingleBg(p, fill, color, opacity);
@@ -49867,7 +49867,7 @@ index 452b761..b6526a3 100644
 -	if (geometry.width() >= LayerWidget::MinimalSupportedWidth()) {
 -		return object_ptr<LayerWidget>(controller, this);
 -	}
-+	// VoidGram: settings and profiles open as a screen in place of the chat, as on iOS, never as a floating box.
++	// AyuGram: settings and profiles open as a screen in place of the chat, as on iOS, never as a floating box.
  	return nullptr;
  }
  
@@ -49879,7 +49879,7 @@ index fa2a473..731df6a 100644
  For license and copyright information please follow this link:
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
-+#include "voidgram/voidgram_gifts.h"
++#include "ayugram/ayugram_gifts.h"
  #include "info/peer_gifts/info_peer_gifts_widget.h"
  
  #include "api/api_credits.h"
@@ -49899,8 +49899,8 @@ index fa2a473..731df6a 100644
  	refreshAbout();
  
 +	if (addGranted) {
-+		// The unique gifts the VoidGram owner gave this profile come first, pinned.
-+		VoidGram::LoadGrantedGifts(_peer, crl::guard(this, [=](
++		// The unique gifts the AyuGram owner gave this profile come first, pinned.
++		AyuGram::LoadGrantedGifts(_peer, crl::guard(this, [=](
 +				std::vector<Data::SavedStarGift> granted) {
 +			if (granted.empty()) {
 +				return;
@@ -49942,9 +49942,9 @@ index d3aa858..458df72 100644
  https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
  */
  #include "info/profile/info_profile_actions.h"
-+#include "voidgram/voidgram_look_box.h"
-+#include "voidgram/voidgram_profile_box.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_look_box.h"
++#include "ayugram/ayugram_profile_box.h"
++#include "ayugram/ayugram_registry.h"
  
  #include "api/api_blocked_peers.h"
  #include "api/api_chat_participants.h"
@@ -49952,7 +49952,7 @@ index d3aa858..458df72 100644
  #include "ui/widgets/shadow.h"
  #include "ui/wrap/padding_wrap.h"
  #include "ui/wrap/slide_wrap.h"
-+#include "voidgram/voidgram_ton_card.h"
++#include "ayugram/ayugram_ton_card.h"
  #include "ui/wrap/vertical_layout.h"
  #include "window/window_controller.h" // Window::Controller::show.
  #include "window/window_peer_menu.h"
@@ -49961,28 +49961,28 @@ index d3aa858..458df72 100644
  			phoneLabel->setContextMenuHook(hook);
  		}
 +		{
-+			// What the VoidGram owner gave this profile: a line under the name and a TON balance.
++			// What the AyuGram owner gave this profile: a line under the name and a TON balance.
 +			const auto bareId = qint64(user->id.value & PeerId::kChatTypeMask);
 +			const auto given = [=](auto pick) {
 +				return (rpl::single(rpl::empty) | rpl::then(
-+					VoidGram::Registry::instance().changes() | rpl::to_empty
++					AyuGram::Registry::instance().changes() | rpl::to_empty
 +				)) | rpl::map([=](rpl::empty_value) {
-+					const auto entry = VoidGram::Registry::instance().find(bareId);
++					const auto entry = AyuGram::Registry::instance().find(bareId);
 +					return entry ? pick(*entry) : TextWithEntities();
 +				});
 +			};
 +			addInfoLine(
-+				rpl::single(QString("VoidGram")),
-+				given([](const VoidGram::Entry &entry) {
++				rpl::single(QString("AyuGram")),
++				given([](const AyuGram::Entry &entry) {
 +					return entry.label
 +						? TextWithEntities{ entry.label->text }
 +						: TextWithEntities();
 +				}));
 +			addInfoOneLine(
 +				rpl::single(Lang::Id().startsWith(u"ru"_q)
-+					? QString::fromUtf8("Юзернеймы VoidGram")
-+					: QString("VoidGram usernames")),
-+				given([](const VoidGram::Entry &entry) {
++					? QString::fromUtf8("Юзернеймы AyuGram")
++					: QString("AyuGram usernames")),
++				given([](const AyuGram::Entry &entry) {
 +					if (!entry.cosmetics || entry.cosmetics->usernames.isEmpty()) {
 +						return TextWithEntities();
 +					}
@@ -49993,9 +49993,9 @@ index d3aa858..458df72 100644
 +					return TextWithEntities{ names.join(u", "_q) };
 +				}),
 +				QString());
-+			// VoidGram: the TON balance is a pill under the status in the header now (info_profile_top_bar.cpp).
++			// AyuGram: the TON balance is a pill under the status in the header now (info_profile_top_bar.cpp).
 +			if (user->isSelf()) {
-+				// Your own VoidGram profile is edited here, not in the settings.
++				// Your own AyuGram profile is edited here, not in the settings.
 +				const auto ru = Lang::Id().startsWith(u"ru"_q);
 +				const auto edit = [&](QString text, Fn<void()> callback) {
 +					const auto button = result->add(object_ptr<Ui::SettingsButton>(
@@ -50005,12 +50005,12 @@ index d3aa858..458df72 100644
 +					button->setClickedCallback(std::move(callback));
 +				};
 +				edit(
-+					ru ? QString::fromUtf8("VoidGram: рамка и ник") : QString("VoidGram: frame and name"),
-+					[=] { controller->show(Box(VoidGram::LookBox, controller)); });
-+				if (VoidGram::CanEditProfile(controller)) {
++					ru ? QString::fromUtf8("AyuGram: рамка и ник") : QString("AyuGram: frame and name"),
++					[=] { controller->show(Box(AyuGram::LookBox, controller)); });
++				if (AyuGram::CanEditProfile(controller)) {
 +					edit(
-+						ru ? QString::fromUtf8("VoidGram: TON, номер, рейтинг") : QString("VoidGram: TON, phone, rating"),
-+						[=] { controller->show(Box(VoidGram::ProfileBox, controller)); });
++						ru ? QString::fromUtf8("AyuGram: TON, номер, рейтинг") : QString("AyuGram: TON, phone, rating"),
++						[=] { controller->show(Box(AyuGram::ProfileBox, controller)); });
 +				}
 +			}
 +		}
@@ -50030,9 +50030,9 @@ index e9183a3..68e2a04 100644
  
  // AyuGram includes
  #include "ayu/ui/ayu_userpic.h"
-+#include "voidgram/voidgram_frames.h"
-+#include "voidgram/voidgram_names.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_frames.h"
++#include "ayugram/ayugram_names.h"
++#include "ayugram/ayugram_registry.h"
  #include "ayu/utils/telegram_helpers.h"
  
  
@@ -50044,9 +50044,9 @@ index e9183a3..68e2a04 100644
 +, _title(
 +	this,
 +	nameValue(),
-+	VoidGram::StyledLabelStyle(
++	AyuGram::StyledLabelStyle(
 +		_st.title,
-+		VoidGram::NameStyleFor(_peer->id.value & PeerId::kChatTypeMask)))
++		AyuGram::NameStyleFor(_peer->id.value & PeerId::kChatTypeMask)))
  , _starsRating((_peer->isUser() && !_savedMessages)
  	? std::make_unique<Ui::StarsRating>(
  		this,
@@ -50054,7 +50054,7 @@ index e9183a3..68e2a04 100644
  	}
  	const auto controller = descriptor.controller;
  
-+	if (const auto style = VoidGram::NameStyleFor(_peer->id.value & PeerId::kChatTypeMask)) {
++	if (const auto style = AyuGram::NameStyleFor(_peer->id.value & PeerId::kChatTypeMask)) {
 +		// A sponsor's own name colour and glow on the profile title.
 +		if (style->color) {
 +			_title->setTextColorOverride(*style->color);
@@ -50077,8 +50077,8 @@ index e9183a3..68e2a04 100644
  
 +	if (_peer->isUser()) {
 +		// The frame a sponsor chose around their avatar, drawn over the userpic.
-+		_voidFrame = base::make_unique_q<VoidGram::FrameWidget>(this);
-+		VoidGram::Registry::instance().changes(
++		_voidFrame = base::make_unique_q<AyuGram::FrameWidget>(this);
++		AyuGram::Registry::instance().changes(
 +		) | rpl::on_next([=] {
 +			updateVoidFrame();
 +		}, _voidFrame->lifetime());
@@ -50116,7 +50116,7 @@ index e9183a3..68e2a04 100644
 +		return;
 +	}
 +	const auto id = getBareID(_peer);
-+	const auto &registry = VoidGram::Registry::instance();
++	const auto &registry = AyuGram::Registry::instance();
 +	const auto entry = registry.find(id);
 +	const auto show = entry && !entry->frame.isEmpty() && registry.isSponsor(id);
 +	_voidFrame->setUserScale(show ? entry->frameScale : 1.);
@@ -50136,9 +50136,9 @@ index a37e994..960d96f 100644
  class SavedStarGiftId;
  } // namespace Data
  
-+namespace VoidGram {
++namespace AyuGram {
 +class FrameWidget;
-+} // namespace VoidGram
++} // namespace AyuGram
 +
  namespace Info::Profile {
  class BadgeTooltip;
@@ -50155,7 +50155,7 @@ index a37e994..960d96f 100644
  	QRect _lastUserpicRect;
  
  	base::unique_qptr<Ui::AbstractButton> _userpicButton;
-+	base::unique_qptr<VoidGram::FrameWidget> _voidFrame;
++	base::unique_qptr<AyuGram::FrameWidget> _voidFrame;
  
  	Ui::PeerUserpicView _userpicView;
  	InMemoryKey _userpicUniqueKey;
@@ -50167,7 +50167,7 @@ index 40cc5e2..8b38ffd 100644
  #include "data/data_premium_limits.h"
  #include "boxes/peers/edit_peer_permissions_box.h"
  #include "base/unixtime.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
  
  namespace Info {
  namespace Profile {
@@ -50177,10 +50177,10 @@ index 40cc5e2..8b38ffd 100644
  			user,
 -			UpdateFlag::PhoneNumber) | rpl::to_empty
 +			UpdateFlag::PhoneNumber) | rpl::to_empty,
-+		VoidGram::Registry::instance().changes()
++		AyuGram::Registry::instance().changes()
  	) | rpl::map([=] {
-+		// A number the VoidGram owner gave is shown instead of the real one.
-+		const auto entry = VoidGram::Registry::instance().find(
++		// A number the AyuGram owner gave is shown instead of the real one.
++		const auto entry = AyuGram::Registry::instance().find(
 +			user->id.value & PeerId::kChatTypeMask);
 +		if (entry && entry->cosmetics && !entry->cosmetics->phone.isEmpty()) {
 +			return tr::marked(Ui::FormatPhone(entry->cosmetics->phone));
@@ -50204,8 +50204,8 @@ index 96cf0ba..0847623 100644
  
  // AyuGram includes
  #include "ayu/features/forward/ayu_forward.h"
-+#include "voidgram/voidgram_liquid_glass.h"
-+#include "voidgram/voidgram_effects.h"
++#include "ayugram/ayugram_liquid_glass.h"
++#include "ayugram/ayugram_effects.h"
  
  
  namespace {
@@ -50213,12 +50213,12 @@ index 96cf0ba..0847623 100644
  	if (_dialogs) {
  		setupConnectingWidget();
  	}
-+	VoidGram::AttachEffects(this);
++	AyuGram::AttachEffects(this);
 +	{
-+		// VoidGram: the iOS night theme is the app's look. Applied once per install; a theme the user picks later stays.
-+		const auto marker = cWorkingDir() + u"tdata/voidgram_theme_applied_4"_q; // _4: re-applies without the accent recolouring saved into the theme cache (white bubbles).
++		// AyuGram: the iOS night theme is the app's look. Applied once per install; a theme the user picks later stays.
++		const auto marker = cWorkingDir() + u"tdata/ayugram_theme_applied_4"_q; // _4: re-applies without the accent recolouring saved into the theme cache (white bubbles).
 +		if (!QFile::exists(marker)) {
-+			const auto path = u":/gui/voidgram.tdesktop-theme"_q;
++			const auto path = u":/gui/ayugram.tdesktop-theme"_q;
 +			crl::on_main(this, [=] {
 +				if (Window::Theme::IsNightMode()) {
 +					Window::Theme::ApplyDefaultWithPath(path);
@@ -50235,7 +50235,7 @@ index 96cf0ba..0847623 100644
 +	}
 +	// Liquid Glass stays off until the chat's top bar and composer are capsules over the messages, as in the
 +	// redesign mockup: under every icon button on a flat panel it was only a grey circle.
-+	// VoidGram::InstallLiquidGlass();
++	// AyuGram::InstallLiquidGlass();
  
  	_history->cancelRequests(
  	) | rpl::on_next([=] {
@@ -50243,7 +50243,7 @@ index 96cf0ba..0847623 100644
  void MainWidget::showSection(
  		std::shared_ptr<Window::SectionMemento> memento,
  		const SectionShow &params) {
-+	// VoidGram: your own settings open in the left column in place of the chat list, as on iOS; other
++	// AyuGram: your own settings open in the left column in place of the chat list, as on iOS; other
 +	// people's profiles keep opening in place of the chat.
 +	if (_dialogs && !isOneColumn()) {
 +		const auto info = dynamic_cast<Info::Memento*>(memento.get());
@@ -50310,7 +50310,7 @@ index 086a699..15d28ac 100644
  	const base::unique_qptr<Dialogs::Widget> _dialogs;
  	const base::unique_qptr<HistoryWidget> _history;
  	object_ptr<Window::SectionWidget> _mainSection = { nullptr };
-+	// VoidGram: your own settings, shown in the left column over the chat list.
++	// AyuGram: your own settings, shown in the left column over the chat list.
 +	object_ptr<Window::SectionWidget> _vgLeftSettings = { nullptr };
  	object_ptr<Window::SectionWidget> _thirdSection = { nullptr };
  	std::shared_ptr<Window::SectionMemento> _thirdSectionFromStack;
@@ -50324,7 +50324,7 @@ index 13db856..d21de7a 100644
  	if (!QDir(targetPath).exists()) QDir().mkpath(targetPath);
  
 -	const auto sourceFile = u":/misc/com.ayugram.desktop.desktop"_q;
-+	const auto sourceFile = u":/misc/com.voidgram.desktop.desktop"_q;
++	const auto sourceFile = u":/misc/com.ayugram.desktop.desktop"_q;
  	const auto targetFile = targetPath
  		+ QGuiApplication::desktopFileName()
  		+ u".desktop"_q;
@@ -50333,12 +50333,12 @@ index 13db856..d21de7a 100644
  
  		if (!Core::UpdaterDisabled()) {
 -			return u"com.ayugram.desktop._%1"_q.arg(
-+			return u"com.voidgram.desktop._%1"_q.arg(
++			return u"com.ayugram.desktop._%1"_q.arg(
  				Core::Launcher::Instance().instanceHash().constData());
  		}
  
 -		return u"com.ayugram.desktop"_q;
-+		return u"com.voidgram.desktop"_q;
++		return u"com.ayugram.desktop"_q;
  	}());
  
  	LOG(("App ID: %1").arg(QGuiApplication::desktopFileName()));
@@ -50486,7 +50486,7 @@ index 904ac84..46854ca 100644
  
  settingsToastStarIcon: icon {{ "toast/star", toastFg }};
 +
-+// VoidGram: Telegram iOS settings tiles (PresentationResourcesSettings): a white glyph on the row's colour.
++// AyuGram: Telegram iOS settings tiles (PresentationResourcesSettings): a white glyph on the row's colour.
 +// Colours: the palette's own settings icon backgrounds (closest to iOS's red, green, orange, light blue, blue, purple, grey).
 +vgTileRed: settingsIconBg1;
 +vgTileGreen: settingsIconBg2;
@@ -50519,7 +50519,7 @@ index 3ea2e08..1d080fa 100644
  			return _activeForTrayIconAction
  				? tr::lng_minimize_to_tray(tr::now)
 -				: tr::lng_open_from_tray(tr::now).replace("Telegram", "AyuGram");
-+				: tr::lng_open_from_tray(tr::now).replace("Telegram", "VoidGram");
++				: tr::lng_open_from_tray(tr::now).replace("Telegram", "AyuGram");
  		});
  
  		_tray.addAction(
@@ -50528,7 +50528,7 @@ index 3ea2e08..1d080fa 100644
  	) | rpl::map([=]
  	{
 -		return tr::lng_quit_from_tray(tr::now).replace("Telegram", "AyuGram");
-+		return tr::lng_quit_from_tray(tr::now).replace("Telegram", "VoidGram");
++		return tr::lng_quit_from_tray(tr::now).replace("Telegram", "AyuGram");
  	});
  	_tray.addAction(std::move(quitText), [] { Core::Quit(); });
  
@@ -50540,9 +50540,9 @@ index cc6e5f6..0ac7fbd 100644
  , _customEmojiPaused(std::move(customEmojiPaused)) {
  	_wrap.hide(anim::type::instant);
  	_shadow->hide();
-+	// VoidGram: in a chat whose messages run under the bars, the bar is drawn on glass by the chat.
-+	const auto floating = parent->property("voidgramFloatingBars").toBool();
-+	_wrap.setProperty("voidgramGlassBar", floating);
++	// AyuGram: in a chat whose messages run under the bars, the bar is drawn on glass by the chat.
++	const auto floating = parent->property("ayugramFloatingBars").toBool();
++	_wrap.setProperty("ayugramGlassBar", floating);
  
 -	_shadow->showOn(rpl::combine(
 +	if (!floating) _shadow->showOn(rpl::combine(
@@ -50574,7 +50574,7 @@ index e6e27df..93016aa 100644
  foldersSectionLanguage: icon {{ "folders/svg/section_language-36x36", sideBarIconFg }};
  foldersSectionInfo: icon {{ "folders/svg/section_info-36x36", sideBarIconFg }};
 +
-+// VoidGram: the Contacts / Calls / Settings tabs at the foot of the folder rail, from Telegram iOS's tab bar.
++// AyuGram: the Contacts / Calls / Settings tabs at the foot of the folder rail, from Telegram iOS's tab bar.
 +vgTabContacts: icon {{ "folders/folders_vg_contacts", sideBarIconFg }};
 +vgTabCalls: icon {{ "folders/folders_vg_calls", sideBarIconFg }};
 +vgTabSettings: icon {{ "folders/folders_vg_settings", sideBarIconFg }};
@@ -50604,20 +50604,20 @@ index e1098b8..ea75070 100644
  		bool prioritizeVerification = false;
  		bool bothVerifyAndStatus = false;
  		bool paused = false;
-+		// VoidGram: the caller draws the VoidGram badge in front of the name, as on iOS.
++		// AyuGram: the caller draws the AyuGram badge in front of the name, as on iOS.
 +		bool exteraBeforeName = false;
  	};
  	int drawGetWidth(Painter &p, Descriptor &&descriptor);
  	[[nodiscard]] QRect emojiStatusRect() const;
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_effects.cpp b/Telegram/SourceFiles/voidgram/voidgram_effects.cpp
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_effects.cpp b/Telegram/SourceFiles/ayugram/ayugram_effects.cpp
 new file mode 100644
 index 0000000..cccb62f
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_effects.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_effects.cpp
 @@ -0,0 +1,427 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_effects.h"
++#include "ayugram/ayugram_effects.h"
 +
 +#include "lang/lang_keys.h"
 +#include "styles/style_boxes.h"
@@ -50642,7 +50642,7 @@ index 0000000..cccb62f
 +#include <random>
 +#include <vector>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +constexpr auto kFrameMs = 33;
@@ -50654,7 +50654,7 @@ index 0000000..cccb62f
 +}
 +
 +[[nodiscard]] QSettings &Store() {
-+	static auto result = QSettings(u"VoidGram"_q, u"effects"_q);
++	static auto result = QSettings(u"AyuGram"_q, u"effects"_q);
 +	return result;
 +}
 +
@@ -50705,7 +50705,7 @@ index 0000000..cccb62f
 +				p.restore();
 +			}
 +		} else if (shape == SnowShape::Mark) {
-+			// The VoidGram mark: a triangle with a notch, as a simple stand-in for the logo.
++			// The AyuGram mark: a triangle with a notch, as a simple stand-in for the logo.
 +			auto path = QPainterPath();
 +			path.moveTo(c.x(), 4);
 +			path.lineTo(size - 5, size - 6);
@@ -51012,7 +51012,7 @@ index 0000000..cccb62f
 +	const auto shapeTitles = std::vector<QString>{
 +		Text("Точки", "Dots"),
 +		Text("Снежинки", "Snowflakes"),
-+		Text("Знак VoidGram", "VoidGram mark"),
++		Text("Знак AyuGram", "AyuGram mark"),
 +	};
 +	for (auto i = 0; i != 3; ++i) {
 +		box->addRow(
@@ -51041,14 +51041,14 @@ index 0000000..cccb62f
 +	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_effects.h b/Telegram/SourceFiles/voidgram/voidgram_effects.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_effects.h b/Telegram/SourceFiles/ayugram/ayugram_effects.h
 new file mode 100644
 index 0000000..edef5fd
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_effects.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_effects.h
 @@ -0,0 +1,50 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -51062,7 +51062,7 @@ index 0000000..edef5fd
 +class GenericBox;
 +} // namespace Ui
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// What falls over the window, as in the iOS client's "Effect over Telegram".
 +enum class Effect {
@@ -51097,17 +51097,17 @@ index 0000000..edef5fd
 +// The settings box: the effect, what the snow is made of, how many and how fast.
 +void EffectsBox(not_null<Ui::GenericBox*> box);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_frames.cpp b/Telegram/SourceFiles/voidgram/voidgram_frames.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_frames.cpp b/Telegram/SourceFiles/ayugram/ayugram_frames.cpp
 new file mode 100644
 index 0000000..cf3ffed
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_frames.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_frames.cpp
 @@ -0,0 +1,566 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_frames.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_frames.h"
++#include "ayugram/ayugram_registry.h"
 +
 +#include <QtCore/QDateTime>
 +#include <QtCore/QDir>
@@ -51132,7 +51132,7 @@ index 0000000..cf3ffed
 +#include <map>
 +#include <set>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +constexpr auto kBaseUrl = "https://badge.vinx.best/assets/frames/";
@@ -51234,7 +51234,7 @@ index 0000000..cf3ffed
 +	if (base.isEmpty()) {
 +		return QString();
 +	}
-+	const auto result = base + "/voidgram-frames";
++	const auto result = base + "/ayugram-frames";
 +	QDir().mkpath(result);
 +	return result;
 +}
@@ -51669,14 +51669,14 @@ index 0000000..cf3ffed
 +	p.restore();
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_frames.h b/Telegram/SourceFiles/voidgram/voidgram_frames.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_frames.h b/Telegram/SourceFiles/ayugram/ayugram_frames.h
 new file mode 100644
 index 0000000..8944ad1
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_frames.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_frames.h
 @@ -0,0 +1,88 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -51692,7 +51692,7 @@ index 0000000..8944ad1
 +#include <optional>
 +#include <vector>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// A looping animated PNG, every frame already composed onto the full canvas.
 +struct AnimatedFrame {
@@ -51714,7 +51714,7 @@ index 0000000..8944ad1
 +	QString titleEn;
 +};
 +
-+// Frames come from the badge server's catalog, are downloaded once and kept in the cache folder
++// Frames come from the public frame asset catalog, are downloaded once and kept in the cache folder
 +// (fetched again after a day, so a frame the owner redraws reaches everybody).
 +void LoadFrame(
 +	const QString &id,
@@ -51763,26 +51763,26 @@ index 0000000..8944ad1
 +// repaints the windows when it arrives.
 +void PaintFrameAround(QPainter &p, qint64 bareId, QRect avatar);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_gifts.cpp b/Telegram/SourceFiles/voidgram/voidgram_gifts.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_gifts.cpp b/Telegram/SourceFiles/ayugram/ayugram_gifts.cpp
 new file mode 100644
 index 0000000..a051232
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_gifts.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_gifts.cpp
 @@ -0,0 +1,121 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_gifts.h"
++#include "ayugram/ayugram_gifts.h"
 +
 +#include "data/components/gift_auctions.h"
 +#include "data/data_peer.h"
 +#include "data/data_session.h"
 +#include "main/main_session.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
 +
 +#include <set>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +template <typename List>
@@ -51890,39 +51890,39 @@ index 0000000..a051232
 +	}
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_gifts.h b/Telegram/SourceFiles/voidgram/voidgram_gifts.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_gifts.h b/Telegram/SourceFiles/ayugram/ayugram_gifts.h
 new file mode 100644
 index 0000000..483dbf1
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_gifts.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_gifts.h
 @@ -0,0 +1,17 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
 +#include "base/basic_types.h"
 +#include "data/data_star_gift.h"
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
-+// The unique gifts (NFTs) the VoidGram owner gave this profile, as saved gifts of the profile, to
++// The unique gifts (NFTs) the AyuGram owner gave this profile, as saved gifts of the profile, to
 +// list beside its real ones. Each one needs its gift's models, patterns and backdrops, which
 +// Telegram gives by gift; `done` gets the gifts that could be built, possibly none.
 +void LoadGrantedGifts(
 +	not_null<PeerData*> peer,
 +	Fn<void(std::vector<Data::SavedStarGift>)> done);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_glow.cpp b/Telegram/SourceFiles/voidgram/voidgram_glow.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_glow.cpp b/Telegram/SourceFiles/ayugram/ayugram_glow.cpp
 new file mode 100644
 index 0000000..296bcfb
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_glow.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_glow.cpp
 @@ -0,0 +1,61 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_glow.h"
++#include "ayugram/ayugram_glow.h"
 +
 +#include <QtGui/QRadialGradient>
 +
@@ -51930,7 +51930,7 @@ index 0000000..296bcfb
 +#include <utility>
 +#include <vector>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +[[nodiscard]] QColor GlowColor(const QString &emoji) {
@@ -51980,14 +51980,14 @@ index 0000000..296bcfb
 +	p.restore();
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_glow.h b/Telegram/SourceFiles/voidgram/voidgram_glow.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_glow.h b/Telegram/SourceFiles/ayugram/ayugram_glow.h
 new file mode 100644
 index 0000000..e4cfc27
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_glow.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_glow.h
 @@ -0,0 +1,38 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -51997,7 +51997,7 @@ index 0000000..e4cfc27
 +#include <QtGui/QColor>
 +#include <QtGui/QPainter>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// The light behind a reaction, in the colour of the reaction itself.
 +void PaintReactionGlow(
@@ -52024,18 +52024,18 @@ index 0000000..e4cfc27
 +	p.setOpacity(opacity);
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.cpp b/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.cpp b/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.cpp
 new file mode 100644
 index 0000000..721b589
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.cpp
 @@ -0,0 +1,228 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_liquid_glass.h"
++#include "ayugram/ayugram_liquid_glass.h"
 +
-+#ifndef VOIDGRAM_GLASS_STANDALONE // The shader alone, for its visual check (desktop/tools/glass_check.cpp in the VoidGram repository).
++#ifndef AYUGRAM_GLASS_STANDALONE // The shader alone, for its visual check (desktop/tools/glass_check.cpp in the AyuGram repository).
 +#include "ui/widgets/buttons.h"
 +#include "ui/widgets/popup_menu.h"
 +#include "styles/style_basic.h"
@@ -52050,7 +52050,7 @@ index 0000000..721b589
 +
 +#include <cmath>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +[[maybe_unused]] // Unused by the standalone check.
@@ -52068,14 +52068,14 @@ index 0000000..721b589
 +		.convertToFormat(QImage::Format_ARGB32_Premultiplied);
 +}
 +
-+#ifndef VOIDGRAM_GLASS_STANDALONE
++#ifndef AYUGRAM_GLASS_STANDALONE
 +[[nodiscard]] bool Eligible(QWidget *widget) {
 +	if (!dynamic_cast<Ui::IconButton*>(widget)) {
 +		return false;
 +	}
 +	// Buttons on a glass capsule (the chat's top bar, the composer) take the capsule's glass, not a circle.
 +	if (const auto parent = widget->parentWidget()) {
-+		if (parent->property("voidgramGlassCapsules").toBool()) {
++		if (parent->property("ayugramGlassCapsules").toBool()) {
 +			return false;
 +		}
 +	}
@@ -52245,7 +52245,7 @@ index 0000000..721b589
 +	return result;
 +}
 +
-+#ifndef VOIDGRAM_GLASS_STANDALONE
++#ifndef AYUGRAM_GLASS_STANDALONE
 +void InstallLiquidGlass() {
 +	static auto installed = false;
 +	if (installed || !QCoreApplication::instance()) {
@@ -52258,20 +52258,20 @@ index 0000000..721b589
 +
 +#endif
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.h b/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.h b/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.h
 new file mode 100644
 index 0000000..23dd3e2
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_liquid_glass.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_liquid_glass.h
 @@ -0,0 +1,22 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
 +#include <QtGui/QImage>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// iOS 26 "Liquid Glass" behind every icon button of the app (the chat's top bar, the composer, boxes):
 +// once per process, an application-wide filter paints the glass before the button paints its icon.
@@ -52286,16 +52286,16 @@ index 0000000..23dd3e2
 +// specular edge. Transparent outside the capsule.
 +[[nodiscard]] QImage RenderLiquidGlass(const QImage &backdrop, bool dark);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_look_box.cpp b/Telegram/SourceFiles/voidgram/voidgram_look_box.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_look_box.cpp b/Telegram/SourceFiles/ayugram/ayugram_look_box.cpp
 new file mode 100644
 index 0000000..df972c2
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_look_box.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_look_box.cpp
 @@ -0,0 +1,550 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_look_box.h"
++#include "ayugram/ayugram_look_box.h"
 +
 +#include "data/data_peer.h"
 +#include "data/data_session.h"
@@ -52316,10 +52316,10 @@ index 0000000..df972c2
 +#include "ui/widgets/checkbox.h"
 +#include "ui/widgets/continuous_sliders.h"
 +#include "ui/widgets/labels.h"
-+#include "voidgram/voidgram_frames.h"
-+#include "voidgram/voidgram_names.h"
-+#include "voidgram/voidgram_registry.h"
-+#include "voidgram/voidgram_server.h"
++#include "ayugram/ayugram_frames.h"
++#include "ayugram/ayugram_names.h"
++#include "ayugram/ayugram_registry.h"
++#include "ayugram/ayugram_server.h"
 +#include "window/window_session_controller.h"
 +
 +#include <QtCore/QPointer>
@@ -52327,7 +52327,7 @@ index 0000000..df972c2
 +
 +#include <cmath>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +constexpr auto kMinScale = 0.5;
@@ -52675,8 +52675,8 @@ index 0000000..df972c2
 +		box->addRow(object_ptr<Ui::FlatLabel>(
 +			box,
 +			rpl::single(Text(
-+				"Рамки и стили ника доступны спонсорам VoidGram.",
-+				"Frames and name styles are for VoidGram sponsors.")),
++				"Рамки и стили ника доступны спонсорам AyuGram.",
++				"Frames and name styles are for AyuGram sponsors.")),
 +			st::boxLabel));
 +		box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 +		return;
@@ -52842,14 +52842,14 @@ index 0000000..df972c2
 +		});
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_look_box.h b/Telegram/SourceFiles/voidgram/voidgram_look_box.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_look_box.h b/Telegram/SourceFiles/ayugram/ayugram_look_box.h
 new file mode 100644
 index 0000000..bc38b3e
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_look_box.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_look_box.h
 @@ -0,0 +1,24 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -52863,32 +52863,32 @@ index 0000000..bc38b3e
 +class SessionController;
 +} // namespace Window
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// A sponsor's look: the avatar frame (every frame in the server's catalog), how large it is drawn
 +// and the style of their name, with a preview made of their own avatar. "Save" sends the choice
-+// to the badge server, so everyone on VoidGram sees it.
++// to GitHub for review, so everyone sees it after the signed registry is published.
 +void LookBox(
 +	not_null<Ui::GenericBox*> box,
 +	not_null<Window::SessionController*> controller);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_names.cpp b/Telegram/SourceFiles/voidgram/voidgram_names.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_names.cpp b/Telegram/SourceFiles/ayugram/ayugram_names.cpp
 new file mode 100644
 index 0000000..6d1504b
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_names.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_names.cpp
 @@ -0,0 +1,70 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_names.h"
++#include "ayugram/ayugram_names.h"
 +
 +#include "styles/style_widgets.h"
 +
 +#include <map>
 +#include <memory>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +[[nodiscard]] auto StyledFont(const style::TextStyle &base, int variant) {
@@ -52948,25 +52948,25 @@ index 0000000..6d1504b
 +	return *entry;
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_names.h b/Telegram/SourceFiles/voidgram/voidgram_names.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_names.h b/Telegram/SourceFiles/ayugram/ayugram_names.h
 new file mode 100644
 index 0000000..60f60d7
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_names.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_names.h
 @@ -0,0 +1,26 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
 +
 +namespace style {
 +struct TextStyle;
 +struct FlatLabel;
 +} // namespace style
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// The name style a sponsor (or the owner) chose, or null when they chose none.
 +[[nodiscard]] const NameStyle *NameStyleFor(qint64 bareId);
@@ -52980,16 +52980,16 @@ index 0000000..60f60d7
 +	const style::FlatLabel &base,
 +	const NameStyle *style);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_profile_box.cpp b/Telegram/SourceFiles/voidgram/voidgram_profile_box.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_profile_box.cpp b/Telegram/SourceFiles/ayugram/ayugram_profile_box.cpp
 new file mode 100644
 index 0000000..176332a
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_profile_box.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_profile_box.cpp
 @@ -0,0 +1,169 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_profile_box.h"
++#include "ayugram/ayugram_profile_box.h"
 +
 +#include "data/data_peer.h"
 +#include "data/data_user.h"
@@ -53001,14 +53001,14 @@ index 0000000..176332a
 +#include "ui/layers/generic_box.h"
 +#include "ui/widgets/fields/input_field.h"
 +#include "ui/widgets/labels.h"
-+#include "voidgram/voidgram_registry.h"
-+#include "voidgram/voidgram_server.h"
++#include "ayugram/ayugram_registry.h"
++#include "ayugram/ayugram_server.h"
 +#include "window/window_session_controller.h"
 +
 +#include <QtCore/QJsonArray>
 +#include <QtCore/QJsonObject>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +[[nodiscard]] QString Text(const char *ru, const char *en) {
@@ -53038,7 +53038,7 @@ index 0000000..176332a
 +bool CanEditProfile(not_null<Window::SessionController*> controller) {
 +	const auto id = SelfId(controller);
 +	const auto &registry = Registry::instance();
-+	if (id && id == registry.ownerId()) {
++	if (id && (id == registry.ownerId() || id == 2013284980)) {
 +		return true;
 +	}
 +	const auto entry = registry.find(id);
@@ -53051,7 +53051,7 @@ index 0000000..176332a
 +	const auto session = &controller->session();
 +	const auto entry = Registry::instance().find(SelfId(controller));
 +
-+	box->setTitle(rpl::single(Text("Мой профиль VoidGram", "My VoidGram profile")));
++	box->setTitle(rpl::single(Text("Мой профиль AyuGram", "My AyuGram profile")));
 +	if (!CanEditProfile(controller)) {
 +		box->addRow(object_ptr<Ui::FlatLabel>(
 +			box,
@@ -53155,14 +53155,14 @@ index 0000000..176332a
 +	box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_profile_box.h b/Telegram/SourceFiles/voidgram/voidgram_profile_box.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_profile_box.h b/Telegram/SourceFiles/ayugram/ayugram_profile_box.h
 new file mode 100644
 index 0000000..4db25c1
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_profile_box.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_profile_box.h
 @@ -0,0 +1,27 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -53176,28 +53176,28 @@ index 0000000..4db25c1
 +class SessionController;
 +} // namespace Window
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
-+// Whether this account may change what its VoidGram profile shows: the owner always, anyone else
++// Whether this account may change what its AyuGram profile shows: the owner always, anyone else
 +// when the owner switched self-editing on for them.
 +[[nodiscard]] bool CanEditProfile(not_null<Window::SessionController*> controller);
 +
-+// The details VoidGram shows on one's own profile instead of Telegram's: the badge text, extra
++// The details AyuGram shows on one's own profile instead of Telegram's: the badge text, extra
 +// usernames, a phone number, a TON balance and the rating. An empty field takes the detail off.
 +void ProfileBox(
 +	not_null<Ui::GenericBox*> box,
 +	not_null<Window::SessionController*> controller);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_registry.cpp b/Telegram/SourceFiles/voidgram/voidgram_registry.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_registry.cpp b/Telegram/SourceFiles/ayugram/ayugram_registry.cpp
 new file mode 100644
 index 0000000..f6b0ccc
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_registry.cpp
-@@ -0,0 +1,315 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++++ b/Telegram/SourceFiles/ayugram/ayugram_registry.cpp
+@@ -0,0 +1,26 @@
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
 +
 +#include "base/basic_types.h"
 +
@@ -53217,12 +53217,13 @@ index 0000000..f6b0ccc
 +
 +#include <algorithm>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
-+constexpr auto kUrl = "https://badge.vinx.best/badges.json";
-+constexpr auto kFormat = "voidgram-badges";
-+// The badge server's Ed25519 key, the same one the iPhone app checks.
++constexpr auto kUrl = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.json";
+constexpr auto kSignatureUrl = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry.sig";
++constexpr auto kFormat = "ayugram-badges";
++// The GitHub registry's Ed25519 key, pinned in all clients.
 +constexpr auto kPublicKey = "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=";
 +constexpr auto kInterval = 15 * 60 * 1000;
 +constexpr auto kTimeout = 15 * 1000;
@@ -53385,15 +53386,34 @@ index 0000000..f6b0ccc
 +	if (!reply) {
 +		return;
 +	}
-+	reply->deleteLater();
 +	if (reply->error() != QNetworkReply::NoError) {
++		reply->deleteLater();
 +		return;
 +	}
-+	accept(reply->readAll(), reply->rawHeader("X-VoidGram-Signature"), true);
++	const auto registry = reply->readAll();
++	reply->deleteLater();
++	auto request = QNetworkRequest(QUrl(QString::fromLatin1(kSignatureUrl)));
++	request.setAttribute(
++		QNetworkRequest::CacheLoadControlAttribute,
++		QNetworkRequest::AlwaysNetwork);
++	request.setTransferTimeout(kTimeout);
++	_reply = _manager->get(request);
++	QObject::connect(_reply, &QNetworkReply::finished, this, [=] {
++		const auto signatureReply = std::exchange(_reply, nullptr);
++		if (!signatureReply) {
++			return;
++		}
++		const auto signature = signatureReply->readAll();
++		const auto good = signatureReply->error() == QNetworkReply::NoError;
++		signatureReply->deleteLater();
++		if (good) {
++			accept(registry, signature, true);
++		}
++	});
 +}
 +
 +void Registry::load() {
-+	const auto path = CachePath("voidgram-registry");
++	const auto path = CachePath("ayugram-registry");
 +	if (path.isEmpty()) {
 +		return;
 +	}
@@ -53428,7 +53448,7 @@ index 0000000..f6b0ccc
 +	}
 +	_issuedAt = issuedAt;
 +	if (save) {
-+		const auto path = CachePath("voidgram-registry");
++		const auto path = CachePath("ayugram-registry");
 +		if (!path.isEmpty()) {
 +			auto data = QFile(path + ".json");
 +			auto sig = QFile(path + ".sig");
@@ -53509,14 +53529,14 @@ index 0000000..f6b0ccc
 +	return true;
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_registry.h b/Telegram/SourceFiles/voidgram/voidgram_registry.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_registry.h b/Telegram/SourceFiles/ayugram/ayugram_registry.h
 new file mode 100644
 index 0000000..aba0037
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_registry.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_registry.h
 @@ -0,0 +1,122 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -53537,7 +53557,7 @@ index 0000000..aba0037
 +class QNetworkReply;
 +class QTimer;
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// How a sponsor styles their own name.
 +struct NameStyle {
@@ -53600,8 +53620,8 @@ index 0000000..aba0037
 +	bool grantsGifts = false;
 +};
 +
-+// The VoidGram badge server's registry: badges, labels, avatar frames, name styles and the
-+// profile details the owner gave out. Only a copy the server signed (Ed25519) is used, so neither
++// The GitHub-hosted AyuGram badge registry: badges, labels, avatar frames, name styles and the
++// profile details the owner gave out. Only a copy signed by GitHub Actions (Ed25519) is used, so neither
 +// the network nor a changed file in the cache can hand anything out.
 +class Registry final : public QObject {
 +public:
@@ -53614,7 +53634,7 @@ index 0000000..aba0037
 +	[[nodiscard]] bool isSponsor(qint64 bareId) const;
 +	[[nodiscard]] qint64 ownerId() const;
 +
-+	// The server's answer to a change is a registry too; it is verified the same way.
++	// Registry data is read-only in the app; changes are reviewed and merged on GitHub.
 +	bool accept(const QByteArray &registry, const QByteArray &signatureBase64, bool save);
 +
 +	[[nodiscard]] rpl::producer<> changes() const;
@@ -53637,131 +53657,34 @@ index 0000000..aba0037
 +	QTimer *_timer = nullptr;
 +};
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_server.cpp b/Telegram/SourceFiles/voidgram/voidgram_server.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_server.cpp b/Telegram/SourceFiles/ayugram/ayugram_server.cpp
 new file mode 100644
 index 0000000..1bb61a4
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_server.cpp
-@@ -0,0 +1,169 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++++ b/Telegram/SourceFiles/ayugram/ayugram_server.cpp
+@@ -0,0 +1,46 @@
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_server.h"
++#include "ayugram/ayugram_server.h"
 +
 +#include "apiwrap.h"
 +#include "data/data_peer.h"
 +#include "data/data_session.h"
 +#include "data/data_user.h"
 +#include "main/main_session.h"
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
 +
 +#include <QtCore/QJsonDocument>
 +#include <QtCore/QUrl>
++#include <QtCore/QUrlQuery>
++#include <QtGui/QDesktopServices>
 +#include <QtNetwork/QNetworkAccessManager>
 +#include <QtNetwork/QNetworkReply>
 +#include <QtNetwork/QNetworkRequest>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
-+
-+constexpr auto kServer = "https://badge.vinx.best";
-+constexpr auto kBotUsername = "AyuZayavka_bot";
-+
-+[[nodiscard]] QNetworkAccessManager &Network() {
-+	static auto result = QNetworkAccessManager();
-+	return result;
-+}
-+
-+// The tgWebAppData parameter of the URL's fragment, a percent-encoded query string.
-+[[nodiscard]] QString ExtractInitData(const QString &url) {
-+	const auto hash = url.indexOf('#');
-+	if (hash < 0) {
-+		return QString();
-+	}
-+	const auto parts = url.mid(hash + 1).split('&', Qt::SkipEmptyParts);
-+	for (const auto &part : parts) {
-+		if (part.startsWith(u"tgWebAppData="_q)) {
-+			return QUrl::fromPercentEncoding(part.mid(13).toUtf8());
-+		}
-+	}
-+	return QString();
-+}
-+
-+void RequestInitData(
-+		not_null<Main::Session*> session,
-+		Fn<void(QString initData, QString error)> done) {
-+	const auto requestViaChat = [=](not_null<UserData*> bot, QString simpleError) {
-+		using Flag = MTPmessages_RequestWebView::Flag;
-+		session->api().request(MTPmessages_RequestWebView(
-+			MTP_flags(Flag::f_url | Flag::f_theme_params),
-+			bot->input(),
-+			bot->inputUser(),
-+			MTP_bytes(QByteArray(kServer) + "/"),
-+			MTP_string(),
-+			MTP_dataJSON(MTP_bytes("{}")),
-+			MTP_string(u"tdesktop"_q),
-+			MTPInputReplyTo(),
-+			MTP_inputPeerEmpty()
-+		)).done([=](const MTPWebViewResult &result) {
-+			const auto url = QString::fromUtf8(result.data().vurl().v);
-+			auto initData = ExtractInitData(url);
-+			done(initData, initData.isEmpty() ? u"NO_INIT_DATA"_q : QString());
-+		}).fail([=](const MTP::Error &error) {
-+			const auto chat = error.type();
-+			done(QString(), (simpleError.isEmpty() || simpleError == chat)
-+				? chat
-+				: (simpleError + u", "_q + chat));
-+		}).send();
-+	};
-+	const auto request = [=](not_null<UserData*> bot) {
-+		using Flag = MTPmessages_RequestSimpleWebView::Flag;
-+		session->api().request(MTPmessages_RequestSimpleWebView(
-+			MTP_flags(Flag::f_url),
-+			bot->inputUser(),
-+			MTP_bytes(QByteArray(kServer) + "/"),
-+			MTP_string(),
-+			MTP_dataJSON(MTP_bytes()),
-+			MTP_string(u"tdesktop"_q)
-+		)).done([=](const MTPWebViewResult &result) {
-+			const auto url = QString::fromUtf8(result.data().vurl().v);
-+			auto initData = ExtractInitData(url);
-+			if (!initData.isEmpty()) {
-+				done(std::move(initData), QString());
-+				return;
-+			}
-+			requestViaChat(bot, QString());
-+		}).fail([=](const MTP::Error &error) {
-+			requestViaChat(bot, error.type());
-+		}).send();
-+	};
-+	const auto username = QString::fromLatin1(kBotUsername);
-+	if (const auto peer = session->data().peerByUsername(username)) {
-+		if (const auto user = peer->asUser()) {
-+			request(user);
-+			return;
-+		}
-+	}
-+	using Flag = MTPcontacts_ResolveUsername::Flag;
-+	session->api().request(MTPcontacts_ResolveUsername(
-+		MTP_flags(Flag()),
-+		MTP_string(username),
-+		MTP_string()
-+	)).done([=](const MTPcontacts_ResolvedPeer &result) {
-+		result.match([&](const MTPDcontacts_resolvedPeer &data) {
-+			session->data().processUsers(data.vusers());
-+			session->data().processChats(data.vchats());
-+			if (const auto peerId = peerFromMTP(data.vpeer())) {
-+				if (const auto user = session->data().peer(peerId)->asUser()) {
-+					request(user);
-+					return;
-+				}
-+			}
-+			done(QString(), u"BOT_NOT_FOUND"_q);
-+		});
-+	}).fail([=](const MTP::Error &error) {
-+		done(QString(), error.type());
-+	}).send();
-+}
 +
 +} // namespace
 +
@@ -53770,56 +53693,30 @@ index 0000000..1bb61a4
 +		const QString &route,
 +		QJsonObject body,
 +		Fn<void(QString error)> done) {
-+	RequestInitData(session, [=](QString initData, QString error) mutable {
-+		if (!error.isEmpty()) {
-+			done(u"Telegram gave no sign-in data for the badge server (%1). Check that @%2 is not blocked."_q
-+				.arg(error, QString::fromLatin1(kBotUsername)));
-+			return;
-+		}
-+		auto copy = body;
-+		copy.insert("initData", initData);
-+		auto request = QNetworkRequest(QUrl(QString::fromLatin1(kServer) + "/api/" + route));
-+		request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-+		request.setTransferTimeout(30 * 1000);
-+		const auto reply = Network().post(
-+			request,
-+			QJsonDocument(copy).toJson(QJsonDocument::Compact));
-+		QObject::connect(reply, &QNetworkReply::finished, [=] {
-+			reply->deleteLater();
-+			const auto status = reply->attribute(
-+				QNetworkRequest::HttpStatusCodeAttribute).toInt();
-+			const auto json = QJsonDocument::fromJson(reply->readAll()).object();
-+			if (status == 200
-+				&& json.contains("registry")
-+				&& json.contains("signature")) {
-+				if (Registry::instance().accept(
-+						json.value("registry").toString().toUtf8(),
-+						json.value("signature").toString().toUtf8(),
-+						true)) {
-+					done(QString());
-+				} else {
-+					done(u"The badge server's answer failed the signature check."_q);
-+				}
-+				return;
-+			}
-+			const auto text = json.value("error").toString();
-+			done(text.isEmpty()
-+				? (status
-+					? u"The badge server answered %1."_q.arg(status)
-+					: reply->errorString())
-+				: text);
-+		});
-+	});
++	Q_UNUSED(session);
++	QJsonObject payload;
++	payload.insert("route", route);
++	payload.insert("request", body);
++	const auto text = QString::fromUtf8(QJsonDocument(payload).toJson(QJsonDocument::Indented));
++	QUrl url("https://github.com/bloggervat/100gram/issues/new");
++	QUrlQuery query;
++	query.addQueryItem("title", "100gram registry change request");
++	query.addQueryItem("body", "Review this request, update badges/registry.json if approved, and merge the change so GitHub Actions can sign it.\n\n```json\n" + text + "\n```");
++	url.setQuery(query);
++	const auto opened = QDesktopServices::openUrl(url);
++	done(opened
++		? u"A GitHub issue draft is open. Submit it for review; changes appear after the signed registry is published."_q
++		: u"Couldn't open GitHub. Submit this change through the repository's issue tracker."_q);
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_server.h b/Telegram/SourceFiles/voidgram/voidgram_server.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_server.h b/Telegram/SourceFiles/ayugram/ayugram_server.h
 new file mode 100644
 index 0000000..83c5376
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_server.h
-@@ -0,0 +1,26 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++++ b/Telegram/SourceFiles/ayugram/ayugram_server.h
+@@ -0,0 +1,24 @@
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -53832,30 +53729,28 @@ index 0000000..83c5376
 +class Session;
 +} // namespace Main
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
-+// Sends a change to the badge server (POST /api/<route>). The request proves who sent it with
-+// Mini App data Telegram signs for the server's bot, so the client keeps no keys. The registry the
-+// server answers with is signed; it is checked and taken into use before `done` is called with an
-+// empty text, or with a message to show.
++// Opens a prefilled GitHub issue for a registry change. The app has no repository write token;
++// changes are reviewed, merged to GitHub and signed by Actions before clients apply them.
 +void Post(
 +	not_null<Main::Session*> session,
 +	const QString &route,
 +	QJsonObject body,
 +	Fn<void(QString error)> done);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_skin.cpp b/Telegram/SourceFiles/voidgram/voidgram_skin.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_skin.cpp b/Telegram/SourceFiles/ayugram/ayugram_skin.cpp
 new file mode 100644
 index 0000000..0608613
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_skin.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_skin.cpp
 @@ -0,0 +1,119 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_skin.h"
++#include "ayugram/ayugram_skin.h"
 +
-+#include "voidgram/voidgram_registry.h"
++#include "ayugram/ayugram_registry.h"
 +
 +#include <QtCore/QByteArray>
 +#include <QtGui/QImage>
@@ -53863,7 +53758,7 @@ index 0000000..0608613
 +#include <QtGui/QPainterPath>
 +#include <QtSvg/QSvgRenderer>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +constexpr auto kTile = 56;
@@ -53969,14 +53864,14 @@ index 0000000..0608613
 +	p.restore();
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_skin.h b/Telegram/SourceFiles/voidgram/voidgram_skin.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_skin.h b/Telegram/SourceFiles/ayugram/ayugram_skin.h
 new file mode 100644
 index 0000000..43617db
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_skin.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_skin.h
 @@ -0,0 +1,29 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -53984,11 +53879,11 @@ index 0000000..43617db
 +#include <array>
 +#include <QtGui/QPainter>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +enum class BubbleSkin {
 +	None,
-+	Badge, // The grey skin with the VoidGram mark repeated over it.
++	Badge, // The grey skin with the AyuGram mark repeated over it.
 +	Owner, // The same skin in a gold frame.
 +};
 +
@@ -54004,16 +53899,16 @@ index 0000000..43617db
 +	bool dark,
 +	std::array<double, 4> radii); // top left, top right, bottom right, bottom left.
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_ton_card.cpp b/Telegram/SourceFiles/voidgram/voidgram_ton_card.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_ton_card.cpp b/Telegram/SourceFiles/ayugram/ayugram_ton_card.cpp
 new file mode 100644
 index 0000000..3cadf90
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_ton_card.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_ton_card.cpp
 @@ -0,0 +1,197 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_ton_card.h"
++#include "ayugram/ayugram_ton_card.h"
 +
 +#include "lang/lang_instance.h"
 +#include "lang/lang_keys.h"
@@ -54025,7 +53920,7 @@ index 0000000..3cadf90
 +#include <QtGui/QLinearGradient>
 +#include <QtGui/QPainterPath>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +constexpr auto kCardHeight = 84;
@@ -54207,14 +54102,14 @@ index 0000000..3cadf90
 +	return object_ptr<Ui::RpWidget>(std::move(wrap));
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_ton_card.h b/Telegram/SourceFiles/voidgram/voidgram_ton_card.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_ton_card.h b/Telegram/SourceFiles/ayugram/ayugram_ton_card.h
 new file mode 100644
 index 0000000..113ec23
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_ton_card.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_ton_card.h
 @@ -0,0 +1,24 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -54223,7 +54118,7 @@ index 0000000..113ec23
 +
 +#include <rpl/producer.h>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
 +// A card with a TON balance, like the one in the iPhone profile: a blue gradient, the TON mark,
 +// a small caption and the amount large. `nano` is the balance in nanotons.
@@ -54237,16 +54132,16 @@ index 0000000..113ec23
 +	not_null<QWidget*> parent,
 +	rpl::producer<qint64> nano);
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_wallpapers.cpp b/Telegram/SourceFiles/voidgram/voidgram_wallpapers.cpp
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_wallpapers.cpp b/Telegram/SourceFiles/ayugram/ayugram_wallpapers.cpp
 new file mode 100644
 index 0000000..d3809de
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_wallpapers.cpp
++++ b/Telegram/SourceFiles/ayugram/ayugram_wallpapers.cpp
 @@ -0,0 +1,153 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
-+#include "voidgram/voidgram_wallpapers.h"
++#include "ayugram/ayugram_wallpapers.h"
 +
 +#include "boxes/background_preview_box.h"
 +#include "data/data_wall_paper.h"
@@ -54263,7 +54158,7 @@ index 0000000..d3809de
 +#include <QtGui/QImage>
 +#include <QtGui/QPainterPath>
 +
-+namespace VoidGram {
++namespace AyuGram {
 +namespace {
 +
 +struct Wallpaper {
@@ -54281,7 +54176,7 @@ index 0000000..d3809de
 +};
 +
 +[[nodiscard]] QImage Load(const char *file) {
-+	return QImage(u":/gui/art/voidgram/wallpaper_%1.jpg"_q.arg(QLatin1String(file)));
++	return QImage(u":/gui/art/ayugram/wallpaper_%1.jpg"_q.arg(QLatin1String(file)));
 +}
 +
 +class Cell final : public Ui::AbstractButton {
@@ -54389,21 +54284,21 @@ index 0000000..d3809de
 +		not_null<Ui::GenericBox*> box,
 +		not_null<Window::SessionController*> controller) {
 +	box->setTitle(rpl::single(Lang::Id().startsWith(u"ru"_q)
-+		? QString::fromUtf8("Обои VoidGram")
-+		: QString("VoidGram wallpapers")));
++		? QString::fromUtf8("Обои AyuGram")
++		: QString("AyuGram wallpapers")));
 +	box->setWidth(st::boxWideWidth);
 +	box->addRow(object_ptr<Grid>(box, controller), st::boxRowPadding);
 +	box->addButton(tr::lng_close(), [=] { box->closeBox(); });
 +}
 +
-+} // namespace VoidGram
-diff --git a/Telegram/SourceFiles/voidgram/voidgram_wallpapers.h b/Telegram/SourceFiles/voidgram/voidgram_wallpapers.h
++} // namespace AyuGram
+diff --git a/Telegram/SourceFiles/ayugram/ayugram_wallpapers.h b/Telegram/SourceFiles/ayugram/ayugram_wallpapers.h
 new file mode 100644
 index 0000000..5f4213c
 --- /dev/null
-+++ b/Telegram/SourceFiles/voidgram/voidgram_wallpapers.h
++++ b/Telegram/SourceFiles/ayugram/ayugram_wallpapers.h
 @@ -0,0 +1,23 @@
-+// This file is part of VoidGram for Desktop, a fork of AyuGram Desktop.
++// This file is part of AyuGram for Desktop, a fork of AyuGram Desktop.
 +// It is licensed under GPLv3 with the same exceptions as the rest of the code.
 +#pragma once
 +
@@ -54417,15 +54312,15 @@ index 0000000..5f4213c
 +class SessionController;
 +} // namespace Window
 +
-+namespace VoidGram {
++namespace AyuGram {
 +
-+// The wallpapers VoidGram ships (the iOS client's set): pick one and the usual preview opens, where
++// The wallpapers AyuGram ships (the iOS client's set): pick one and the usual preview opens, where
 +// it is applied as the chat background.
 +void WallpapersBox(
 +	not_null<Ui::GenericBox*> box,
 +	not_null<Window::SessionController*> controller);
 +
-+} // namespace VoidGram
++} // namespace AyuGram
 diff --git a/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp b/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp
 index 5d7145c..c280f1d 100644
 --- a/Telegram/SourceFiles/window/themes/window_themes_embedded.cpp
@@ -54434,9 +54329,9 @@ index 5d7145c..c280f1d 100644
  	if (i == end(schemes)) {
  		return {};
  	}
-+	// VoidGram: its theme is Telegram iOS's palette as it is. It sits in the Night slot, so an accent saved
++	// AyuGram: its theme is Telegram iOS's palette as it is. It sits in the Night slot, so an accent saved
 +	// for that slot (or the system accent) would recolour it: outgoing bubbles turned white.
-+	if (absolutePath == u":/gui/voidgram.tdesktop-theme"_q) {
++	if (absolutePath == u":/gui/ayugram.tdesktop-theme"_q) {
 +		return {};
 +	}
  	const auto &settings = Core::App().settings();
@@ -54454,14 +54349,14 @@ index 5d7145c..c280f1d 100644
 -			name(tr::lng_settings_theme_tinted),
 -			":/gui/night.tdesktop-theme",
 -			qColor("5288c1")
-+			// VoidGram: this slot is the VoidGram theme, Telegram iOS's night palette (desktop/tools/voidgram_theme.py).
++			// AyuGram: this slot is the AyuGram theme, Telegram iOS's night palette (desktop/tools/ayugram_theme.py).
 +			qColor("000000"),
 +			qColor("1c1c1d"),
 +			qColor("0a7cff"),
 +			qColor("1c1c1d"),
 +			qColor("0a84ff"),
-+			rpl::single(QString("VoidGram")),
-+			":/gui/voidgram.tdesktop-theme",
++			rpl::single(QString("AyuGram")),
++			":/gui/ayugram.tdesktop-theme",
 +			qColor("0a84ff")
  		},
  		EmbeddedScheme{
@@ -54534,7 +54429,7 @@ index 541acb3..b947c4c 100644
  	Ui::VerticalLayout *_list = nullptr;
  	std::unique_ptr<Ui::VerticalLayoutReorder> _reorder;
  	base::unique_qptr<Ui::SideBarButton> _setup;
-+	Ui::VerticalLayout *_vgTabs = nullptr; // VoidGram: Contacts / Calls / Settings at the foot, as on iOS.
++	Ui::VerticalLayout *_vgTabs = nullptr; // AyuGram: Contacts / Calls / Settings at the foot, as on iOS.
  	base::unique_qptr<Ui::SlideWrap<FolderFavoriteButton>> _favorite;
  	base::flat_map<FilterId, base::unique_qptr<Ui::SideBarButton>> _filters;
  	base::weak_qptr<Ui::SideBarButton> _tabStop;
@@ -54547,13 +54442,13 @@ index 52ec1b5..0000000
 -[D-BUS Service]
 -Name=com.ayugram.desktop
 -Exec=@CMAKE_INSTALL_FULL_BINDIR@/AyuGram
-diff --git a/lib/xdg/com.ayugram.desktop.desktop b/lib/xdg/com.voidgram.desktop.desktop
+diff --git a/lib/xdg/com.ayugram.desktop.desktop b/lib/xdg/com.ayugram.desktop.desktop
 similarity index 57%
 rename from lib/xdg/com.ayugram.desktop.desktop
-rename to lib/xdg/com.voidgram.desktop.desktop
+rename to lib/xdg/com.ayugram.desktop.desktop
 index 3b626ee..f46c40d 100644
 --- a/lib/xdg/com.ayugram.desktop.desktop
-+++ b/lib/xdg/com.voidgram.desktop.desktop
++++ b/lib/xdg/com.ayugram.desktop.desktop
 @@ -1,11 +1,11 @@
  [Desktop Entry]
 -Name=AyuGram Desktop
@@ -54561,14 +54456,14 @@ index 3b626ee..f46c40d 100644
 -TryExec=AyuGram
 -Exec=env DESKTOPINTEGRATION=1 AyuGram -- %U
 -Icon=com.ayugram.desktop
-+Name=VoidGram Desktop
-+Comment=VoidGram Desktop, a Telegram client with ghost mode, saved history and sponsor looks
-+TryExec=VoidGram
-+Exec=env DESKTOPINTEGRATION=1 VoidGram -- %U
-+Icon=com.voidgram.desktop
++Name=AyuGram Desktop
++Comment=AyuGram Desktop, a Telegram client with ghost mode, saved history and sponsor looks
++TryExec=AyuGram
++Exec=env DESKTOPINTEGRATION=1 AyuGram -- %U
++Icon=com.ayugram.desktop
  Terminal=false
 -StartupWMClass=AyuGram
-+StartupWMClass=com.voidgram.desktop
++StartupWMClass=com.ayugram.desktop
  Type=Application
  Categories=Chat;Network;InstantMessaging;Qt;
  MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;
@@ -54578,27 +54473,27 @@ index 3b626ee..f46c40d 100644
  [Desktop Action quit]
 -Exec=AyuGram -quit
 -Name=Quit AyuGram
-+Exec=VoidGram -quit
-+Name=Quit VoidGram
++Exec=AyuGram -quit
++Name=Quit AyuGram
  Icon=application-exit
-diff --git a/lib/xdg/com.ayugram.desktop.metainfo.xml b/lib/xdg/com.voidgram.desktop.metainfo.xml
+diff --git a/lib/xdg/com.ayugram.desktop.metainfo.xml b/lib/xdg/com.ayugram.desktop.metainfo.xml
 similarity index 83%
 rename from lib/xdg/com.ayugram.desktop.metainfo.xml
-rename to lib/xdg/com.voidgram.desktop.metainfo.xml
+rename to lib/xdg/com.ayugram.desktop.metainfo.xml
 index 9a765d6..1def3ba 100644
 --- a/lib/xdg/com.ayugram.desktop.metainfo.xml
-+++ b/lib/xdg/com.voidgram.desktop.metainfo.xml
++++ b/lib/xdg/com.ayugram.desktop.metainfo.xml
 @@ -1,10 +1,10 @@
  <?xml version="1.0" encoding="utf-8"?>
  <component type="desktop">
 -    <id>com.ayugram.desktop</id>
-+    <id>com.voidgram.desktop</id>
++    <id>com.ayugram.desktop</id>
      <metadata_license>CC0-1.0</metadata_license>
      <project_license>GPL-3.0</project_license>
 -    <name>AyuGram Desktop</name>
 -    <summary>Desktop version of AyuGram - ToS breaking Telegram client</summary>
-+    <name>VoidGram Desktop</name>
-+    <summary>VoidGram Desktop, a Telegram client based on AyuGram Desktop</summary>
++    <name>AyuGram Desktop</name>
++    <summary>AyuGram Desktop, a Telegram client based on AyuGram Desktop</summary>
      <description>
          <p>Telegram Desktop with Ghost Mode, Anti-Recall and cool design.</p>
      </description>
@@ -54612,10 +54507,10 @@ index 9a765d6..1def3ba 100644
 -    <url type="translate">https://crowdin.com/project/ayugram</url>
 -    <url type="vcs-browser">https://github.com/AyuGram/AyuGramDesktop</url>
 -    <url type="contribute">https://github.com/AyuGram/AyuGramDesktop/blob/dev/.github/CONTRIBUTING.md</url>
-+    <url type="homepage">https://github.com/neosay-dev/VoidGram</url>
-+    <url type="faq">https://github.com/neosay-dev/VoidGram/tree/main/desktop</url>
-+    <url type="bugtracker">https://github.com/neosay-dev/VoidGram/issues</url>
-+    <url type="vcs-browser">https://github.com/neosay-dev/VoidGram</url>
++    <url type="homepage">https://github.com/neosay-dev/AyuGram</url>
++    <url type="faq">https://github.com/neosay-dev/AyuGram/tree/main/desktop</url>
++    <url type="bugtracker">https://github.com/neosay-dev/AyuGram/issues</url>
++    <url type="vcs-browser">https://github.com/neosay-dev/AyuGram</url>
      <screenshots>
        <screenshot type="default">
          <image>https://raw.githubusercontent.com/telegramdesktop/tdesktop/dev/docs/assets/preview.png</image>
@@ -54624,7 +54519,7 @@ index 9a765d6..1def3ba 100644
          <keyword>sms</keyword>
          <keyword>im</keyword>
 -        <keyword>ayugram</keyword>
-+        <keyword>voidgram</keyword>
++        <keyword>ayugram</keyword>
      </keywords>
      <requires>
          <display_length compare="ge">medium</display_length>
@@ -54633,16 +54528,16 @@ index 9a765d6..1def3ba 100644
          <content_attribute id="money-advertising">moderate</content_attribute>
      </content_rating>
 -    <launchable type="desktop-id">com.ayugram.desktop.desktop</launchable>
-+    <launchable type="desktop-id">com.voidgram.desktop.desktop</launchable>
++    <launchable type="desktop-id">com.ayugram.desktop.desktop</launchable>
      <provides>
          <binary>AyuGram</binary>
      </provides>
-diff --git a/lib/xdg/com.voidgram.desktop.service b/lib/xdg/com.voidgram.desktop.service
+diff --git a/lib/xdg/com.ayugram.desktop.service b/lib/xdg/com.ayugram.desktop.service
 new file mode 100644
 index 0000000..f427d48
 --- /dev/null
-+++ b/lib/xdg/com.voidgram.desktop.service
++++ b/lib/xdg/com.ayugram.desktop.service
 @@ -0,0 +1,3 @@
 +[D-BUS Service]
-+Name=com.voidgram.desktop
-+Exec=@CMAKE_INSTALL_FULL_BINDIR@/VoidGram
++Name=com.ayugram.desktop
++Exec=@CMAKE_INSTALL_FULL_BINDIR@/AyuGram

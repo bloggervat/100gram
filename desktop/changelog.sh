@@ -26,13 +26,13 @@ sudo pacman -Syu
 **EN:** one-command install: downloads this release, installs it to \`~/.local\` and adds 100gram to the application menu and launchers, Hyprland included. The same command updates an installed copy.
 
 \`\`\`
-curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/neosay-dev/AyuGram/main/desktop/install.sh | bash
 \`\`\`
 
 **RU:** удаление / **EN:** uninstall:
 
 \`\`\`
-curl -fsSL https://raw.githubusercontent.com/neosay-dev/VoidGram/main/desktop/install.sh | bash -s -- --uninstall
+curl -fsSL https://raw.githubusercontent.com/neosay-dev/AyuGram/main/desktop/install.sh | bash -s -- --uninstall
 \`\`\`
 
 **RU:** закрой 100gram перед обновлением. Данные лежат в \`~/.local/share/AyuGramDesktop\` и общие с AyuGram Desktop: не запускай оба клиента одновременно.

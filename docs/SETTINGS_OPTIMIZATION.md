@@ -1,7 +1,7 @@
 # Settings icons and resource optimization
 
-The new final patch, `patches/voidgram-settings-optimization.patch`, applies after
-`voidgram-big-update.patch` through `ci/prepare.py`.
+The new final patch, `patches/100gram-settings-optimization.patch`, applies after
+`100gram-big-update.patch` through `ci/prepare.py`.
 
 ## Behaviour
 

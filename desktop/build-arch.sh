@@ -8,7 +8,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-work="${WORK_DIR:-$HOME/.cache/voidgram-desktop}"
+work="${WORK_DIR:-$HOME/.cache/ayugram-desktop}"
 version="$(cat "$here/VERSION")"
 jobs="${JOBS:-4}"
 build_type="${BUILD_TYPE:-Release}"
@@ -25,7 +25,7 @@ if [ ! -d "$work/src/.git" ]; then
 fi
 cd "$work/src"
 # A clean tree every time, so a second run does not apply the patches on top of the first run's.
-git checkout -q -f -B voidgram "$version"
+git checkout -q -f -B ayugram "$version"
 git reset -q --hard "$version"
 git clean -qfd -e build
 for patch in "$here"/patches/*.patch; do
@@ -56,4 +56,4 @@ cmake -B "$work/build" -S "$work/src" -G Ninja \
   -Dtde2e_DIR="$td/install/lib/cmake/tde2e"
 cmake --build "$work/build" -j "$jobs"
 cmake --install "$work/build"
-echo "Built: $work/build/bin/VoidGram, installed under $work/install"
+echo "Built: $work/build/bin/AyuGram, installed under $work/install"

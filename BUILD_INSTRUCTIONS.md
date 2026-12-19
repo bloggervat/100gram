@@ -4,7 +4,7 @@ The iOS port targets Telegram-iOS 13.2 at commit `24638bc69bd083981b178dd1e7f921
 
 ## Configured GitHub pipeline
 
-Repository: https://github.com/neosay-dev/VoidGram . The pipeline uses the xcode-27 ARM runner and explicitly selects Xcode_27.1.app. The runner-images manifest lists macOS 27 and Xcode 27.1; the actual job independently checks these versions.
+Repository: https://github.com/neosay-dev/100gram . The pipeline uses the xcode-27 ARM runner and explicitly selects Xcode_27.1.app. The runner-images manifest lists macOS 27 and Xcode 27.1; the actual job independently checks these versions.
 
 Run `Native iOS port` from Actions. It applies the port, runs Python tests, checks changed Swift and actual model sources, then builds the patched app. Device release_arm64 is the default; debug_arm64 and debug_sim_arm64 are available manually. Changes to the port on main also trigger the release build. TELEGRAM_API_ID and TELEGRAM_API_HASH must be configured in Actions Secrets. Outputs are unsigned native compilation artifacts; installation requires a separate signing process.
 

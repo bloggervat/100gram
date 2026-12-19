@@ -2,7 +2,7 @@
 
 Основа — официальный Telegram для Android 13.2.2 (`android/upstream.json`, коммит `21f7d109`).
 `android/prepare.py` проверяет коммит, накладывает `android/patches/*.patch` и ресурсы, затем ставит брендинг:
-- package id `one.voidgram.android` (standalone-сборка `.web`), имя 100gram;
+- package id `one.100gram.android` (standalone-сборка `.web`), имя 100gram;
 - ключи API 100gram из секретов `TELEGRAM_API_ID`/`TELEGRAM_API_HASH`;
 - без обновлений на APK Telegram;
 - собственный тип аккаунта контактов.

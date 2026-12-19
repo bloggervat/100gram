@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes one universal VoidGram.app out of the two halves a build produced (half/x86_64 and half/arm64, each
+# Makes one universal AyuGram.app out of the two halves a build produced (half/x86_64 and half/arm64, each
 # with mac-<arch>.tar and app-name). Run from the repository root; the app is left in ./<name>.app and its
 # name is printed on the last line.
 #

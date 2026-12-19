@@ -205,8 +205,8 @@ jobs:
       # Kept as soon as it is built, so a packaging mistake never costs another compile.
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-linux-binary
-          path: src/out/Release/VoidGram
+          name: 100gram-linux-binary
+          path: src/out/Release/100gram
           if-no-files-found: error
 
       - name: Pack.
@@ -217,7 +217,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-desktop-linux-generic
+          name: 100gram-desktop-linux-generic
           path: dist/*
           if-no-files-found: error
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/voidgram_icon_background" />
-    <foreground android:drawable="@mipmap/ic_voidgram_foreground" />
-    <monochrome android:drawable="@mipmap/ic_voidgram_foreground" />
+    <background android:drawable="@color/ayugram_icon_background" />
+    <foreground android:drawable="@mipmap/ic_ayugram_foreground" />
+    <monochrome android:drawable="@mipmap/ic_ayugram_foreground" />
 </adaptive-icon>

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-work="${WORK_DIR:-$HOME/.cache/voidgram-desktop-macos}"
+work="${WORK_DIR:-$HOME/.cache/ayugram-desktop-macos}"
 phase="${1:-all}"
 build_type="${BUILD_TYPE:-Release}"
 jobs="${JOBS:-3}"
@@ -29,7 +29,7 @@ prepare() {
   local source_key
   source_key="$(cat "$here/VERSION" "$here"/patches/*.patch | shasum -a 256 | awk '{print $1}')"
   if [ -e "$src" ]; then
-    if [ ! -f "$src/.git/voidgram-source-key" ] || [ "$(cat "$src/.git/voidgram-source-key")" != "$source_key" ]; then
+    if [ ! -f "$src/.git/ayugram-source-key" ] || [ "$(cat "$src/.git/ayugram-source-key")" != "$source_key" ]; then
       echo "Source at $src belongs to a different patch set. Choose a new WORK_DIR or move that source aside." >&2
       exit 1
     fi
@@ -42,16 +42,16 @@ prepare() {
     git -C "$src" apply --index "$patch"
   done
   git -C "$src" diff --cached --check
-  printf '%s\n' "$source_key" > "$src/.git/voidgram-source-key"
+  printf '%s\n' "$source_key" > "$src/.git/ayugram-source-key"
 }
 
 libraries() {
-  test -f "$src/.git/voidgram-source-key"
+  test -f "$src/.git/ayugram-source-key"
   bash "$src/Telegram/build/prepare/mac.sh" silent
 }
 
 build() {
-  test -f "$src/.git/voidgram-source-key"
+  test -f "$src/.git/ayugram-source-key"
   (
     cd "$src/Telegram"
     env -u QT bash configure.sh \
@@ -66,7 +66,7 @@ build() {
 }
 
 package() {
-  APP_PATH="$src/out/$build_type/VoidGram.app" \
+  APP_PATH="$src/out/$build_type/AyuGram.app" \
     DIST_DIR="${DIST_DIR:-$work/dist}" bash "$here/ci/package-macos.sh"
 }
 

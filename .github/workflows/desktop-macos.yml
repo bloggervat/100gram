@@ -1,6 +1,6 @@
 name: 100gram Desktop (macOS)
 
-# One universal VoidGram.app (Intel x86_64 and Apple Silicon arm64) for macOS 10.13 High Sierra and
+# One universal 100gram.app (Intel x86_64 and Apple Silicon arm64) for macOS 10.13 High Sierra and
 # newer: the libraries are built for macOS 10.13 (AyuGram's prepare.py, with its patched Qt for
 # High Sierra), so the app runs on Macs from 2012 (up to Catalina) as well as on macOS 26.
 # The libraries take hours to build and are cached; a run that hits the time limit saves what it
@@ -30,17 +30,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: voidgram
+          path: 100gram
 
       - name: Clone AyuGram Desktop and apply the patches.
         run: |
-          version="$(cat voidgram/desktop/VERSION)"
-          git config --global user.email "ci@voidgram.invalid"
+          version="$(cat 100gram/desktop/VERSION)"
+          git config --global user.email "ci@100gram.invalid"
           git config --global user.name "100gram CI"
           git clone --depth 1 --branch "$version" https://github.com/AyuGram/AyuGramDesktop.git AyuGramDesktop
           cd AyuGramDesktop
           git submodule update --init --depth=1
-          for patch in "$GITHUB_WORKSPACE"/voidgram/desktop/patches/*.patch; do
+          for patch in "$GITHUB_WORKSPACE"/100gram/desktop/patches/*.patch; do
             git apply --index "$patch"
           done
 
@@ -98,17 +98,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: voidgram
+          path: 100gram
 
       - name: Clone AyuGram Desktop and apply the patches.
         run: |
-          version="$(cat voidgram/desktop/VERSION)"
-          git config --global user.email "ci@voidgram.invalid"
+          version="$(cat 100gram/desktop/VERSION)"
+          git config --global user.email "ci@100gram.invalid"
           git config --global user.name "100gram CI"
           git clone --depth 1 --branch "$version" https://github.com/AyuGram/AyuGramDesktop.git AyuGramDesktop
           cd AyuGramDesktop
           git submodule update --init --depth=1
-          for patch in "$GITHUB_WORKSPACE"/voidgram/desktop/patches/*.patch; do
+          for patch in "$GITHUB_WORKSPACE"/100gram/desktop/patches/*.patch; do
             git apply --index "$patch"
           done
 
@@ -182,7 +182,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-mac-${{ matrix.arch }}
+          name: 100gram-mac-${{ matrix.arch }}
           path: AyuGramDesktop/out/transport/*
           retention-days: 2
 
@@ -194,12 +194,12 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: voidgram-mac-x86_64
+          name: 100gram-mac-x86_64
           path: half/x86_64
 
       - uses: actions/download-artifact@v4
         with:
-          name: voidgram-mac-arm64
+          name: 100gram-mac-arm64
           path: half/arm64
 
       - name: Assemble the universal app.
@@ -211,13 +211,13 @@ jobs:
 
       # The packaging of desktop/ci/package-macos.sh: ad hoc signature (no Apple Developer ID, which
       # Apple Silicon does not need to run it), a .dmg, a .zip and checksums. The first start needs a
-      # right click, Open, or:  xattr -dr com.apple.quarantine /Applications/VoidGram.app
+      # right click, Open, or:  xattr -dr com.apple.quarantine /Applications/100gram.app
       - name: Pack.
         run: APP_PATH="$PWD/$APP" DIST_DIR="$PWD/dist" bash desktop/ci/package-macos.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-desktop-macos-universal
+          name: 100gram-desktop-macos-universal
           path: dist/*
           if-no-files-found: error
 

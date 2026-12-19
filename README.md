@@ -1,6 +1,6 @@
 # 100gram
 
-**100gram** — неофициальный модифицированный клиент Telegram для iOS, созданный на базе [100gram](https://github.com/neosay-dev/VoidGram) и официального открытого исходного кода [Telegram-iOS](https://github.com).
+**100gram** — неофициальный модифицированный клиент Telegram для iOS, созданный на базе официального открытого исходного кода [Telegram-iOS](https://github.com/TelegramMessenger/Telegram-iOS).
 
 ## ✨ Основные возможности
 
@@ -40,4 +40,4 @@
 ## 🙏 Благодарности
 
 - [TelegramMessenger/Telegram-iOS](https://github.com) — за официальный клиент с открытым исходным кодом.
-- [neosay-dev/VoidGram](https://github.com/neosay-dev/VoidGram) — за базовую архитектуру патчей, систему плагинов и скрипты сборки.
+- [neosay-dev/100gram](https://github.com/neosay-dev/100gram) — за базовую архитектуру патчей, систему плагинов и скрипты сборки.

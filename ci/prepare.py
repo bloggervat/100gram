@@ -20,8 +20,11 @@ patches = [
     root / "patches" / "100gram-port.patch",
 ]
 for patch in patches:
-    subprocess.run(["git", "apply", "--recount", "--check", str(patch)], cwd=source, check=True)
-    subprocess.run(["git", "apply", "--recount", str(patch)], cwd=source, check=True)
+    # The port patch contains Git binary sections; --recount rewrites hunk boundaries
+    # across those sections and makes Git misclassify later new-file diffs as depending
+    # on old contents. Keep the original, generated hunk counts intact.
+    subprocess.run(["git", "apply", "--check", str(patch)], cwd=source, check=True)
+    subprocess.run(["git", "apply", str(patch)], cwd=source, check=True)
 
 # The largest in-app logo is 100 pt (AyuSettingsHeaderItem); the icon picker is
 # at most 72 pt. Ship 300 px previews for 3x screens instead of decoding 1254 px
@@ -37,14 +40,14 @@ for name in ("Brand", "Blue", "Graphite"):
 
 # 100gram artwork replaces the launcher icons the patches ship: the full-bleed
 # Icon Composer layers and the glass icons' backdrop and glass logo.
-voidgram = root / "assets/branding/100gram"
+ayugram = root / "assets/branding/100gram"
 icons = source / "Telegram/Telegram-iOS"
 for name, folder in (("Brand", "Telegram"), ("Blue", "AyuBlue"), ("Graphite", "AyuGraphite")):
-    shutil.copy2(voidgram / (name + ".png"), icons / (folder + ".icon") / "Assets" / "AyuGram.png")
+    shutil.copy2(ayugram / (name + ".png"), icons / (folder + ".icon") / "Assets" / "AyuGram.png")
 for name in ("GlassBlue", "GlassGraphite"):
     for layer in ("Background", "Logo"):
-        shutil.copy2(voidgram / f"{name}-{layer}.png", icons / f"Ayu{name}.icon" / "Assets" / f"{layer}.png")
-    shutil.copy2(voidgram / f"{name}-Preview.png", source / "submodules/TelegramUI/Images.xcassets/AyuGram" / f"{name}.imageset" / "AyuGram.png")
+        shutil.copy2(ayugram / f"{name}-{layer}.png", icons / f"Ayu{name}.icon" / "Assets" / f"{layer}.png")
+    shutil.copy2(ayugram / f"{name}-Preview.png", source / "submodules/TelegramUI/Images.xcassets/AyuGram" / f"{name}.imageset" / "AyuGram.png")
 
 # The classic styles, redrawn with the 100gram mark (assets/branding/100gram/styles.py), and
 # the MeiMei mascot in the Chibi slot. Each is one full-bleed layer on its own background colour;
@@ -62,13 +65,13 @@ for name, fill in classic_fills.items():
     bundle = icons / f"AyuOriginal{name}.icon"
     for old in (bundle / "Assets").iterdir():
         old.unlink()
-    shutil.copy2(voidgram / "classic" / f"{art}.png", bundle / "Assets" / "VoidGram.png")
+    shutil.copy2(ayugram / "classic" / f"{art}.png", bundle / "Assets" / "AyuGram.png")
     icon = json.loads((bundle / "icon.json").read_text())
     red, green, blue = (int(fill[i:i + 2], 16) / 255 for i in (1, 3, 5))
     icon["fill"] = {"solid": f"extended-srgb:{red:.5f},{green:.5f},{blue:.5f},1.00000"}
     for group in icon["groups"]:
         for layer in group["layers"]:
-            layer["image-name"] = "VoidGram.png"
+            layer["image-name"] = "AyuGram.png"
             layer["name"] = f"100gram {art}"
             layer.pop("position", None)
     (bundle / "icon.json").write_text(json.dumps(icon, indent=2) + "\n")
@@ -76,8 +79,8 @@ for name, fill in classic_fills.items():
     image_set = source / "submodules/TelegramUI/Images.xcassets/AyuGram" / f"Original{name}.imageset"
     for old in image_set.iterdir():
         old.unlink()
-    shutil.copy2(voidgram / "classic" / f"{art}-Preview.png", image_set / "VoidGram.png")
-    contents = {"images": [{"idiom": "universal", "filename": "VoidGram.png", "scale": "3x"}], "info": {"author": "xcode", "version": 1}}
+    shutil.copy2(ayugram / "classic" / f"{art}-Preview.png", image_set / "AyuGram.png")
+    contents = {"images": [{"idiom": "universal", "filename": "AyuGram.png", "scale": "3x"}], "info": {"author": "xcode", "version": 1}}
     (image_set / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
 
 # iOS caches each alternate icon's flat rendering by its name, so MeiMei under the old
@@ -111,6 +114,10 @@ shutil.copy2(font_src, font_dst)
 eblan_src = root / "assets" / "easter" / "AyuEblan.png"
 if eblan_src.is_file():
     shutil.copy2(eblan_src, source / "submodules" / "TelegramUI" / "Resources" / eblan_src.name)
+
+# Creator badge artwork provided for the owner profile. It has a transparent background.
+creator_badge = root / "assets" / "branding" / "100gram" / "donor-badge-image-1.png"
+shutil.copy2(creator_badge, source / "submodules" / "TelegramUI" / "Resources" / "100gramCreatorBadge.png")
 
 # Bubble skins (AyuBubbleSkin.swift): the gold frame's 9-slice and ornaments and the grey
 # skin's pattern tile, loaded from the bundle by name. Rebuilt by assets/bubbles/*.py.

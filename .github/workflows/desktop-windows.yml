@@ -1,6 +1,6 @@
 name: 100gram Desktop (Windows)
 
-# Builds AyuGram Desktop with the patches in desktop/patches for Windows x64 and keeps VoidGram.exe
+# Builds AyuGram Desktop with the patches in desktop/patches for Windows x64 and keeps 100gram.exe
 # in a zip. A cold run builds Qt, ffmpeg, WebRTC and the rest from source, so it takes hours; the
 # libraries are cached for the next runs. Run it by hand ("Run workflow"); give a release tag
 # (desktop-vX.Y.Z) to attach the zip to that release.
@@ -41,23 +41,23 @@ jobs:
           echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
           echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
           git config --global core.autocrlf false
-          git config --global user.email "ci@voidgram.invalid"
+          git config --global user.email "ci@100gram.invalid"
           git config --global user.name "100gram CI"
 
       - uses: actions/checkout@v4
         name: This repository (the patches).
         with:
-          path: voidgram
+          path: 100gram
 
       - name: Clone AyuGram Desktop and apply the patches.
         shell: bash
         run: |
-          version="$(cat voidgram/desktop/VERSION)"
+          version="$(cat 100gram/desktop/VERSION)"
           git clone --depth 1 --branch "$version" https://github.com/AyuGram/AyuGramDesktop.git "$TBUILD/AyuGramDesktop"
           cd "$TBUILD/AyuGramDesktop"
           # Not recursive: the only nested submodule a build needs is cppgir, which only Linux compiles.
           git submodule update --init --depth=1
-          for patch in "$GITHUB_WORKSPACE"/voidgram/desktop/patches/*.patch; do
+          for patch in "$GITHUB_WORKSPACE"/100gram/desktop/patches/*.patch; do
             git apply --index "$patch"
           done
           echo "REPO_NAME=AyuGramDesktop" >> $GITHUB_ENV
@@ -223,9 +223,9 @@ jobs:
 
       - name: Build tree on the big disk.
         run: |
-          mkdir D:\voidgram-out
+          mkdir D:\100gram-out
           if exist %TBUILD%\%REPO_NAME%\out rmdir /S /Q %TBUILD%\%REPO_NAME%\out
-          mklink /d %TBUILD%\%REPO_NAME%\out D:\voidgram-out
+          mklink /d %TBUILD%\%REPO_NAME%\out D:\100gram-out
 
       - name: 100gram build.
         env:
@@ -255,18 +255,18 @@ jobs:
           cd "$TBUILD/$REPO_NAME/out/Release"
           ls -la
           exe=""
-          for name in VoidGram.exe Telegram.exe; do
+          for name in 100gram.exe Telegram.exe; do
             if [ -f "$name" ]; then exe="$name"; break; fi
           done
           test -n "$exe" || { echo "::error::no exe in out/Release"; exit 1; }
           mkdir -p pack/100gram
-          cp "$exe" pack/100gram/VoidGram.exe
-          (cd pack && 7z a -mx9 "$GITHUB_WORKSPACE/voidgram-desktop-windows-x64.zip" 100gram)
+          cp "$exe" pack/100gram/100gram.exe
+          (cd pack && 7z a -mx9 "$GITHUB_WORKSPACE/100gram-desktop-windows-x64.zip" 100gram)
 
       - uses: actions/upload-artifact@v4
         with:
-          name: voidgram-desktop-windows-x64
-          path: voidgram-desktop-windows-x64.zip
+          name: 100gram-desktop-windows-x64
+          path: 100gram-desktop-windows-x64.zip
           if-no-files-found: error
 
       - name: Attach to the release.
@@ -275,4 +275,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
-        run: gh release upload "$TAG" voidgram-desktop-windows-x64.zip --clobber -R "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" 100gram-desktop-windows-x64.zip --clobber -R "$GITHUB_REPOSITORY"
