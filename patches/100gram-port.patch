@@ -168118,7 +168118,7 @@ index 00000000..00000000
 +    private let frameQueue = DispatchQueue(label: "100gram.video-mask-preview.frames", qos: .userInitiated)
 +    private let ciContext = CIContext(options: [.cacheIntermediates: false])
 +    private let imageView = UIImageView()
-+    private let spinner = UIActivityIndicatorView(style: .whiteLarge)
++    private let spinner = UIActivityIndicatorView(style: .large)
 +    private let titleLabel = UILabel()
 +    private let closeButton = UIButton(type: .system)
 +    private var configured = false
