@@ -18,11 +18,15 @@ function validateRegistry(registry) {
     if (!Number.isSafeInteger(badge.id) || badge.id <= 0) throw new Error(`Invalid badge id: ${badge.id}`);
     if (ids.has(badge.id)) throw new Error(`Duplicate badge id: ${badge.id}`);
     ids.add(badge.id);
-    for (const flag of ["selfEdit", "grantsGifts", "editsSelf"]) {
+    for (const flag of ["selfEdit", "grantsGifts", "editsSelf", "bubbleFrame"]) {
       if (badge[flag] !== undefined && typeof badge[flag] !== "boolean") throw new Error(`${badge.id}: ${flag} must be a boolean`);
     }
-    for (const field of ["badge", "badgeId", "documentId"]) {
+    for (const field of ["badge", "badgeId"]) {
       if (badge[field] !== undefined && !(Number.isSafeInteger(badge[field]) && badge[field] > 0)) throw new Error(`${badge.id}: ${field} must be a positive integer`);
+    }
+    // Telegram custom-emoji document IDs are Int64 values and can exceed JavaScript's safe integer range.
+    if (badge.documentId !== undefined && !(Number.isSafeInteger(badge.documentId) && badge.documentId > 0) && !(typeof badge.documentId === "string" && /^[1-9]\d{0,18}$/.test(badge.documentId) && BigInt(badge.documentId) <= 9223372036854775807n)) {
+      throw new Error(`${badge.id}: documentId must be a positive Int64 or decimal string`);
     }
     for (const field of ["emoji", "label", "labelKind", "labelText", "phone", "frame", "nameStyle", "handle"]) {
       if (badge[field] !== undefined && !isString(badge[field])) throw new Error(`${badge.id}: ${field} must be a string`);

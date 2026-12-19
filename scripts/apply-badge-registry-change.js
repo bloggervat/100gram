@@ -12,7 +12,7 @@ const MAX_FIELDS = 32;
 const ALLOWED_FIELDS = new Set([
   "badge", "badgeId", "documentId", "emoji", "label", "labelKind", "labelText",
   "usernames", "username", "phone", "ton", "tonNano", "ratingLevel", "holds",
-  "selfEdit", "grantsGifts", "frame", "frameScale", "nameStyle", "editsSelf",
+  "selfEdit", "grantsGifts", "bubbleFrame", "frame", "frameScale", "nameStyle", "editsSelf",
   "expiresAt", "rating"
 ]);
 

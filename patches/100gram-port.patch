@@ -188022,7 +188022,7 @@ index 00000000..b68f5e52
 +                    gifts[id] = parsedGifts.reversed()
 +                }
 +            }
-+            let documentId = (badge["documentId"] as? NSNumber)?.int64Value
++            let documentId = ((badge["documentId"] as? NSNumber)?.int64Value ?? (badge["documentId"] as? String).flatMap(Int64.init))
 +            let title = (badge["title"] as? String).flatMap { $0.isEmpty ? nil : $0 }
 +            let expiresAt = (badge["expiresAt"] as? NSNumber)?.doubleValue
 +            if let expiresAt, expiresAt <= now {
@@ -188142,7 +188142,7 @@ index 00000000..b68f5e52
 +            for item in badges {
 +                guard let id = (item["id"] as? NSNumber)?.int64Value,
 +                      let badge = item["badge"] as? [String: Any],
-+                      let documentId = (badge["documentId"] as? NSNumber)?.int64Value else {
++                      let documentId = ((badge["documentId"] as? NSNumber)?.int64Value ?? (badge["documentId"] as? String).flatMap(Int64.init)) else {
 +                    continue
 +                }
 +                customBadges[id] = (documentId, badge["text"] as? String)
