@@ -28,11 +28,24 @@ jobs:
         run: node scripts/apply-badge-registry-change.js
       - name: Validate registry
         run: node scripts/validate-badge-registry.js
-      - name: Publish registry update
+      - name: Detect registry changes
+        id: change
+        run: |
+          if git diff --quiet -- badges/registry.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign registry
+        if: steps.change.outputs.changed == 'true'
+        env:
+          BADGE_SIGNING_KEY: ${{ secrets.BADGE_SIGNING_KEY }}
+        run: node scripts/sign-badge-registry.js
+      - name: Publish signed registry update
+        if: steps.change.outputs.changed == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add badges/registry.json
-          git diff --cached --quiet && { echo "No changes to publish"; exit 0; }
-          git commit -m "Update badge registry via admin workflow"
+          git add badges/registry.json badges/registry.sig
+          git commit -m "Update and sign badge registry via admin workflow"
           git push origin HEAD:main
