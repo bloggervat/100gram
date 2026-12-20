@@ -91747,7 +91747,7 @@ new file mode 100644
 index 00000000..1fe23b6b
 --- /dev/null
 +++ b/submodules/AccountContext/Sources/AyuVerifiedRegistry.swift
-@@ -0,0 +1,168 @@
+@@ -0,0 +1,169 @@
 +import Foundation
 +import CryptoKit
 +import TelegramCore
@@ -187238,7 +187238,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,855 @@
+@@ -0,0 +1,857 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
