@@ -184388,7 +184388,8 @@ index 00000000..0e7bc335
 +        let result = (try? JSONSerialization.data(withJSONObject: ["ok": true])) ?? Data()
 +        return .single(result)
 +    }
-+}diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
++}
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
 new file mode 100644
 index 00000000..3c5a53bf
 --- /dev/null
@@ -187532,10 +187533,12 @@ index 00000000..b68f5e52
 +        self.loadAyuRegistryCache()
 +        self.refresh()
 +        NotificationCenter.default.addObserver(forName: NSNotification.Name("UIApplicationDidBecomeActiveNotification"), object: nil, queue: nil) { [weak self] _ in
++            self?.refresh()
 +        }
 +        DispatchQueue.main.async { [weak self] in
 +            guard let self else { return }
 +            self.registryRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
++                self?.refresh()
 +            }
 +        }
 +    }
