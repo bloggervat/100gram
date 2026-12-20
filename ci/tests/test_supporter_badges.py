@@ -144,7 +144,9 @@ class SupporterBadgeTests(unittest.TestCase):
         self.assertIn('badge[\"rgbName\"]', patch)
         self.assertIn('badge[\"tier\"] as? String) == \"donor\"', patch)
         editor = patch[patch.index("@objc private func colorPressed"):patch.index("@objc private func glowModeChanged")]
-        self.assertIn("canUseRGBName(peerId: peerId)", editor)
+        self.assertIn("self.nameColor = ayuNameColors[button.tag]", editor)
+        self.assertIn("self.updatePreview()", editor)
+        self.assertNotIn("canUseRGBName", editor)
 
     def test_round_video_picker_precedes_capture_and_configures_effect_quality(self):
         patch = (ROOT / "patches" / "100gram-port.patch").read_text()
