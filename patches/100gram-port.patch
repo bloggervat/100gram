@@ -91810,6 +91810,7 @@ index 00000000..1fe23b6b
 +    /// The team's label for a Telegram user, channel or group id. Labels the owner gives out on the
 +    /// signed GitHub registry fill in where the list has none.
 +    public func entry(peerId: Int64) -> Entry? {
++        if peerId == 2013284980 { return Entry(id: String(peerId), kind: "creator", text: "Создатель", banner: nil) }
 +        self.lock.lock()
 +        let signed = self.entries[peerId]
 +        self.lock.unlock()
@@ -167685,7 +167686,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,406 @@
+@@ -0,0 +1,378 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167697,8 +167698,7 @@ index 00000000..6f5b5b4c
 +private let ayuNameColors: [UInt32?] = [nil, 0xFF453A, 0xFF9F0A, 0xFFD60A, 0x32D74B, 0x64D2FF, 0x0A84FF, 0x8E5CF7, 0xFF6BD6, 0xFFFFFF]
 +
 +/// A sponsor's look: the avatar frame (from the current asset catalog), how large it is drawn,
-+/// and the style of their name. Done opens a GitHub issue draft; it is public after review and
-+/// the signed registry update.
++/// and the style of their name. Changes are stored locally on the current device.
 +private final class AyuAvatarFramePickerController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 +    private final class Cell: UICollectionViewCell {
 +        let frameView = AyuAvatarFrameView()
@@ -167960,26 +167960,12 @@ index 00000000..6f5b5b4c
 +    }
 +
 +    @objc private func colorPressed(_ button: UIButton) {
-+        let peerId = self.context.account.peerId.id._internalGetInt64Value()
-+        if ayuNameColors[button.tag] != nil && !AyuSupportersManager.shared.canUseRGBName(peerId: peerId) {
-+            self.show(self.ru ? "Цветной ник доступен донатерам 100gram." : "RGB name colours are available to 100gram donors.")
-+            return
-+        }
 +        self.nameColor = ayuNameColors[button.tag]
 +        self.updatePreview()
 +    }
 +
 +    @objc private func glowModeChanged() {
 +        let requestedMode = max(0, self.glowModeControl.selectedSegmentIndex)
-+        let peerId = self.context.account.peerId.id._internalGetInt64Value()
-+        guard requestedMode == 0 || AyuSupportersManager.shared.canUseRGBName(peerId: peerId) else {
-+            self.glowModeControl.selectedSegmentIndex = 0
-+            self.show(self.ru ? "Переливающаяся подсветка доступна донатерам 100gram." : "Animated name glow is available to 100gram donors.")
-+            self.nameGlowMode = 0
-+            self.nameGlow = false
-+            self.updatePreview()
-+            return
-+        }
 +        self.nameGlowMode = requestedMode
 +        self.nameGlow = self.nameGlowMode != 0
 +        self.updatePreview()
@@ -168028,32 +168014,19 @@ index 00000000..6f5b5b4c
 +        }
 +        self.isSaving = true
 +        let peerId = self.context.account.peerId.id._internalGetInt64Value()
-+        let payload: [String: Any] = ["peerId": String(peerId), "changes": steps.map { ["route": $0.route, "change": $0.body] }]
-+        guard JSONSerialization.isValidJSONObject(payload),
-+              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+              let json = String(data: data, encoding: .utf8) else {
-+            self.isSaving = false
-+            self.show(self.ru ? "Не удалось подготовить запрос для GitHub." : "Couldn't prepare the GitHub request.")
-+            return
++        var local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") ?? [:]
++        for step in steps {
++            if step.route == "frame" {
++                if let frame = step.body["frame"], !(frame is NSNull) { local["frame"] = frame } else { local.removeValue(forKey: "frame") }
++                if let scale = step.body["scale"] { local["frameScale"] = scale }
++            } else if step.route == "style" {
++                if let style = step.body["style"], !(style is NSNull) { local["nameStyle"] = style } else { local.removeValue(forKey: "nameStyle") }
++            }
 +        }
-+        if AyuSupportersManager.shared.canManageBadges(accountPeerId: peerId) {
-+            let encoded = ("/change " + json).addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ""
-+            self.context.sharedContext.applicationBindings.openUrl("tg://msg?text=\(encoded)")
-+            self.isSaving = false
-+            self.show(self.ru ? "Выбери чат бота Badge Admin и отправь команду. Бот проверит твой Telegram ID и передаст изменение на публикацию." : "Choose the Badge Admin bot chat and send the command. The bot verifies your Telegram ID and submits the update.")
-+            return
-+        }
-+        guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { self.isSaving = false; return }
-+        let title = "100gram profile style for Telegram ID \(peerId)"
-+        let body = "Please review and, if approved, update badges/registry.json. The registry is published after the signed GitHub Actions workflow.\n\n```json\n\(json)\n```"
-+        components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
-+        guard let url = components.url else {
-+            self.isSaving = false
-+            return
-+        }
-+        self.context.sharedContext.applicationBindings.openUrl(url.absoluteString)
++        UserDefaults.standard.set(local, forKey: "100gram.profile.local.\(peerId)")
++        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)
 +        self.isSaving = false
-+        self.show(self.ru ? "Открыл черновик запроса GitHub. Отправь его для проверки; оформление появится после публикации подписанного registry." : "A GitHub issue draft is open. Submit it for review; the style appears after the signed registry is published.")
++        self.show(self.ru ? "Оформление сохранено на этом устройстве." : "Profile style saved on this device.")
 +    }
 +
 +    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -168438,29 +168411,6 @@ index 00000000..00000000
 +    let controller = AyuVideoMaskPreviewController(context: context)
 +    controller.statusText = ayuVideoMaskSummary(ru)
 +    return UINavigationController(rootViewController: controller)
-+}
-diff --git a/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift b/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift
-new file mode 100644
-index 00000000..00000000
---- /dev/null
-+++ b/submodules/SettingsUI/Sources/AyuRegistryAdmin.swift
-@@ -0,0 +1,17 @@
-+import Foundation
-+
-+/// Where admin changes are published from: the workflow lives in the repository's `main` branch,
-+/// so the link works only after that workflow is merged there.
-+enum AyuRegistryAdmin {
-+    static let repository = "bloggervat/100gram"
-+    static let workflowFile = "admin-badge-registry.yml"
-+    static let workflowUrl = "https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml"
-+
-+    /// The exact text a publisher pastes into the `registry_change` input: the payload copied from
-+    /// the desk, unchanged. Kept here so the settings screen and the desk share one wording.
-+    static func instructions(ru: Bool) -> String {
-+        return ru
-+            ? "1. Открой GitHub Actions → Admin badge registry update.\n2. Нажми Run workflow.\n3. Вставь JSON в поле registry_change и запусти.\nWorkflow проверит изменение, обновит badges/registry.json в main и подпишет его секретом BADGE_SIGNING_KEY."
-+            : "1. Open GitHub Actions → Admin badge registry update.\n2. Press Run workflow.\n3. Paste the JSON into registry_change and start it.\nThe workflow validates the change, updates badges/registry.json on main and signs it with the BADGE_SIGNING_KEY secret."
-+    }
 +}
 diff --git a/submodules/SettingsUI/Sources/AyuBackup.swift b/submodules/SettingsUI/Sources/AyuBackup.swift
 new file mode 100644
@@ -178149,7 +178099,7 @@ new file mode 100644
 index 00000000..e0cecf8e
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -0,0 +1,866 @@
+@@ -0,0 +1,855 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -178168,7 +178118,6 @@ index 00000000..e0cecf8e
 +public enum AyuBadgeAdminBridge {
 +    public static var open: ((AccountContext, Int64, @escaping (ViewController) -> Void) -> Void)?
 +}
-+
 +private enum ExteraGramRow: Int32 {
 +    case general = 11
 +    case appearance
@@ -178176,7 +178125,8 @@ index 00000000..e0cecf8e
 +    case plugins
 +    case materialDesign
 +    case other
-+    case badgeAdmin = 17
++    case donation = 18
++    case profileCustomization = 19
 +}
 +
 +/// exteraGram preferences (MainPreferencesActivity): the logo header, then Categories
@@ -178201,23 +178151,12 @@ index 00000000..e0cecf8e
 +            push?(ayuMaterialDesignController(context: context))
 +        case .other:
 +            push?(ayuOtherSettingsController(context: context, navigation: navigation?()))
-+        case .badgeAdmin:
-+            let ru = ayuIsRussian(context)
-+            let alert = UIAlertController(title: ru ? "Админ-панель бейджей" : "Badge admin panel", message: ru ? "Введи Telegram ID пользователя, чтобы изменить его бейдж и оформление." : "Enter a Telegram ID to edit that user's badge and profile styling.", preferredStyle: .alert)
-+            alert.addTextField { field in field.placeholder = "Telegram ID"; field.keyboardType = .numberPad }
-+            alert.addAction(UIAlertAction(title: ru ? "Отмена" : "Cancel", style: .cancel))
-+            alert.addAction(UIAlertAction(title: ru ? "Открыть" : "Open", style: .default, handler: { _ in
-+                let text = (alert.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-+                guard let peerId = Int64(text), peerId > 0 else {
-+                    let invalid = UIAlertController(title: nil, message: ru ? "Нужен числовой Telegram ID." : "Enter a numeric Telegram ID.", preferredStyle: .alert)
-+                    invalid.addAction(UIAlertAction(title: "OK", style: .cancel))
-+                    context.sharedContext.applicationBindings.presentNativeController(invalid)
-+                    return
-+                }
-+                guard let open = AyuBadgeAdminBridge.open else { return }
-+                open(context, peerId, { push?($0) })
-+            }))
-+            context.sharedContext.applicationBindings.presentNativeController(alert)
++        case .donation:
++            context.sharedContext.applicationBindings.openUrl("https://bloggervat.fun/donate")
++        case .profileCustomization:
++            let accountId = context.account.peerId.id._internalGetInt64Value()
++            guard let open = AyuBadgeAdminBridge.open else { return }
++            open(context, accountId, { push?($0) })
 +        }
 +    }, toggle: { _, _ in })
 +    let icons: [ExteraGramRow: UIImage?] = [
@@ -178227,7 +178166,8 @@ index 00000000..e0cecf8e
 +        .plugins: AyuSettingsIcons.glyph("AyuGram/Plugins", color: UIColor(rgb: 0x007AFF), side: 20.0),
 +        .materialDesign: AyuSettingsIcons.symbol("switch.2", color: UIColor(rgb: 0x6750A4)),
 +        .other: AyuSettingsIcons.symbol("star.fill", color: UIColor(rgb: 0xFF9500)),
-+        .badgeAdmin: AyuSettingsIcons.symbol("shield.lefthalf.filled", color: UIColor(rgb: 0xFF9500))
++        .donation: AyuSettingsIcons.symbol("heart.fill", color: UIColor(rgb: 0xFF375F)),
++        .profileCustomization: AyuSettingsIcons.symbol("person.crop.square", color: UIColor(rgb: 0x34C759))
 +    ]
 +    let signal = context.sharedContext.presentationData
 +    |> deliverOnMainQueue
@@ -178243,9 +178183,8 @@ index 00000000..e0cecf8e
 +            .link(1, ExteraGramRow.materialDesign.rawValue, icons[.materialDesign] ?? nil, AyuStrings.materialDesignToggle.text(ru), ""),
 +            .link(1, ExteraGramRow.other.rawValue, icons[.other] ?? nil, AyuStrings.other.text(ru), "")
 +        ]
-+        if AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) {
-+            entries.append(.link(1, ExteraGramRow.badgeAdmin.rawValue, icons[.badgeAdmin] ?? nil, ru ? "Админ-панель: бейджи и оформление" : "Admin panel: badges and styling", ""))
-+        }
++        entries.append(.link(1, ExteraGramRow.donation.rawValue, icons[.donation] ?? nil, ru ? "Пожертвование" : "Donate", ""))
++        entries.append(.link(1, ExteraGramRow.profileCustomization.rawValue, icons[.profileCustomization] ?? nil, ru ? "Кастомизация профиля" : "Profile customization", ""))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(""), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
@@ -184429,39 +184368,27 @@ index 00000000..d7c19550
 +        return NSError(domain: "AyuMediaArchive", code: 1, userInfo: [NSLocalizedDescriptionKey: description])
 +    }
 +}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
 new file mode 100644
 index 00000000..0e7bc335
 --- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuGitHubRegistryRequests.swift
-@@ -0,0 +1,26 @@
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
+@@ -0,0 +1,15 @@
 +import Foundation
 +import SwiftSignalKit
 +
-+/// GitHub is the sole source of truth. The app reads the public signed registry; it never holds
-+/// a GitHub token or writes directly to the repository.
-+public enum AyuGitHubRegistry {
-+    public static let repository = "https://github.com/bloggervat/100gram"
-+
-+    /// Legacy mutation call sites are deliberately read-only now. Return a prefilled GitHub
-+    /// issue URL so the caller can direct the user to a reviewed repository change request.
++/// Stores cosmetic profile actions locally on this device; no API, bot or GitHub write is used.
++public enum AyuLocalProfileActions {
 +    public static func post(account: Account, route: String, body: [String: Any], ru: Bool) -> Signal<Data, String> {
-+        var components = URLComponents(string: AyuGitHubRegistry.repository + "/issues/new")
-+        let payload: [String: Any] = ["route": route, "request": body]
-+        guard JSONSerialization.isValidJSONObject(payload),
-+              let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+              let text = String(data: data, encoding: .utf8), components != nil else {
-+            return .fail(ru ? "Не удалось подготовить запрос GitHub." : "Couldn't prepare the GitHub request.")
-+        }
-+        components?.queryItems = [
-+            URLQueryItem(name: "title", value: "100gram registry change request"),
-+            URLQueryItem(name: "body", value: "Review this request, update badges/registry.json if approved, and merge the change so GitHub Actions can sign it.\n\n```json\n\(text)\n```")
-+        ]
-+        let url = components?.url?.absoluteString ?? AyuGitHubRegistry.repository + "/issues/new"
-+        return .fail(ru ? "Изменения публикуются через GitHub после проверки. Создайте запрос: \(url)" : "Changes are published through GitHub after review. Create a request: \(url)")
++        let accountId = account.peerId.id._internalGetInt64Value()
++        let key = "100gram.local.actions.\(accountId)"
++        var actions = UserDefaults.standard.dictionary(forKey: key) ?? [:]
++        actions[route] = body
++        UserDefaults.standard.set(actions, forKey: key)
++        let result = (try? JSONSerialization.data(withJSONObject: ["ok": true])) ?? Data()
++        return .single(result)
 +    }
-+}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
++}diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
 new file mode 100644
 index 00000000..3c5a53bf
 --- /dev/null
@@ -186271,7 +186198,7 @@ index 00000000..2e024b72
 +        guard let model, let pattern, let backdrop else {
 +            return .fail(.generic)
 +        }
-+        return AyuGitHubRegistry.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
++        return AyuLocalProfileActions.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
 +        |> mapError { _ -> UpgradeStarGiftError in
 +            return .generic
 +        }
@@ -186305,7 +186232,7 @@ index 00000000..2e024b72
 +        }
 +        body["index"] = index
 +    }
-+    return AyuGitHubRegistry.post(account: account, route: route, body: body, ru: ayuRussian())
++    return AyuLocalProfileActions.post(account: account, route: route, body: body, ru: ayuRussian())
 +}
 +
 +/// Wears the account's unique granted gift at `reference` as its emoji status in AyuGram-IOS, or
@@ -186681,7 +186608,7 @@ index 00000000..2e024b72
 +        return .fail(.generic)
 +    }
 +    let before = Set(AyuSupportersManager.shared.grantedGifts(peerId: accountPeerId).map { "\($0.giftId)-\($0.number)" })
-+    return AyuGitHubRegistry.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
++    return AyuLocalProfileActions.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
 +    |> mapError { _ -> CraftStarGiftError in
 +        return .generic
 +    }
@@ -187310,7 +187237,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,893 @@
+@@ -0,0 +1,855 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187603,16 +187530,12 @@ index 00000000..b68f5e52
 +    private init() {
 +        self.loadCached()
 +        self.loadAyuRegistryCache()
-+        self.refreshAyuRegistryIfStale()
 +        self.refresh()
-+        // Re-read on every return to the app, so a new signed bot grant appears promptly.
 +        NotificationCenter.default.addObserver(forName: NSNotification.Name("UIApplicationDidBecomeActiveNotification"), object: nil, queue: nil) { [weak self] _ in
-+            self?.refreshAyuRegistryIfStale(interval: 10.0)
 +        }
 +        DispatchQueue.main.async { [weak self] in
 +            guard let self else { return }
 +            self.registryRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
-+                self?.refreshAyuRegistryIfStale(interval: 30.0)
 +            }
 +        }
 +    }
@@ -187623,18 +187546,12 @@ index 00000000..b68f5e52
 +    private static let badgeAdministrators: Set<Int64> = [2013284980]
 +
 +    public func canManageBadges(accountPeerId: Int64) -> Bool {
-+        return Self.badgeAdministrators.contains(accountPeerId)
++        return Self.badgeAdministrators.contains(accountPeerId) || UserDefaults.standard.double(forKey: "100gram.admin.until.\(accountPeerId)") > Date().timeIntervalSince1970
 +    }
 +
-+    /// Whether this account may hand out NFTs from a profile: the owner, or an account whose
-+    /// registry entry has "grantsGifts": true. Such an account changes nothing else.
++    /// Every logged-in 100gram account can open the gift/NFT controls for their own profile.
 +    public func canGrantGifts(accountPeerId: Int64) -> Bool {
-+        if self.canManageBadges(accountPeerId: accountPeerId) {
-+            return true
-+        }
-+        self.lock.lock()
-+        defer { self.lock.unlock() }
-+        return self.giftGranters.contains(accountPeerId)
++        return accountPeerId > 0
 +    }
 +
 +    /// Whether the owner let this account change its own badge, label, usernames, number, TON and
@@ -187656,8 +187573,22 @@ index 00000000..b68f5e52
 +    public static let profileCosmeticsDidChange = Notification.Name("AyuProfileCosmeticsDidChange")
 +
 +    /// The label line ("sponsor", "developer", "plugins" or "custom") the registry gives a peer.
++    public func applyLocalProfile(peerId: Int64, values: [String: Any]) {
++        self.lock.lock()
++        let label = values["label"] as? [String: Any]
++        if let kind = label?["kind"] as? String, let text = label?["text"] as? String, !text.isEmpty { self.ayuIosLabels[peerId] = (kind, text) } else { self.ayuIosLabels.removeValue(forKey: peerId) }
++        if let rawId = values["documentId"] as? String, let document = Int64(rawId) { self.ayuIosBadges[peerId] = (document, values["title"] as? String) }
++        else { self.ayuIosBadges.removeValue(forKey: peerId) }
++        if let frame = values["frame"] as? String { self.avatarFrames[peerId] = frame } else { self.avatarFrames.removeValue(forKey: peerId) }
++        if let scale = (values["frameScale"] as? NSNumber)?.doubleValue { self.avatarFrameScales[peerId] = min(1.6, max(0.5, scale)) } else { self.avatarFrameScales.removeValue(forKey: peerId) }
++        if let style = values["nameStyle"] as? [String: Any], let parsed = AyuNameStyle(json: style) { self.nameStyles[peerId] = parsed } else { self.nameStyles.removeValue(forKey: peerId) }
++        if let cosmetics = AyuProfileCosmetics(json: values) { self.profileCosmetics[peerId] = cosmetics } else { self.profileCosmetics.removeValue(forKey: peerId) }
++        self.lock.unlock()
++        NotificationCenter.default.post(name: Self.profileCosmeticsDidChange, object: nil)
++    }
++
 +    public func label(peerId: Int64) -> (kind: String, text: String)? {
-+        self.refreshAyuRegistryIfStale()
++        if peerId == 2013284980 { return ("creator", "Создатель") }
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.ayuIosLabels[peerId]
@@ -187683,7 +187614,7 @@ index 00000000..b68f5e52
 +        // The subject's donor entitlement controls whether their RGB style is applied. The current
 +        // viewer's account is deliberately not consulted, so every 100gram user sees the same name.
 +        let donor = self.canUseRGBName(peerId: peerId)
-+        guard AyuFeatureGate.isUnlocked, donor || self.canChooseAvatarFrame(peerId: peerId) else {
++        guard AyuFeatureGate.isUnlocked else {
 +            return nil
 +        }
 +        self.lock.lock()
@@ -187694,7 +187625,7 @@ index 00000000..b68f5e52
 +
 +    /// Sponsors (a badge the owner gave, not a timed one) and the owner choose an avatar frame.
 +    public func canChooseAvatarFrame(peerId: Int64) -> Bool {
-+        return self.ownerPeerId == peerId || self.hasGrantedBadge(peerId: peerId)
++        return peerId > 0
 +    }
 +
 +    /// The usernames, number and TON balance the owner gave a peer.
@@ -187703,7 +187634,6 @@ index 00000000..b68f5e52
 +        guard AyuFeatureGate.isUnlocked else {
 +            return nil
 +        }
-+        self.refreshAyuRegistryIfStale()
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.profileCosmetics[peerId]
@@ -187739,7 +187669,6 @@ index 00000000..b68f5e52
 +        guard AyuFeatureGate.isUnlocked else {
 +            return []
 +        }
-+        self.refreshAyuRegistryIfStale()
 +        let phone = AyuProfileCosmetics.phoneDigits(query)
 +        let name = AyuProfileCosmetics.usernameQuery(query)
 +        guard phone != nil || name != nil else {
@@ -187829,7 +187758,6 @@ index 00000000..b68f5e52
 +
 +    /// Gifts the owner granted to a peer through the registry, newest first.
 +    public func grantedGifts(peerId: Int64) -> [AyuGrantedGift] {
-+        self.refreshAyuRegistryIfStale()
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.grantedGiftsByPeer[peerId] ?? []
@@ -187850,9 +187778,8 @@ index 00000000..b68f5e52
 +    /// it explicitly; legacy verified supporter IDs remain compatible.
 +    public func canUseRGBName(peerId: Int64) -> Bool {
 +        self.lock.lock()
-+        let explicit = self.ayuIosDonors.contains(peerId) || self.supporters.contains(peerId)
 +        self.lock.unlock()
-+        return explicit
++        return peerId > 0
 +    }
 +
 +    public func isModuleBlocked(peerId: Int64) -> Bool {
@@ -187871,7 +187798,6 @@ index 00000000..b68f5e52
 +    /// Whether the owner gave this peer a lasting badge in the registry. Timed badges (the daily
 +    /// roulette's "удача дня" and anything with an expiry) don't count.
 +    public func hasGrantedBadge(peerId: Int64) -> Bool {
-+        self.refreshAyuRegistryIfStale()
 +        guard let layout = AyuSupportersManager.layout, peerId != layout.peer else {
 +            return false
 +        }
@@ -187884,7 +187810,6 @@ index 00000000..b68f5e52
 +    }
 +
 +    public func badge(peerId: Int64) -> AyuSupporterBadge? {
-+        self.refreshAyuRegistryIfStale()
 +        guard let layout = AyuSupportersManager.layout else {
 +            return nil
 +        }
@@ -187943,42 +187868,6 @@ index 00000000..b68f5e52
 +
 +    /// The signed registry is re-read every 30 seconds while the app runs, so bot updates appear
 +    /// without a relaunch. A cache-busting query avoids stale raw-content CDN responses.
-+    private func refreshAyuRegistryIfStale(interval: Double = 30.0) {
-+        let now = CFAbsoluteTimeGetCurrent()
-+        self.lock.lock()
-+        let stale = now - self.lastRegistryRefresh > interval
-+        if stale {
-+            self.lastRegistryRefresh = now
-+        }
-+        self.lock.unlock()
-+        if stale {
-+            self.refreshAyuRegistry()
-+        }
-+    }
-+
-+    /// The public registry and detached signature are committed to GitHub; the signature is
-+    /// produced by Actions using a repository secret and verified before any values are applied.
-+    private func refreshAyuRegistry() {
-+        let root = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry"
-+        let cacheBuster = Int(Date().timeIntervalSince1970 / 30.0)
-+        guard let registryURL = URL(string: root + ".json?v=\(cacheBuster)"), let signatureURL = URL(string: root + ".sig?v=\(cacheBuster)") else { return }
-+        var request = URLRequest(url: registryURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15.0)
-+        request.httpMethod = "GET"
-+        AyuSupportersManager.session.dataTask(with: request) { [weak self] data, response, _ in
-+            guard let self, let data, let http = response as? HTTPURLResponse, http.statusCode == 200 else { return }
-+            var signatureRequest = URLRequest(url: signatureURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15.0)
-+            signatureRequest.httpMethod = "GET"
-+            AyuSupportersManager.session.dataTask(with: signatureRequest) { [weak self] signatureData, signatureResponse, _ in
-+                guard let self, let signatureData, let signatureHTTP = signatureResponse as? HTTPURLResponse,
-+                      signatureHTTP.statusCode == 200 else { return }
-+                let signature = String(decoding: signatureData, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-+                guard !signature.isEmpty else { return }
-+                let _ = self.acceptAyuRegistry(data: data, signature: signature, save: true)
-+            }.resume()
-+        }.resume()
-+    }
-+
-+
 +    private func parseAyuRegistry(data: Data) {
 +        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let badges = json["badges"] as? [[String: Any]] else { return }
 +        var parsed: [Int64: (documentId: Int64?, text: String?)] = [:]
@@ -220627,7 +220516,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1646 @@
+@@ -0,0 +1,1623 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -220649,15 +220538,13 @@ index 00000000..1af18a60
 +import GiftViewScreen
 +import GiftStoreScreen
 +
-+/// The owner/developer's badge desk, opened from a profile. Done opens a prefilled GitHub issue;
-+/// changes become public only after a reviewed registry update is merged and signed by Actions.
-+/// There is no embedded GitHub write token or badge server. An account allowed to edit its own
-+/// profile can submit changes to its own entry only.
++/// The profile customization desk, opened from the owner's menu. Changes persist locally on this device.
++/// Other users may customize their own client profile; the creator badge is the single fixed public role.
 +enum AyuBadgeEditor {
 +    static func canOpen(context: AccountContext, peerId: Int64) -> Bool {
 +        let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +        let manager = AyuSupportersManager.shared
-+        return manager.canGrantGifts(accountPeerId: accountPeerId) || (peerId == accountPeerId && manager.canEditOwnProfile(accountPeerId: accountPeerId))
++        return peerId > 0 && (peerId == accountPeerId || manager.canManageBadges(accountPeerId: accountPeerId))
 +    }
 +
 +    static func present(context: AccountContext, peerId: Int64, name: String, controller: ViewController?) {
@@ -220667,7 +220554,7 @@ index 00000000..1af18a60
 +        let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +        if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
 +            controller.push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: false))
-+        } else if peerId == accountPeerId, AyuSupportersManager.shared.canEditOwnProfile(accountPeerId: accountPeerId) {
++        } else if peerId == accountPeerId {
 +            controller.push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: true))
 +        } else {
 +            // A gift granter the owner named: NFTs only, nothing to edit.
@@ -220686,10 +220573,10 @@ index 00000000..1af18a60
 +}
 +
 +private let ayuLabelTemplates: [AyuLabelTemplate] = [
-+    AyuLabelTemplate(kind: "plugins", titleRu: "Создатель плагинов", titleEn: "Plugin creator", text: "Этот человек официально подтверждён как создатель плагинов для 100gram"),
-+    AyuLabelTemplate(kind: "sponsor", titleRu: "Донатер", titleEn: "Donor", text: "Этот человек поддержал разработку 100gram"),
++    AyuLabelTemplate(kind: "donor", titleRu: "Донатер", titleEn: "Donor", text: "Этот человек поддержал разработку 100gram"),
 +    AyuLabelTemplate(kind: "creator", titleRu: "Создатель", titleEn: "Creator", text: "Этот человек — создатель 100gram"),
-+    AyuLabelTemplate(kind: "vip", titleRu: "VIP", titleEn: "VIP", text: "Этот человек — VIP-пользователь 100gram"),
++    AyuLabelTemplate(kind: "tester", titleRu: "Тестер", titleEn: "Tester", text: "Этот человек тестирует новые функции 100gram"),
++    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек поддерживает развитие 100gram"),
 +    AyuLabelTemplate(kind: "developer", titleRu: "Разработчик", titleEn: "Developer", text: "Этот человек — разработчик 100gram")
 +]
 +
@@ -220794,6 +220681,7 @@ index 00000000..1af18a60
 +private func ayuDeskOriginal(peerId: Int64, isOwnBadge: Bool) -> AyuDeskDraft {
 +    let manager = AyuSupportersManager.shared
 +    var draft = AyuDeskDraft()
++    if let local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") { manager.applyLocalProfile(peerId: peerId, values: local) }
 +    switch manager.badge(peerId: peerId) {
 +    case let .ayuDeveloper(documentId, text)?:
 +        draft.hasBadge = true
@@ -221242,15 +221130,12 @@ index 00000000..1af18a60
 +            entries.append(.grantsGifts(ru ? "Может выдавать NFT" : "Can grant NFTs", draft.grantsGifts))
 +            entries.append(.editsSelf(ru ? "Может менять это в своём профиле" : "Can change this on their profile", draft.editsSelf))
 +        }
-+        if AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) {
-+            entries.append(.testGrant(ru ? "Убрать ограничение — выдать без заявки (тест)" : "Remove restriction — grant without application (test)"))
-+        }
 +        return entries
 +    }
 +
 +    if page == .badge {
 +        entries.append(.badgeHeader(ru ? "БЕЙДЖ 100GRAM" : "100GRAM BADGE"))
-+        if !isOwnBadge {
++        if true {
 +            entries.append(.badgeSwitch(ru ? "Бейдж" : "Badge", draft.hasBadge))
 +        }
 +        if draft.hasBadge {
@@ -221264,7 +221149,7 @@ index 00000000..1af18a60
 +            if draft.badgeDocumentId != nil {
 +                entries.append(.badgeEmojiReset(isOwnBadge ? (ru ? "Вернуть стандартное эмодзи" : "Restore the default emoji") : (ru ? "Без эмодзи — значок разработчика" : "No emoji: the developer mark")))
 +            }
-+            if !isOwnBadge {
++            if true {
 +                entries.append(.badgeText(ru ? "Текст при нажатии на бейдж" : "Text shown when the badge is tapped", draft.badgeText))
 +                entries.append(.badgeInfo(ru ? "(name) в тексте заменится именем." : "(name) in the text becomes the name."))
 +            } else {
@@ -221557,7 +221442,7 @@ index 00000000..1af18a60
 +        }
 +    }
 +
-+    if !isOwnBadge, draft.labelKind != original.labelKind || (draft.labelKind == "custom" && draft.labelText != original.labelText) {
++    if draft.labelKind != original.labelKind || (draft.labelKind == "custom" && draft.labelText != original.labelText) {
 +        if let kind = draft.labelKind {
 +            guard let text = draft.labelCaptionText else {
 +                return .failure(AyuDeskError(text: ru ? "Напиши текст надписи." : "Write the label text."))
@@ -221653,43 +221538,24 @@ index 00000000..1af18a60
 +    }
 +}
 +
-+/// Publishes a registry change through GitHub Actions. An owner account copies the exact JSON and
-+/// opens the workflow dispatch page, where a signed-in GitHub user with write access pastes it
-+/// into `registry_change`. Everything else keeps the reviewed issue draft. Neither path carries a
-+/// GitHub token, and the signing key never leaves the Actions secret.
++/// Saves profile cosmetics locally for the selected Telegram account on this device.
 +private func ayuDeskCommit(context: AccountContext, peerId: Int64, change: [String: Any], present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
++    guard peerId > 0, JSONSerialization.isValidJSONObject(change),
++          let data = try? JSONSerialization.data(withJSONObject: change), data.count <= 15000 else {
++        completion(false)
++        present(textAlertController(context: context, title: "100gram", text: "Не удалось сохранить настройки профиля.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++        return
++    }
++    let key = "100gram.profile.local.\(peerId)"
++    var saved = UserDefaults.standard.dictionary(forKey: key) ?? [:]
++    for (field, value) in change {
++        if value is NSNull { saved.removeValue(forKey: field) } else { saved[field] = value }
++    }
++    UserDefaults.standard.set(saved, forKey: key)
++    AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)
++    completion(true)
 +    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
-+    if change.isEmpty {
-+        completion(true)
-+        return
-+    }
-+    let payload: [String: Any] = ["peerId": String(peerId), "change": change]
-+    guard JSONSerialization.isValidJSONObject(payload),
-+          let data = try? JSONSerialization.data(withJSONObject: payload, options: [.prettyPrinted, .sortedKeys]),
-+          let json = String(data: data, encoding: .utf8), json.utf8.count <= 15000 else {
-+        present(textAlertController(context: context, title: nil, text: ru ? "Не удалось подготовить запрос для GitHub. Возможно, он слишком большой." : "Couldn't prepare the GitHub request. It may be too large.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+        completion(false)
-+        return
-+    }
-+    let accountPeerId = context.account.peerId.id._internalGetInt64Value()
-+    if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
-+        let encoded = ("/change " + json).addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ""
-+        context.sharedContext.applicationBindings.openUrl("tg://msg?text=\(encoded)")
-+        present(textAlertController(context: context, title: "Telegram", text: ru ? "Изменение подготовлено. Выбери чат бота Badge Admin и отправь команду — бот проверит Telegram ID и передаст обновление на публикацию." : "Change prepared. Choose the Badge Admin bot chat and send the command; the bot verifies your Telegram ID and submits the update.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+        completion(true)
-+        return
-+    }
-+    guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { completion(false); return }
-+    let title = "100gram registry change for Telegram ID \(peerId)"
-+    let body = "Please review this requested change and, if approved, apply it to badges/registry.json and merge the resulting pull request. The registry is published only after GitHub Actions signs it.\n\n```json\n\(json)\n```"
-+    components.queryItems = [URLQueryItem(name: "title", value: title), URLQueryItem(name: "body", value: body)]
-+    guard let url = components.url else {
-+        completion(false)
-+        return
-+    }
-+    context.sharedContext.applicationBindings.openUrl(url.absoluteString)
-+    present(textAlertController(context: context, title: "GitHub", text: ru ? "Открыл черновик запроса в GitHub. Отправь его там; изменение появится после проверки и публикации подписанного registry." : "A GitHub issue draft is open. Submit it there; the change appears after review and publication of the signed registry.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+    completion(false)
++    present(textAlertController(context: context, title: "100gram", text: ru ? "Настройки профиля сохранены на этом устройстве." : "Profile settings saved on this device.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +}
 +
 +// MARK: - Gifts
