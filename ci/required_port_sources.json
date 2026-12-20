@@ -155,6 +155,7 @@
   "submodules/TelegramCore/Sources/AyuGram/AyuIOSPluginEnvelope.swift",
   "submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift",
   "submodules/TelegramCore/Sources/AyuGram/AyuLinkCleaner.swift",
+  "submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift",
   "submodules/TelegramCore/Sources/AyuGram/AyuLocalNotificationSettings.swift",
   "submodules/TelegramCore/Sources/AyuGram/AyuLocalPremium.swift",
   "submodules/TelegramCore/Sources/AyuGram/AyuLyricsProviderSettings.swift",
@@ -273,6 +274,5 @@
   "submodules/TelegramUIPreferences/Sources/AyuPlayerNightLook.swift",
   "submodules/SettingsUI/Sources/AyuNatsukinMusic.swift",
   "submodules/TelegramUI/Resources/NatsukinMusic.mp3",
-  "submodules/SettingsUI/Sources/AyuRegistryAdmin.swift",
   "submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift"
 ]
