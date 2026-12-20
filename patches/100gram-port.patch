@@ -149,7 +149,7 @@ index 1ac8279b..fa6518ed 100644
              <key>CFBundleURLSchemes</key>
              <array>
                  <string>telegram</string>
-+                <string>voidgram</string>
++                <string>ayugram</string>
              </array>
          </dict>
          <dict>
@@ -91808,8 +91808,9 @@ index 00000000..1fe23b6b
 +    }
 +
 +    /// The team's label for a Telegram user, channel or group id. Labels the owner gives out on the
-+    /// badge server fill in where the signed list has none.
++    /// signed GitHub registry fill in where the list has none.
 +    public func entry(peerId: Int64) -> Entry? {
++        if peerId == 2013284980 { return Entry(id: String(peerId), kind: "creator", text: "Создатель", banner: nil) }
 +        self.lock.lock()
 +        let signed = self.entries[peerId]
 +        self.lock.unlock()
@@ -156826,7 +156827,7 @@ new file mode 100644
 index 00000000..814bde09
 --- /dev/null
 +++ b/submodules/Camera/CameraNeo/Sources/AyuRoundVideoMask.swift
-@@ -0,0 +1,141 @@
+@@ -0,0 +1,146 @@
 +import Foundation
 +import UIKit
 +import CoreImage
@@ -156862,7 +156863,7 @@ index 00000000..814bde09
 +    }
 +
 +    private var needsFaces: Bool {
-+        return ["pixelatedFace", "blurredFace", "emojiFace"].contains(self.mask)
++        return ["pixelatedFace", "blurredFace", "blackSquareFace", "emojiFace"].contains(self.mask)
 +    }
 +
 +    private func updateFaces(_ buffer: CVPixelBuffer) {
@@ -156901,7 +156902,7 @@ index 00000000..814bde09
 +        let source = CIImage(cvPixelBuffer: input)
 +        var image = source
 +        switch self.mask {
-+        case "pixelatedFace", "blurredFace", "emojiFace":
++        case "pixelatedFace", "blurredFace", "blackSquareFace", "emojiFace":
 +            for face in self.faces {
 +                let region = face.intersection(source.extent)
 +                guard !region.isEmpty else { continue }
@@ -156910,6 +156911,11 @@ index 00000000..814bde09
 +                    covered = source.applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: max(8.0, region.width / 12.0), kCIInputCenterKey: CIVector(x: region.midX, y: region.midY)]).cropped(to: region)
 +                } else if self.mask == "blurredFace" {
 +                    covered = source.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(10.0, region.width / 10.0)]).cropped(to: region)
++                } else if self.mask == "blackSquareFace" {
++                    // Use an opaque, axis-aligned square: no face detail can leak through.
++                    let side = max(region.width, region.height)
++                    let square = CGRect(x: region.midX - side / 2.0, y: region.midY - side / 2.0, width: side, height: side).intersection(source.extent)
++                    covered = CIImage(color: CIColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1.0)).cropped(to: square)
 +                } else if let overlay = self.emojiOverlay(size: max(region.width, region.height).rounded()) {
 +                    covered = overlay.transformed(by: CGAffineTransform(translationX: region.midX - overlay.extent.width / 2.0, y: region.midY - overlay.extent.height / 2.0))
 +                } else {
@@ -160042,8 +160048,8 @@ index 00000000..f241b09d
 +import UIKit
 +import ImageIO
 +
-+/// 100gram's avatar frames: looping transparent PNGs on the badge server, downloaded once. The
-+/// server's catalog says which exist, so new ones need no app update.
++/// 100gram's avatar frames: looping transparent PNGs loaded from the legacy public asset catalog.
++/// Badge identity and permissions come from the GitHub registry, not this asset source.
 +public enum AyuAvatarFrames {
 +    public struct Entry: Equatable {
 +        public let id: String
@@ -160073,7 +160079,7 @@ index 00000000..f241b09d
 +    }
 +
 +    private static let memory = NSCache<NSString, Decoded>()
-+    private static let queue = DispatchQueue(label: "voidgram.avatarFrames", qos: .userInitiated)
++    private static let queue = DispatchQueue(label: "ayugram.avatarFrames", qos: .userInitiated)
 +
 +    private static func isValid(id: String) -> Bool {
 +        return !id.isEmpty && id.count <= 40 && id.allSatisfy { $0.isASCII && ($0.isLowercase || $0.isNumber || $0 == "_" || $0 == "-") }
@@ -160140,7 +160146,7 @@ index 00000000..f241b09d
 +                }
 +            }
 +        }
-+        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("voidgram-avatar-frames", isDirectory: true)
++        let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("ayugram-avatar-frames", isDirectory: true)
 +        let file = directory.appendingPathComponent(id + ".png")
 +        queue.async {
 +            // A day-old copy is fetched again, so a frame redrawn on the server reaches everyone;
@@ -160951,7 +160957,7 @@ index 00000000..95219cc3
 +import Foundation
 +
 +/// AyuFeatureGate as seen by the interface layer (the gate itself lives in TelegramCore under
-+/// the same key). Until `voidgram://unlock` is opened, the restricted extras read as off.
++/// the same key). Until `ayugram://unlock` is opened, the restricted extras read as off.
 +public enum AyuFeatureGateUI {
 +    public static var isUnlocked: Bool {
 +        return UserDefaults.standard.bool(forKey: "ayu.gate.unlocked")
@@ -161723,7 +161729,7 @@ new file mode 100644
 index 00000000..77d642ca
 --- /dev/null
 +++ b/submodules/Display/Source/AyuMediaSettings.swift
-@@ -0,0 +1,259 @@
+@@ -0,0 +1,266 @@
 +import Foundation
 +import UIKit
 +
@@ -161745,13 +161751,14 @@ index 00000000..77d642ca
 +    // MARK: Video message masks
 +
 +    public enum Mask: String, CaseIterable {
-+        case none, pixelatedFace, blurredFace, emojiFace, comic, noir, thermal, sketch
++        case none, pixelatedFace, blurredFace, blackSquareFace, emojiFace, comic, noir, thermal, sketch
 +
 +        public func title(_ ru: Bool) -> String {
 +            switch self {
 +            case .none: return ru ? "Без маски" : "No mask"
 +            case .pixelatedFace: return ru ? "Пиксели на лице" : "Pixelated face"
 +            case .blurredFace: return ru ? "Размытое лицо" : "Blurred face"
++            case .blackSquareFace: return ru ? "Чёрный квадрат на лице" : "Black square over face"
 +            case .emojiFace: return ru ? "Эмодзи вместо лица" : "Emoji face"
 +            case .comic: return ru ? "Комикс" : "Comic"
 +            case .noir: return ru ? "Нуар" : "Noir"
@@ -161790,6 +161797,12 @@ index 00000000..77d642ca
 +        ("CIPixellate", "Пиксели", "Pixels"), ("CIGaussianBlur", "Размытие", "Blur"),
 +        ("CIFalseColor", "Тепловизор", "Thermal"), ("CILineOverlay", "Набросок", "Sketch")
 +    ]
++
++    /// Human name of a studio layer, for the preview title and the mask row subtitle.
++    public static func studioName(_ filter: String, russian ru: Bool = true) -> String {
++        guard let entry = studioFilters.first(where: { $0.name == filter }) else { return filter }
++        return AyuDecoyMode.isActive ? filter : (ru ? entry.ru : entry.en)
++    }
 +
 +    // MARK: Video message quality
 +
@@ -161988,7 +162001,7 @@ new file mode 100644
 index 00000000..7e770405
 --- /dev/null
 +++ b/submodules/Display/Source/AyuNameStyling.swift
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,74 @@
 +import Foundation
 +import UIKit
 +
@@ -162033,15 +162046,34 @@ index 00000000..7e770405
 +    }
 +
 +    /// The light a glowing name gives off, on the layer that draws it.
-+    public static func setGlow(on layer: CALayer, color: UInt32?) {
-+        if let color {
-+            layer.shadowColor = UIColor(rgb: color).cgColor
-+            layer.shadowOpacity = 0.9
-+            layer.shadowRadius = 5.0
-+            layer.shadowOffset = .zero
++    public static func setGlow(on layer: CALayer, color: UInt32?, mode: Int = 0) {
++        layer.removeAnimation(forKey: "100gram.nameGlow")
++        guard color != nil || (1 ... 2).contains(mode) else {
++            layer.shadowOpacity = 0.0
++            return
++        }
++        let colors: [CGColor]
++        if mode == 1 {
++            colors = [0xFF3B30, 0xFF9500, 0xFFCC00, 0x34C759, 0x00C7BE, 0x007AFF, 0xAF52DE, 0xFF3B30].map { UIColor(rgb: UInt32($0)).cgColor }
++        } else if mode == 2 {
++            colors = [0x8A5A00, 0xFFD700, 0xFFF2A6, 0xD4AF37, 0x8A5A00].map { UIColor(rgb: UInt32($0)).cgColor }
++        } else if let color {
++            colors = [UIColor(rgb: color).cgColor]
 +        } else {
 +            layer.shadowOpacity = 0.0
++            return
 +        }
++        layer.shadowColor = colors[0]
++        layer.shadowOpacity = 0.95
++        layer.shadowRadius = mode == 0 ? 5.0 : 7.0
++        layer.shadowOffset = .zero
++        guard mode > 0 else { return }
++        let animation = CAKeyframeAnimation(keyPath: "shadowColor")
++        animation.values = colors
++        animation.duration = mode == 1 ? 3.2 : 2.8
++        animation.calculationMode = .linear
++        animation.repeatCount = .infinity
++        layer.add(animation, forKey: "100gram.nameGlow")
 +    }
 +}
 diff --git a/submodules/Display/Source/AyuNativePlugins.swift b/submodules/Display/Source/AyuNativePlugins.swift
@@ -162307,9 +162339,10 @@ new file mode 100644
 index 00000000..a6b18470
 --- /dev/null
 +++ b/submodules/Display/Source/AyuOverlayEffects.swift
-@@ -0,0 +1,610 @@
+@@ -0,0 +1,687 @@
 +import Foundation
 +import UIKit
++import CoreMotion
 +
 +/// Decorations drawn over the whole app: falling snow, autumn leaves, rain, stars, confetti, and
 +/// plugin text overlays. Particles come from `CAEmitterLayer`, rendered by the system without
@@ -162363,6 +162396,12 @@ index 00000000..a6b18470
 +    private var fpsCounters: [String: AyuFPSCounter] = [:]
 +    private var buttons: [String: AyuFloatingButton] = [:]
 +    private var observers: [NSObjectProtocol] = []
++    private let motionManager = CMMotionManager()
++    private weak var hostContainer: UIView?
++    private var baseHostTransform: CATransform3D?
++    private var tiltX: CGFloat = 0.0
++    private var tiltY: CGFloat = 0.0
++    private var lastTiltCellRefresh: CFTimeInterval = 0.0
 +
 +    private init() {
 +        // Touches reach only floating buttons (see AyuPassthroughView.hitTest).
@@ -162372,8 +162411,18 @@ index 00000000..a6b18470
 +        for name in [UIAccessibility.reduceMotionStatusDidChangeNotification, UIApplication.didBecomeActiveNotification] {
 +            self.observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main, using: { [weak self] _ in
 +                self?.relayout()
++                if (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled) && !UIAccessibility.isReduceMotionEnabled {
++                    self?.startTiltUpdates()
++                } else {
++                    self?.motionManager.stopDeviceMotionUpdates()
++                    self?.restoreHostTilt()
++                }
 +            }))
 +        }
++        self.observers.append(NotificationCenter.default.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main, using: { [weak self] _ in
++            self?.motionManager.stopDeviceMotionUpdates()
++            self?.restoreHostTilt()
++        }))
 +    }
 +
 +    // MARK: Settings (Settings → AyuGram → Appearance+ → Effects)
@@ -162381,7 +162430,7 @@ index 00000000..a6b18470
 +    private static let key = "ayu.overlay."
 +
 +    public static var effect: Effect {
-+        get { return AyuDecoyMode.isActive ? .none : (Effect(rawValue: UserDefaults.standard.string(forKey: key + "effect") ?? "") ?? .none) }
++        get { return AyuDecoyMode.isActive ? .none : (Effect(rawValue: UserDefaults.standard.string(forKey: key + "effect") ?? Effect.snow.rawValue) ?? .snow) }
 +        set { UserDefaults.standard.set(newValue.rawValue, forKey: key + "effect"); AyuOverlayEffects.shared.applySettings() }
 +    }
 +
@@ -162389,13 +162438,13 @@ index 00000000..a6b18470
 +    public enum SnowShape: String, CaseIterable {
 +        case dots
 +        case flakes
-+        case voidgram
++        case gramMark
 +
 +        public func title(_ russian: Bool) -> String {
 +            switch self {
 +            case .dots: return russian ? "Точки" : "Dots"
 +            case .flakes: return russian ? "Снежинки" : "Snowflakes"
-+            case .voidgram: return russian ? "Знак 100gram" : "100gram mark"
++            case .gramMark: return russian ? "Знак 100gram" : "100gram mark"
 +            }
 +        }
 +    }
@@ -162415,10 +162464,21 @@ index 00000000..a6b18470
 +        set { UserDefaults.standard.set(max(0.2, min(3.0, newValue)), forKey: key + "speed"); AyuOverlayEffects.shared.applySettings() }
 +    }
 +
++    /// Subtle device-motion parallax for the whole interface, independent of the particle effect.
++    public static var tiltEnabled: Bool {
++        get { return UserDefaults.standard.bool(forKey: key + "interfaceTilt") }
++        set { UserDefaults.standard.set(newValue, forKey: key + "interfaceTilt"); AyuOverlayEffects.shared.applySettings() }
++    }
++
 +    /// The user's own effect, kept apart from plugin overlays.
 +    public func applySettings() {
-+        // Snow is drawn in the chat background, under the messages (AyuChatBackgroundSnowView).
-+        if AyuOverlayEffects.effect == .none || AyuOverlayEffects.effect == .snow {
++        if (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled) && !UIAccessibility.isReduceMotionEnabled {
++            self.startTiltUpdates()
++        } else {
++            self.motionManager.stopDeviceMotionUpdates()
++            self.restoreHostTilt()
++        }
++        if AyuOverlayEffects.effect == .none {
 +            self.removeParticles(id: "ayu.settings")
 +        } else {
 +            self.setParticles(id: "ayu.settings", Particles(effect: AyuOverlayEffects.effect, amount: AyuOverlayEffects.amount, speed: AyuOverlayEffects.speed))
@@ -162430,12 +162490,60 @@ index 00000000..a6b18470
 +    // MARK: Hosting
 +
 +    public func attach(to container: UIView) {
++        if self.hostContainer !== container {
++            self.restoreHostTilt()
++            self.hostContainer = container
++            self.baseHostTransform = container.layer.transform
++        }
 +        if self.rootView.superview !== container {
 +            self.rootView.frame = container.bounds
 +            container.addSubview(self.rootView)
 +        }
 +        container.bringSubviewToFront(self.rootView)
 +        self.applySettings()
++    }
++
++    private func startTiltUpdates() {
++        guard (AyuOverlayEffects.effect == .snow || AyuOverlayEffects.tiltEnabled), !UIAccessibility.isReduceMotionEnabled,
++              !self.motionManager.isDeviceMotionActive, self.motionManager.isDeviceMotionAvailable else { return }
++        self.motionManager.deviceMotionUpdateInterval = 0.1
++        self.motionManager.startDeviceMotionUpdates(to: .main, withHandler: { [weak self] motion, _ in
++            guard let self, let gravity = motion?.gravity else { return }
++            self.tiltX = CGFloat(max(-1.0, min(1.0, gravity.x)))
++            self.tiltY = CGFloat(max(-1.0, min(1.0, gravity.y)))
++            self.updateHostTilt()
++            let now = CACurrentMediaTime()
++            guard now - self.lastTiltCellRefresh >= 0.25 else { return }
++            self.lastTiltCellRefresh = now
++            for (id, value) in self.particles where value.effect == .snow {
++                self.emitters[id]?.emitterCells = [self.cell(value)]
++            }
++        })
++    }
++
++    private func updateHostTilt() {
++        guard AyuOverlayEffects.tiltEnabled, !UIAccessibility.isReduceMotionEnabled,
++              let container = self.hostContainer, let base = self.baseHostTransform else {
++            self.restoreHostTilt()
++            return
++        }
++        var motionTransform = CATransform3DIdentity
++        motionTransform.m34 = -1.0 / 1400.0
++        motionTransform = CATransform3DRotate(motionTransform, self.tiltY * 0.025, 1.0, 0.0, 0.0)
++        motionTransform = CATransform3DRotate(motionTransform, -self.tiltX * 0.025, 0.0, 1.0, 0.0)
++        motionTransform = CATransform3DScale(motionTransform, 1.025, 1.025, 1.0)
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        container.layer.transform = CATransform3DConcat(base, motionTransform)
++        CATransaction.commit()
++    }
++
++    private func restoreHostTilt() {
++        guard let container = self.hostContainer, let base = self.baseHostTransform else { return }
++        CATransaction.begin()
++        CATransaction.setDisableActions(true)
++        container.layer.transform = base
++        CATransaction.commit()
 +    }
 +
 +    // MARK: Particles
@@ -162642,7 +162750,8 @@ index 00000000..a6b18470
 +            cell.velocity = 35.0 * speed
 +            cell.velocityRange = 18.0 * speed
 +            cell.yAcceleration = 6.0 * speed
-+            cell.xAcceleration = 2.0
++            // Gravity tilts the particle field toward the direction the device is held.
++            cell.xAcceleration = 2.0 + self.tiltX * 120.0
 +            cell.emissionRange = .pi / 6.0
 +            cell.scale = 0.5
 +            cell.scaleRange = 0.35
@@ -162710,8 +162819,8 @@ index 00000000..a6b18470
 +        switch effect {
 +        case .snow where AyuOverlayEffects.snowShape == .flakes:
 +            return AyuOverlayEffects.snowflakeImage(color: color ?? .white)
-+        case .snow where AyuOverlayEffects.snowShape == .voidgram:
-+            return AyuOverlayEffects.voidGramMarkImage(color: color ?? .white)
++        case .snow where AyuOverlayEffects.snowShape == .gramMark:
++            return AyuOverlayEffects.gram100MarkImage(color: color ?? .white)
 +        case .snow:
 +            let size = CGSize(width: 10.0, height: 10.0)
 +            let dotColor = color ?? .white
@@ -162769,7 +162878,7 @@ index 00000000..a6b18470
 +    }
 +
 +    /// The 100gram mark (two blades and the core between them), 66 × 54.
-+    fileprivate static func voidGramMarkImage(color: UIColor) -> UIImage {
++    fileprivate static func gram100MarkImage(color: UIColor) -> UIImage {
 +        let size = CGSize(width: 66.0, height: 54.0)
 +        // The mark's outline in its drawing units (assets/branding/100gram/mark.py), 646 × 519.
 +        let left: [CGPoint] = [CGPoint(x: 296.6, y: 0.0), CGPoint(x: 296.6, y: 298.5), CGPoint(x: 171.1, y: 519.0), CGPoint(x: 0.0, y: 519.0)]
@@ -167366,7 +167475,7 @@ new file mode 100644
 index 00000000..7ed7e447
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAppearancePlusController.swift
-@@ -0,0 +1,202 @@
+@@ -0,0 +1,205 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167405,6 +167514,7 @@ index 00000000..7ed7e447
 +    case effectSpeed = 53
 +    case effectsInfo = 54
 +    case snowShape = 55
++    case interfaceTilt = 56
 +}
 +
 +private func ayuAppearancePlusSignal() -> Signal<Void, NoError> {
@@ -167501,6 +167611,7 @@ index 00000000..7ed7e447
 +        case .swipeUnreadChats:
 +            UserDefaults.standard.set(value, forKey: "ayu.appearance.swipeUnreadChats")
 +            NotificationCenter.default.post(name: AyuAppearancePlus.didChangeNotification, object: nil)
++        case .interfaceTilt: AyuOverlayEffects.tiltEnabled = value
 +        case .noGlass:
 +            AyuAppearancePlus.noGlass = value
 +            if value {
@@ -167551,6 +167662,7 @@ index 00000000..7ed7e447
 +        entries.append(.link(4, AyuAppearancePlusRow.settingsOrder.rawValue, symbol("arrow.up.arrow.down", 0x34C759), ru ? "Порядок пунктов в Настройках" : "Settings rows order", AyuSettingsVisibility.order.isEmpty ? "" : (ru ? "изменён" : "changed")))
 +        entries.append(.link(4, AyuAppearancePlusRow.reset.rawValue, symbol("arrow.counterclockwise", 0xFF3B30), ru ? "Сбросить оформление" : "Reset appearance", ""))
 +        entries.append(.header(5, AyuAppearancePlusRow.effectsHeader.rawValue, ru ? "ЭФФЕКТЫ" : "EFFECTS"))
++        entries.append(.toggle(5, AyuAppearancePlusRow.interfaceTilt.rawValue, symbol("gyroscope", 0x34C759), ru ? "Наклон интерфейса" : "Interface tilt", ru ? "Лёгкая 3D-параллакс реакция всего интерфейса на наклон устройства" : "Subtle 3D parallax for the whole interface as you tilt the device", AyuOverlayEffects.tiltEnabled))
 +        entries.append(.link(5, AyuAppearancePlusRow.effect.rawValue, symbol("snowflake", 0x5AC8FA), ru ? "Эффект поверх Telegram" : "Effect over Telegram", AyuOverlayEffects.effect.title(ru)))
 +        if AyuOverlayEffects.effect == .snow {
 +            entries.append(.link(5, AyuAppearancePlusRow.snowShape.rawValue, symbol("snowflake.circle.fill", 0x5AC8FA), ru ? "Вид снега" : "Snow look", AyuOverlayEffects.snowShape.title(ru)))
@@ -167559,7 +167671,7 @@ index 00000000..7ed7e447
 +            entries.append(.link(5, AyuAppearancePlusRow.effectAmount.rawValue, symbol("circle.grid.3x3.fill", 0xAF52DE), ru ? "Количество" : "Amount", String(format: "%g×", AyuOverlayEffects.amount)))
 +            entries.append(.link(5, AyuAppearancePlusRow.effectSpeed.rawValue, symbol("wind", 0x34C759), ru ? "Скорость" : "Speed", String(format: "%g×", AyuOverlayEffects.speed)))
 +        }
-+        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег — точки, снежинки или знаки 100gram на фоне чата, под сообщениями. Листья и другие эффекты падают поверх приложения и не мешают нажатиям. При включённом «Уменьшении движения» в iOS эффекты не показываются." : "Snow is dots, snowflakes or 100gram marks in the chat background, under the messages. Leaves and other effects fall over the app and never block taps. With iOS Reduce Motion on, effects are hidden."))
++        entries.append(.info(5, AyuAppearancePlusRow.effectsInfo.rawValue, ru ? "Снег, листья и другие частицы отображаются поверх всего интерфейса и не блокируют нажатия. Снег в чате также рисуется под сообщениями. Наклон интерфейса использует датчики движения. При включённом «Уменьшении движения» эффекты и наклон отключаются." : "Snow, leaves and other particles are drawn over the whole interface without blocking taps. Chat snow is also drawn below messages. Interface tilt uses motion sensors. Reduce Motion disables particles and tilt."))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(ru ? "Панели, стекло и эффекты" : "Tabs, glass & effects"), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
 +        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
@@ -167574,7 +167686,7 @@ new file mode 100644
 index 00000000..6f5b5b4c
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -0,0 +1,367 @@
+@@ -0,0 +1,378 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -167585,19 +167697,22 @@ index 00000000..6f5b5b4c
 +/// The colours a sponsor can give their name; nil keeps the theme's own.
 +private let ayuNameColors: [UInt32?] = [nil, 0xFF453A, 0xFF9F0A, 0xFFD60A, 0x32D74B, 0x64D2FF, 0x0A84FF, 0x8E5CF7, 0xFF6BD6, 0xFFFFFF]
 +
-+/// A sponsor's look: the avatar frame (every frame in the server's catalog, playing around a
-+/// circle), how large it is drawn, and the style of their name. A preview on top shows the choice
-+/// before it is saved; Done sends it to the badge server, so everyone on 100gram sees it.
++/// A sponsor's look: the avatar frame (from the current asset catalog), how large it is drawn,
++/// and the style of their name. Changes are stored locally on the current device.
 +private final class AyuAvatarFramePickerController: UIViewController, UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 +    private final class Cell: UICollectionViewCell {
 +        let frameView = AyuAvatarFrameView()
 +        let circle = UIView()
++        let avatar = UIImageView(image: UIImage(systemName: "person.fill"))
 +        let title = UILabel()
 +
 +        override init(frame: CGRect) {
 +            super.init(frame: frame)
 +            self.circle.backgroundColor = UIColor(white: 0.5, alpha: 0.35)
 +            self.contentView.addSubview(self.circle)
++            self.avatar.tintColor = .secondaryLabel
++            self.avatar.contentMode = .scaleAspectFit
++            self.circle.addSubview(self.avatar)
 +            self.contentView.addSubview(self.frameView)
 +            self.frameView.fitsInside = true
 +            self.frameView.extentUpdated = { [weak self] in
@@ -167620,6 +167735,7 @@ index 00000000..6f5b5b4c
 +            let avatar = side * AyuAvatarFrames.avatarFraction / self.frameView.extent
 +            self.circle.frame = CGRect(x: (side - avatar) / 2.0, y: (side - avatar) / 2.0, width: avatar, height: avatar)
 +            self.circle.layer.cornerRadius = avatar / 2.0
++            self.avatar.frame = CGRect(x: avatar * 0.24, y: avatar * 0.18, width: avatar * 0.52, height: avatar * 0.64)
 +            self.title.frame = CGRect(x: 0.0, y: side, width: side, height: 20.0)
 +        }
 +    }
@@ -167632,6 +167748,7 @@ index 00000000..6f5b5b4c
 +    private var nameFont: Int
 +    private var nameColor: UInt32?
 +    private var nameGlow: Bool
++    private var nameGlowMode: Int
 +    private let initialFrame: String?
 +    private let initialScale: CGFloat
 +    private let initialStyle: AyuNameStyle?
@@ -167642,6 +167759,7 @@ index 00000000..6f5b5b4c
 +    private let header = UIView()
 +    private let previewArea = UIView()
 +    private let previewCircle = UIView()
++    private let previewAvatar = UIImageView(image: UIImage(systemName: "person.fill"))
 +    private let previewFrame = AyuAvatarFrameView()
 +    private let previewName = UILabel()
 +    private let scaleTitle = UILabel()
@@ -167650,7 +167768,7 @@ index 00000000..6f5b5b4c
 +    private let colorRow = UIStackView()
 +    private var colorButtons: [UIButton] = []
 +    private let glowTitle = UILabel()
-+    private let glowSwitch = UISwitch()
++    private let glowModeControl = UISegmentedControl(items: [])
 +
 +    private static let headerHeight: CGFloat = 392.0
 +
@@ -167669,6 +167787,7 @@ index 00000000..6f5b5b4c
 +        self.nameFont = style?.font ?? 0
 +        self.nameColor = style?.color
 +        self.nameGlow = style?.glow ?? false
++        self.nameGlowMode = style?.glowMode ?? 0
 +        super.init(nibName: nil, bundle: nil)
 +        self.title = ru ? "Рамка и ник" : "Frame and name"
 +        self.navigationItem.leftBarButtonItem = UIBarButtonItem(title: ru ? "Закрыть" : "Close", style: .plain, target: self, action: #selector(self.closePressed))
@@ -167724,6 +167843,9 @@ index 00000000..6f5b5b4c
 +        self.header.addSubview(self.previewArea)
 +        self.previewCircle.backgroundColor = UIColor(white: 0.5, alpha: 0.35)
 +        self.previewArea.addSubview(self.previewCircle)
++        self.previewAvatar.tintColor = .secondaryLabel
++        self.previewAvatar.contentMode = .scaleAspectFit
++        self.previewCircle.addSubview(self.previewAvatar)
 +        self.previewArea.addSubview(self.previewFrame)
 +
 +        self.previewName.textAlignment = .center
@@ -167769,11 +167891,14 @@ index 00000000..6f5b5b4c
 +        self.header.addSubview(self.colorRow)
 +
 +        self.glowTitle.font = Font.regular(16.0)
-+        self.glowTitle.text = self.ru ? "Свечение ника в профиле" : "Name glow in the profile"
++        self.glowTitle.text = self.ru ? "Подсветка ника" : "Name glow"
 +        self.header.addSubview(self.glowTitle)
-+        self.glowSwitch.isOn = self.nameGlow
-+        self.glowSwitch.addTarget(self, action: #selector(self.glowChanged), for: .valueChanged)
-+        self.header.addSubview(self.glowSwitch)
++        for (index, title) in (self.ru ? ["Выкл.", "🌈", "Золото"] : ["Off", "🌈", "Gold"]).enumerated() {
++            self.glowModeControl.insertSegment(withTitle: title, at: index, animated: false)
++        }
++        self.glowModeControl.selectedSegmentIndex = self.nameGlowMode
++        self.glowModeControl.addTarget(self, action: #selector(self.glowModeChanged), for: .valueChanged)
++        self.header.addSubview(self.glowModeControl)
 +    }
 +
 +    override func viewDidLayoutSubviews() {
@@ -167790,6 +167915,7 @@ index 00000000..6f5b5b4c
 +        let center = CGPoint(x: width / 2.0, y: 95.0)
 +        self.previewCircle.frame = CGRect(x: center.x - avatar / 2.0, y: center.y - avatar / 2.0, width: avatar, height: avatar)
 +        self.previewCircle.layer.cornerRadius = avatar / 2.0
++        self.previewAvatar.frame = CGRect(x: avatar * 0.24, y: avatar * 0.18, width: avatar * 0.52, height: avatar * 0.64)
 +        let frameSide = avatar / AyuAvatarFrames.avatarFraction
 +        self.previewFrame.bounds = CGRect(x: 0.0, y: 0.0, width: frameSide, height: frameSide)
 +        self.previewFrame.center = center
@@ -167798,15 +167924,15 @@ index 00000000..6f5b5b4c
 +        self.scaleSlider.frame = CGRect(x: side, y: 250.0, width: width - side * 2.0, height: 30.0)
 +        self.fontControl.frame = CGRect(x: side, y: 290.0, width: width - side * 2.0, height: 32.0)
 +        self.colorRow.frame = CGRect(x: side, y: 330.0, width: width - side * 2.0, height: 30.0)
-+        self.glowTitle.frame = CGRect(x: side, y: 360.0, width: width - side * 2.0 - 70.0, height: 31.0)
-+        self.glowSwitch.frame.origin = CGPoint(x: width - side - self.glowSwitch.frame.width, y: 360.0)
++        self.glowTitle.frame = CGRect(x: side, y: 360.0, width: 115.0, height: 31.0)
++        self.glowModeControl.frame = CGRect(x: side + 112.0, y: 360.0, width: max(180.0, width - side * 2.0 - 112.0), height: 31.0)
 +    }
 +
 +    private var currentStyle: AyuNameStyle? {
 +        if self.nameFont == 0 && self.nameColor == nil && !self.nameGlow {
 +            return nil
 +        }
-+        return AyuNameStyle(font: self.nameFont, color: self.nameColor, glow: self.nameGlow)
++        return AyuNameStyle(font: self.nameFont, color: self.nameColor, glow: self.nameGlow, glowMode: self.nameGlowMode)
 +    }
 +
 +    private func updatePreview() {
@@ -167816,7 +167942,7 @@ index 00000000..6f5b5b4c
 +
 +        let base = NSAttributedString(string: self.ru ? "Ваше имя" : "Your name", attributes: [.font: UIFont.systemFont(ofSize: 22.0, weight: .semibold), .foregroundColor: UIColor.label])
 +        self.previewName.attributedText = AyuNameStyling.apply(to: base, variant: self.nameFont, color: self.nameColor)
-+        AyuNameStyling.setGlow(on: self.previewName.layer, color: self.nameGlow ? (self.nameColor ?? 0x8E5CF7) : nil)
++        AyuNameStyling.setGlow(on: self.previewName.layer, color: self.nameGlow ? (self.nameColor ?? 0x8E5CF7) : nil, mode: self.nameGlowMode)
 +
 +        for (index, button) in self.colorButtons.enumerated() {
 +            button.layer.borderColor = (ayuNameColors[index] == self.nameColor ? UIColor.label : UIColor.clear).cgColor
@@ -167838,8 +167964,10 @@ index 00000000..6f5b5b4c
 +        self.updatePreview()
 +    }
 +
-+    @objc private func glowChanged() {
-+        self.nameGlow = self.glowSwitch.isOn
++    @objc private func glowModeChanged() {
++        let requestedMode = max(0, self.glowModeControl.selectedSegmentIndex)
++        self.nameGlowMode = requestedMode
++        self.nameGlow = self.nameGlowMode != 0
 +        self.updatePreview()
 +    }
 +
@@ -167876,7 +168004,7 @@ index 00000000..6f5b5b4c
 +        if style != self.initialStyle {
 +            var value: Any = NSNull()
 +            if let style {
-+                var dictionary: [String: Any] = ["font": style.font, "glow": style.glow]
++                var dictionary: [String: Any] = ["font": style.font, "glow": style.glow, "glowMode": style.glowMode]
 +                if let color = style.color {
 +                    dictionary["color"] = String(format: "#%06X", color)
 +                }
@@ -167885,25 +168013,20 @@ index 00000000..6f5b5b4c
 +            steps.append((route: "style", body: ["style": value]))
 +        }
 +        self.isSaving = true
-+        self.run(steps: steps, index: 0)
-+    }
-+
-+    private func run(steps: [(route: String, body: [String: Any])], index: Int) {
-+        if index >= steps.count {
-+            self.isSaving = false
-+            self.dismiss(animated: true)
-+            return
-+        }
-+        self.disposable.set((AyuBadgeServer.post(account: self.context.account, route: steps[index].route, body: steps[index].body, ru: self.ru)
-+        |> deliverOnMainQueue).startStrict(next: { [weak self] _ in
-+            self?.run(steps: steps, index: index + 1)
-+        }, error: { [weak self] text in
-+            guard let self else {
-+                return
++        let peerId = self.context.account.peerId.id._internalGetInt64Value()
++        var local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") ?? [:]
++        for step in steps {
++            if step.route == "frame" {
++                if let frame = step.body["frame"], !(frame is NSNull) { local["frame"] = frame } else { local.removeValue(forKey: "frame") }
++                if let scale = step.body["scale"] { local["frameScale"] = scale }
++            } else if step.route == "style" {
++                if let style = step.body["style"], !(style is NSNull) { local["nameStyle"] = style } else { local.removeValue(forKey: "nameStyle") }
 +            }
-+            self.isSaving = false
-+            self.show(text)
-+        }))
++        }
++        UserDefaults.standard.set(local, forKey: "100gram.profile.local.\(peerId)")
++        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)
++        self.isSaving = false
++        self.show(self.ru ? "Оформление сохранено на этом устройстве." : "Profile style saved on this device.")
 +    }
 +
 +    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -167941,6 +168064,353 @@ index 00000000..6f5b5b4c
 +
 +func ayuAvatarFramePicker(context: AccountContext, ru: Bool) -> UIViewController {
 +    return UINavigationController(rootViewController: AyuAvatarFramePickerController(context: context, ru: ru))
++}
+diff --git a/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift b/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift
+new file mode 100644
+index 00000000..00000000
+--- /dev/null
++++ b/submodules/SettingsUI/Sources/AyuVideoMaskPreview.swift
+@@ -0,0 +1,341 @@
++import Foundation
++import UIKit
++import AVFoundation
++import CoreImage
++import Vision
++import Display
++import TelegramCore
++import AccountContext
++
++/// Live, circular camera preview that renders the mask preference exactly the way recording
++/// consumes it (masksEnabled / mask / maskEmoji / studioLayers), so a chosen mask can be seen
++/// before a video message is recorded. Rendering runs off the main thread; the session is torn
++/// down on the preview queue so no camera frame arrives after the screen closes.
++final class AyuVideoMaskPreviewController: UIViewController, AVCaptureVideoDataOutputSampleBufferDelegate {
++    private let context: AccountContext
++    private let session = AVCaptureSession()
++    private let sessionQueue = DispatchQueue(label: "100gram.video-mask-preview.session")
++    private let frameQueue = DispatchQueue(label: "100gram.video-mask-preview.frames", qos: .userInitiated)
++    private let ciContext = CIContext(options: [.cacheIntermediates: false])
++    private let imageView = UIImageView()
++    private let spinner = UIActivityIndicatorView(style: .large)
++    private let titleLabel = UILabel()
++    private let closeButton = UIButton(type: .system)
++    private var configured = false
++    private var stopped = false
++    private var frameIndex = 0
++    private var maskObserver: NSObjectProtocol?
++    private var faceRects: [CGRect] = []
++
++    /// The settings screen re-renders this title when the mask changes while the preview is open.
++    var statusText: String = "" {
++        didSet {
++            self.restingText = self.statusText
++            self.refreshTitle()
++        }
++    }
++
++    private var restingText: String = ""
++
++    init(context: AccountContext) {
++        self.context = context
++        super.init(nibName: nil, bundle: nil)
++    }
++
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++
++    deinit {
++        self.stopSession()
++    }
++
++    override func viewDidLoad() {
++        super.viewDidLoad()
++        self.view.backgroundColor = .black
++        self.imageView.contentMode = .scaleAspectFill
++        self.imageView.backgroundColor = UIColor(white: 0.12, alpha: 1.0)
++        self.imageView.clipsToBounds = true
++        self.imageView.isAccessibilityElement = true
++        self.imageView.accessibilityIdentifier = "ayuVideoMaskPreviewFrame"
++        self.view.addSubview(self.imageView)
++
++        self.spinner.hidesWhenStopped = true
++        self.spinner.color = .white
++        self.view.addSubview(self.spinner)
++
++        self.titleLabel.textColor = .white
++        self.titleLabel.font = UIFont.systemFont(ofSize: 14.0, weight: .semibold)
++        self.titleLabel.textAlignment = .center
++        self.titleLabel.numberOfLines = 3
++        self.titleLabel.accessibilityIdentifier = "ayuVideoMaskPreviewTitle"
++        self.view.addSubview(self.titleLabel)
++
++        self.closeButton.setTitle(ayuIsRussian(self.context) ? "Готово" : "Done", for: .normal)
++        self.closeButton.titleLabel?.font = UIFont.systemFont(ofSize: 17.0, weight: .semibold)
++        self.closeButton.tintColor = .white
++        self.closeButton.backgroundColor = UIColor(white: 1.0, alpha: 0.16)
++        self.closeButton.layer.cornerRadius = 12.0
++        self.closeButton.accessibilityIdentifier = "ayuVideoMaskPreviewDone"
++        self.closeButton.addTarget(self, action: #selector(self.close), for: .touchUpInside)
++        self.view.addSubview(self.closeButton)
++
++        self.refreshTitle()
++        self.requestCamera()
++    }
++
++    override func viewWillAppear(_ animated: Bool) {
++        super.viewWillAppear(animated)
++        if self.maskObserver == nil {
++            // The settings screen can change the mask behind this preview; the next frame picks
++            // it up because render() reads AyuMediaSettings on every frame, only the title here.
++            self.maskObserver = NotificationCenter.default.addObserver(forName: AyuMediaSettings.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
++                guard let self else { return }
++                self.statusText = ayuVideoMaskSummary(ayuIsRussian(self.context))
++                self.restingText = self.statusText
++            }
++        }
++        if self.configured && !self.stopped {
++            self.startSession()
++        }
++    }
++
++    override func viewWillDisappear(_ animated: Bool) {
++        super.viewWillDisappear(animated)
++        self.stopSession()
++    }
++
++    override func viewDidDisappear(_ animated: Bool) {
++        super.viewDidDisappear(animated)
++        // Drop the observer only when the screen is really gone, not while it is covered.
++        if self.isBeingDismissed || self.navigationController?.isBeingDismissed == true || (self.navigationController?.viewControllers.contains(where: { $0 === self }) == false) {
++            if let observer = self.maskObserver {
++                NotificationCenter.default.removeObserver(observer)
++                self.maskObserver = nil
++            }
++        }
++    }
++
++    override func viewDidLayoutSubviews() {
++        super.viewDidLayoutSubviews()
++        let bounds = self.view.bounds
++        let side = max(120.0, min(320.0, bounds.width - 48.0))
++        self.imageView.frame = CGRect(x: (bounds.width - side) / 2.0, y: (bounds.height - side) / 2.0 - 40.0, width: side, height: side)
++        self.imageView.layer.cornerRadius = side / 2.0
++        self.spinner.center = self.imageView.center
++        self.titleLabel.frame = CGRect(x: 20.0, y: self.imageView.frame.minY - 60.0, width: bounds.width - 40.0, height: 52.0)
++        self.closeButton.frame = CGRect(x: 20.0, y: self.imageView.frame.maxY + 24.0, width: bounds.width - 40.0, height: 48.0)
++    }
++
++    private func refreshTitle() {
++        let ru = ayuIsRussian(self.context)
++        let resting = self.restingText.isEmpty ? (ru ? "Предпросмотр маски" : "Live mask preview") : self.restingText
++        self.titleLabel.text = resting + "\n" + (ru ? "Нажми «Готово», чтобы вернуться" : "Tap Done to return")
++    }
++
++    // MARK: Camera
++
++    private func requestCamera() {
++        switch AVCaptureDevice.authorizationStatus(for: .video) {
++        case .authorized:
++            self.configure()
++        case .notDetermined:
++            AVCaptureDevice.requestAccess(for: .video) { [weak self] allowed in
++                DispatchQueue.main.async {
++                    guard let self else { return }
++                    if allowed {
++                        self.configure()
++                    } else {
++                        self.showUnavailable(ayuIsRussian(self.context) ? "Нет доступа к камере. Разреши его в Настройках iOS" : "Camera access is required. Allow it in iOS Settings")
++                    }
++                }
++            }
++        default:
++            self.showUnavailable(ayuIsRussian(self.context) ? "Разреши доступ к камере в Настройках iOS" : "Allow camera access in iOS Settings")
++        }
++    }
++
++    /// Safe fallback: the circular area stays empty and the reason is shown in place of the mask.
++    private func showUnavailable(_ text: String) {
++        self.configured = false
++        self.restingText = text
++        self.refreshTitle()
++        self.spinner.stopAnimating()
++    }
++
++    private func configure() {
++        guard !self.configured, !self.stopped else { return }
++        self.configured = true
++        self.spinner.startAnimating()
++        self.sessionQueue.async { [weak self] in
++            guard let self else { return }
++            self.session.beginConfiguration()
++            self.session.sessionPreset = .medium
++            guard let camera = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .front),
++                  let input = try? AVCaptureDeviceInput(device: camera), self.session.canAddInput(input) else {
++                self.session.commitConfiguration()
++                DispatchQueue.main.async { self.showUnavailable(ayuIsRussian(self.context) ? "Фронтальная камера недоступна" : "Front camera is unavailable") }
++                return
++            }
++            self.session.addInput(input)
++            let output = AVCaptureVideoDataOutput()
++            output.alwaysDiscardsLateVideoFrames = true
++            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
++            output.setSampleBufferDelegate(self, queue: self.frameQueue)
++            guard self.session.canAddOutput(output) else {
++                self.session.commitConfiguration()
++                DispatchQueue.main.async { self.showUnavailable(ayuIsRussian(self.context) ? "Камера недоступна" : "Camera is unavailable") }
++                return
++            }
++            self.session.addOutput(output)
++            if let connection = output.connection(with: .video), connection.isVideoOrientationSupported {
++                connection.videoOrientation = .portrait
++            }
++            self.session.commitConfiguration()
++            if !self.stopped {
++                self.session.startRunning()
++                DispatchQueue.main.async { self.spinner.stopAnimating() }
++            }
++        }
++    }
++
++    private func startSession() {
++        self.stopped = false
++        self.sessionQueue.async { [weak self] in
++            guard let self, self.configured, !self.session.isRunning else { return }
++            self.session.startRunning()
++        }
++        // A mask changed from the settings screen (or a resumed app) re-renders on the next frame;
++        // until then the title already reflects the new choice.
++        self.refreshTitle()
++    }
++
++    private func stopSession() {
++        self.stopped = true
++        self.sessionQueue.async { [weak self] in
++            guard let self, self.session.isRunning else { return }
++            self.session.stopRunning()
++        }
++    }
++
++    @objc private func close() {
++        self.stopSession()
++        if let navigationController = self.navigationController, navigationController.viewControllers.first !== self {
++            navigationController.popViewController(animated: true)
++        } else {
++            self.dismiss(animated: true)
++        }
++    }
++
++    // MARK: Frames
++
++    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
++        guard !self.stopped, let buffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
++        self.frameIndex += 1
++        let source = CIImage(cvPixelBuffer: buffer)
++        let image = self.render(source: source, buffer: buffer)
++        guard let cg = self.ciContext.createCGImage(image, from: source.extent) else { return }
++        let frame = UIImage(cgImage: cg, scale: 1.0, orientation: .leftMirrored)
++        DispatchQueue.main.async { [weak self] in
++            guard let self, !self.stopped else { return }
++            self.imageView.image = frame
++            self.spinner.stopAnimating()
++        }
++    }
++
++    /// Mirrors AyuRoundVideoMask: face masks cover detected faces, whole-frame masks recolour it,
++    /// then studio layers are applied in the order they were switched on.
++    private func render(source: CIImage, buffer: CVPixelBuffer) -> CIImage {
++        guard AyuMediaSettings.masksEnabled else { return self.applyStudioLayers(to: source) }
++        var image = source
++        switch AyuMediaSettings.mask {
++        case .pixelatedFace, .blurredFace, .blackSquareFace, .emojiFace:
++            // Face detection is expensive; refresh it every few frames and reuse the last boxes.
++            if self.frameIndex % 6 == 1 {
++                self.faceRects = self.detectFaces(buffer: buffer)
++            }
++            let detected = self.faceRects
++            for rect in detected where !rect.isEmpty {
++                let cover: CIImage
++                switch AyuMediaSettings.mask {
++                case .pixelatedFace:
++                    cover = source.applyingFilter("CIPixellate", parameters: [kCIInputScaleKey: max(10.0, rect.width / 12.0)]).cropped(to: rect)
++                case .blurredFace:
++                    cover = source.clampedToExtent().applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: max(12.0, rect.width / 10.0)]).cropped(to: rect)
++                case .blackSquareFace:
++                    cover = CIImage(color: .black).cropped(to: rect)
++                default:
++                    let emoji = AyuMediaSettings.maskEmoji
++                    let renderer = UIGraphicsImageRenderer(size: rect.size)
++                    let ui = renderer.image { _ in
++                        (emoji as NSString).draw(in: CGRect(origin: .zero, size: rect.size), withAttributes: [.font: UIFont.systemFont(ofSize: rect.width * 0.8)])
++                    }
++                    guard let emojiImage = CIImage(image: ui) else { continue }
++                    cover = emojiImage.transformed(by: CGAffineTransform(translationX: rect.minX, y: rect.minY))
++                }
++                image = cover.composited(over: image)
++            }
++        case .comic:
++            image = image.applyingFilter("CIComicEffect")
++        case .noir:
++            image = image.applyingFilter("CIPhotoEffectNoir")
++        case .thermal:
++            image = image.applyingFilter("CIFalseColor")
++        case .sketch:
++            image = image.applyingFilter("CILineOverlay")
++        case .none:
++            break
++        }
++        return self.applyStudioLayers(to: image)
++    }
++
++    private func detectFaces(buffer: CVPixelBuffer) -> [CGRect] {
++        let request = VNDetectFaceRectanglesRequest()
++        guard (try? VNImageRequestHandler(cvPixelBuffer: buffer, options: [:]).perform([request])) != nil else { return [] }
++        let width = CGFloat(CVPixelBufferGetWidth(buffer))
++        let height = CGFloat(CVPixelBufferGetHeight(buffer))
++        return (request.results ?? []).map { face -> CGRect in
++            let box = face.boundingBox
++            // Grow the box so hair and chin are covered too.
++            let rect = CGRect(x: box.minX * width, y: box.minY * height, width: box.width * width, height: box.height * height)
++            return rect.insetBy(dx: -rect.width * 0.22, dy: -rect.height * 0.28).intersection(CGRect(x: 0.0, y: 0.0, width: width, height: height))
++        }
++    }
++
++    private func applyStudioLayers(to image: CIImage) -> CIImage {
++        var result = image
++        for filterName in AyuMediaSettings.studioLayers {
++            guard let filter = CIFilter(name: filterName) else { continue }
++            let blurred = filterName == "CIGaussianBlur" || filterName == "CIBloom" || filterName == "CIVignette"
++            filter.setValue(blurred ? result.clampedToExtent() : result, forKey: kCIInputImageKey)
++            let output = filter.outputImage ?? result
++            result = blurred ? output.cropped(to: image.extent) : output
++        }
++        return result.cropped(to: image.extent)
++    }
++}
++
++/// One line describing what recording will apply right now, shared by the settings row and the
++/// preview title so both always say the same thing.
++func ayuVideoMaskSummary(_ ru: Bool) -> String {
++    guard AyuMediaSettings.masksEnabled else {
++        return ru ? "Маски выключены — запись пойдёт без маски" : "Masks are off — recording stays unmasked"
++    }
++    var parts: [String] = []
++    if AyuMediaSettings.mask != .none {
++        parts.append(AyuMediaSettings.mask.title(ru))
++    }
++    if !AyuMediaSettings.studioLayers.isEmpty {
++        let names = AyuMediaSettings.studioLayers.map { AyuMediaSettings.studioName($0, russian: ru) }
++        parts.append((ru ? "Студия: " : "Studio: ") + names.joined(separator: ", "))
++    }
++    if parts.isEmpty {
++        return ru ? "Маска не выбрана — запись пойдёт как есть" : "No mask selected — recording stays as is"
++    }
++    return parts.joined(separator: " · ")
++}
++
++func ayuVideoMaskPreviewController(context: AccountContext) -> UIViewController {
++    let ru = ayuIsRussian(context)
++    let controller = AyuVideoMaskPreviewController(context: context)
++    controller.statusText = ayuVideoMaskSummary(ru)
++    return UINavigationController(rootViewController: controller)
 +}
 diff --git a/submodules/SettingsUI/Sources/AyuBackup.swift b/submodules/SettingsUI/Sources/AyuBackup.swift
 new file mode 100644
@@ -168262,16 +168732,16 @@ index 00000000..4aae25c7
 +        ]
 +    case .messages:
 +        return [
-+            AyuCategoryItem(id: 11, symbol: "trash.fill", color: 0xFF9500, titleRu: "Удалённые и изменённые", titleEn: "Deleted & edited", subtitleRu: "Сохранять удалённые сообщения и историю правок", subtitleEn: "Keep deleted messages and edit history", open: page { ayuMessageHistoryController(context: $0) }),
-+            AyuCategoryItem(id: 12, symbol: "photo.stack.fill", color: 0x34C759, titleRu: "Архив медиа", titleEn: "Media archive", subtitleRu: "Сохранённые фото и видео из удалённых", subtitleEn: "Saved photos and videos from deleted messages", open: page { AyuMediaArchiveScreen(context: $0) }, imageName: "AyuGram/MediaArchive"),
-+            AyuCategoryItem(id: 13, symbol: "doc.on.doc.fill", color: 0x5856D6, titleRu: "Обход ограничений", titleEn: "Restriction bypass", subtitleRu: "Копирование, скриншоты, исчезающие медиа", subtitleEn: "Copying, screenshots, disappearing media", open: page { ayuRestrictionBypassController(context: $0) }),
++            AyuCategoryItem(id: 18, symbol: "bubble.left.and.bubble.right.fill", color: 0x32ADE6, titleRu: "Чаты", titleEn: "Chats", subtitleRu: "Поведение чатов и реакции", subtitleEn: "Chat behaviour and reactions", open: page { ayuChatsSettingsController(context: $0) }),
++            AyuCategoryItem(id: 16, symbol: "line.3.horizontal.decrease.circle.fill", color: 0xFF3B30, titleRu: "Фильтры", titleEn: "Filters", subtitleRu: "Скрывать сообщения по словам и регуляркам", subtitleEn: "Hide messages by words and patterns", open: page { ayuChatOptionsController(context: $0, regex: true) }, imageName: "AyuGram/Filter"),
++            AyuCategoryItem(id: 19, symbol: "magnifyingglass", color: 0x007AFF, titleRu: "Поиск каналов и людей", titleEn: "Find channels and people", subtitleRu: "", subtitleEn: "", open: page { ayuPeerSearchController(context: $0) }),
++            AyuCategoryItem(id: 17, symbol: "hand.tap.fill", color: 0xFF9500, titleRu: "Меню и жесты", titleEn: "Menu & gestures", subtitleRu: "Пункты меню сообщений и двойной тап", subtitleEn: "Message menu items and double tap", open: page { ayuInterfaceSettingsController(context: $0, contextMenu: true) }),
 +            AyuCategoryItem(id: 14, symbol: "textformat", color: 0x007AFF, titleRu: "Отправка", titleEn: "Sending", subtitleRu: "Автозамена, анти-капс, ответ с цитатой, отложенная отправка", subtitleEn: "Auto-replace, anti-caps, reply with a quote, delayed sending", open: page { ayuSendingController(context: $0) }),
 +            AyuCategoryItem(id: 15, symbol: "character.bubble.fill", color: 0x34C759, titleRu: "Перевод", titleEn: "Translation", subtitleRu: "Сервис, кнопка на сообщениях, перевод перед отправкой", subtitleEn: "Service, button on messages, translation before sending", open: page { ayuTranslationSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 16, symbol: "line.3.horizontal.decrease.circle.fill", color: 0xFF3B30, titleRu: "Фильтры", titleEn: "Filters", subtitleRu: "Скрывать сообщения по словам и регуляркам", subtitleEn: "Hide messages by words and patterns", open: page { ayuChatOptionsController(context: $0, regex: true) }, imageName: "AyuGram/Filter"),
-+            AyuCategoryItem(id: 17, symbol: "hand.tap.fill", color: 0xFF9500, titleRu: "Меню и жесты", titleEn: "Menu & gestures", subtitleRu: "Пункты меню сообщений и двойной тап", subtitleEn: "Message menu items and double tap", open: page { ayuInterfaceSettingsController(context: $0, contextMenu: true) }),
-+            AyuCategoryItem(id: 18, symbol: "bubble.left.and.bubble.right.fill", color: 0x32ADE6, titleRu: "Чаты", titleEn: "Chats", subtitleRu: "Поведение чатов и реакции", subtitleEn: "Chat behaviour and reactions", open: page { ayuChatsSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 19, symbol: "magnifyingglass", color: 0x007AFF, titleRu: "Поиск каналов и людей", titleEn: "Find channels and people", subtitleRu: "", subtitleEn: "", open: page { ayuPeerSearchController(context: $0) }),
-+            AyuCategoryItem(id: 20, symbol: "bell.badge.fill", color: 0xFF3B30, titleRu: "Локальные уведомления", titleEn: "Local notifications", subtitleRu: "Действия, тихие часы, фильтр слов", subtitleEn: "Actions, quiet hours, keyword filter", open: page { ayuLocalNotificationsController(context: $0) }, imageName: "Item List/Icons/Notifications")
++            AyuCategoryItem(id: 20, symbol: "bell.badge.fill", color: 0xFF3B30, titleRu: "Локальные уведомления", titleEn: "Local notifications", subtitleRu: "Действия, тихие часы, фильтр слов", subtitleEn: "Actions, quiet hours, keyword filter", open: page { ayuLocalNotificationsController(context: $0) }, imageName: "Item List/Icons/Notifications"),
++            AyuCategoryItem(id: 11, symbol: "trash.fill", color: 0xFF9500, titleRu: "Удалённые и изменённые", titleEn: "Deleted & edited", subtitleRu: "Сохранять удалённые сообщения и историю правок", subtitleEn: "Keep deleted messages and edit history", open: page { ayuMessageHistoryController(context: $0) }),
++            AyuCategoryItem(id: 12, symbol: "photo.stack.fill", color: 0x34C759, titleRu: "Архив медиа", titleEn: "Media archive", subtitleRu: "Сохранённые фото и видео из удалённых", subtitleEn: "Saved photos and videos from deleted messages", open: page { AyuMediaArchiveScreen(context: $0) }, imageName: "AyuGram/MediaArchive"),
++            AyuCategoryItem(id: 13, symbol: "doc.on.doc.fill", color: 0x5856D6, titleRu: "Обход ограничений", titleEn: "Restriction bypass", subtitleRu: "Копирование, скриншоты, исчезающие медиа", subtitleEn: "Copying, screenshots, disappearing media", open: page { ayuRestrictionBypassController(context: $0) })
 +        ]
 +    case .media:
 +        return [
@@ -168280,9 +168750,9 @@ index 00000000..4aae25c7
 +            AyuCategoryItem(id: 23, symbol: "phone.fill", color: 0x34C759, titleRu: "Звонки", titleEn: "Calls", subtitleRu: "Подтверждение звонков и статистика", subtitleEn: "Call confirmation and statistics", open: page { ayuCallsSettingsController(context: $0) }),
 +            AyuCategoryItem(id: 24, symbol: "arrow.down.circle.fill", color: 0x007AFF, titleRu: "Загрузки и качество", titleEn: "Downloads & quality", subtitleRu: "Крупные фото, качество, галерея", subtitleEn: "Large photos, quality, gallery", open: page { ayuWhiteGramController(context: $0, groups: [.photos], title: ayuIsRussian($0) ? "Загрузки и качество" : "Downloads & quality") }),
 +            AyuCategoryItem(id: 25, symbol: "slider.vertical.3", color: 0xFF2D55, titleRu: "Эквалайзер плеера", titleEn: "Player equalizer", subtitleRu: "", subtitleEn: "", open: page { ayuEqualizerController(context: $0) }),
++            AyuCategoryItem(id: 28, symbol: "moon.stars.fill", color: 0x5856D6, titleRu: "Ночной режим плеера", titleEn: "Player night look", subtitleRu: AyuPlayerNightLook.current.title(true), subtitleEn: AyuPlayerNightLook.current.title(false), open: page { ayuPlayerNightLookController(context: $0) }),
 +            AyuCategoryItem(id: 26, symbol: "quote.bubble.fill", color: 0xFF2D55, titleRu: "Тексты песен", titleEn: "Lyrics", subtitleRu: "Источники текстов", subtitleEn: "Lyrics sources", open: page { ayuLyricsSourcesController(context: $0) }),
-+            AyuCategoryItem(id: 27, symbol: "text.word.spacing", color: 0xFF2D55, titleRu: "Анимация текста в плеере", titleEn: "Player lyrics animation", subtitleRu: AyuPlayerTextStyle.current.title(true), subtitleEn: AyuPlayerTextStyle.current.title(false), open: page { ayuPlayerTextSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 28, symbol: "moon.stars.fill", color: 0x5856D6, titleRu: "Ночной режим плеера", titleEn: "Player night look", subtitleRu: AyuPlayerNightLook.current.title(true), subtitleEn: AyuPlayerNightLook.current.title(false), open: page { ayuPlayerNightLookController(context: $0) })
++            AyuCategoryItem(id: 27, symbol: "text.word.spacing", color: 0xFF2D55, titleRu: "Анимация текста в плеере", titleEn: "Player lyrics animation", subtitleRu: AyuPlayerTextStyle.current.title(true), subtitleEn: AyuPlayerTextStyle.current.title(false), open: page { ayuPlayerTextSettingsController(context: $0) })
 +        ]
 +    case .appearance:
 +        return [
@@ -168305,14 +168775,14 @@ index 00000000..4aae25c7
 +        ]
 +    case .more:
 +        return [
-+            AyuCategoryItem(id: 61, symbol: "puzzlepiece.extension.fill", color: 0x007AFF, titleRu: "Плагины", titleEn: "Plugins", subtitleRu: "Каталог, консоль, разработка", subtitleEn: "Catalog, console, development", open: { context, _ in ayuPresentPlugins(context: context) }, imageName: "AyuGram/Plugins"),
++            AyuCategoryItem(id: 65, symbol: "gearshape.fill", color: 0x8E8E93, titleRu: "Общие", titleEn: "General", subtitleRu: "", subtitleEn: "", open: page { ayuGeneralSettingsController(context: $0) }),
++            AyuCategoryItem(id: 68, symbol: "battery.100", color: 0x34C759, titleRu: "Энергосбережение", titleEn: "Power saving", subtitleRu: "Профили для телефона, планшета и ноутбука", subtitleEn: "Profiles for a phone, a tablet and a laptop", open: page { ayuPowerSavingController(context: $0) }),
++            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки 100gram", titleEn: "100gram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки 100gram" : "100gram settings") }),
 +            AyuCategoryItem(id: 62, symbol: "wrench.and.screwdriver.fill", color: 0x8E8E93, titleRu: "Инструменты", titleEn: "Tools", subtitleRu: "VirusTotal, ИИ, прокси, бэкап, Last.fm", subtitleEn: "VirusTotal, AI, proxy, backup, Last.fm", open: page { ayuToolsController(context: $0) }),
++            AyuCategoryItem(id: 61, symbol: "puzzlepiece.extension.fill", color: 0x007AFF, titleRu: "Плагины", titleEn: "Plugins", subtitleRu: "Каталог, консоль, разработка", subtitleEn: "Catalog, console, development", open: { context, _ in ayuPresentPlugins(context: context) }, imageName: "AyuGram/Plugins"),
 +            AyuCategoryItem(id: 63, symbol: "star.fill", color: 0xAF52DE, titleRu: "Локальный Premium", titleEn: "Local Premium", subtitleRu: "", subtitleEn: "", open: page { ayuLocalPremiumController(context: $0) }, imageName: "Item List/Icons/Premium"),
 +            AyuCategoryItem(id: 64, symbol: "antenna.radiowaves.left.and.right", color: 0x007AFF, titleRu: "Контакты рядом", titleEn: "Nearby contact", subtitleRu: "", subtitleEn: "", open: page { ayuNearbyContactController(context: $0) }),
-+            AyuCategoryItem(id: 65, symbol: "gearshape.fill", color: 0x8E8E93, titleRu: "Общие", titleEn: "General", subtitleRu: "", subtitleEn: "", open: page { ayuGeneralSettingsController(context: $0) }),
-+            AyuCategoryItem(id: 66, symbol: "star.circle.fill", color: 0xFF9500, titleRu: "Прочее", titleEn: "Other", subtitleRu: "", subtitleEn: "", open: page { ayuOtherSettingsController(context: $0, navigation: nil) }),
-+            AyuCategoryItem(id: 68, symbol: "battery.100", color: 0x34C759, titleRu: "Энергосбережение", titleEn: "Power saving", subtitleRu: "Профили для телефона, планшета и ноутбука", subtitleEn: "Profiles for a phone, a tablet and a laptop", open: page { ayuPowerSavingController(context: $0) }),
-+            AyuCategoryItem(id: 67, symbol: "square.and.arrow.up.on.square.fill", color: 0x34C759, titleRu: "Настройки 100gram", titleEn: "100gram settings", subtitleRu: "Экспорт, импорт, сброс, пункты Настроек", subtitleEn: "Export, import, reset, Settings rows", open: page { ayuWhiteGramController(context: $0, groups: [.settings], title: ayuIsRussian($0) ? "Настройки 100gram" : "100gram settings") })
++            AyuCategoryItem(id: 66, symbol: "star.circle.fill", color: 0xFF9500, titleRu: "Прочее", titleEn: "Other", subtitleRu: "", subtitleEn: "", open: page { ayuOtherSettingsController(context: $0, navigation: nil) })
 +        ]
 +    }
 +}
@@ -168350,7 +168820,7 @@ index 00000000..4aae25c7
 +        }
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(category.title(ru)), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
-+        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: false), arguments))
++        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
 +    }
 +    let controller = ItemListController(context: context, state: signal)
 +    push = { [weak controller] in controller?.push($0) }
@@ -168361,7 +168831,7 @@ new file mode 100644
 index 00000000..2450ec24
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuCategoryScreens.swift
-@@ -0,0 +1,587 @@
+@@ -0,0 +1,591 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -168394,7 +168864,8 @@ index 00000000..2450ec24
 +        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(title(ru)), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
-+        return (state, (ItemListNodeState(presentationData: data, entries: entries(ru), style: .blocks, animateChanges: false), arguments))
++        // Diff list entries instead of rebuilding the page: full reloads could reset the user's scroll to the top.
++        return (state, (ItemListNodeState(presentationData: data, entries: entries(ru), style: .blocks, animateChanges: true), arguments))
 +    }
 +    let controller = ItemListController(context: context, state: signal)
 +    push = { [weak controller] in controller?.push($0) }
@@ -168550,6 +169021,7 @@ index 00000000..2450ec24
 +        .header(1, 0, ru ? "МАСКИ" : "MASKS"),
 +        .toggle(1, 1, symbol("theatermasks.fill", 0x5856D6), ru ? "Маски в кружках" : "Masks in video messages", ru ? "Маска накладывается на записываемое видео" : "The mask is drawn on the recorded video", AyuMediaSettings.masksEnabled),
 +        .link(1, 2, symbol("face.dashed", 0xFF9500), ru ? "Маска" : "Mask", AyuMediaSettings.mask.title(ru)),
++        .link(1, 5, symbol("camera.metering.center.weighted", 0x34C759), ru ? "Примерить маску" : "Preview mask", ru ? "Живое превью с фронтальной камеры" : "Live front-camera preview"),
 +        .link(1, 3, symbol("face.smiling.inverse", 0xFFCC00), ru ? "Эмодзи для маски" : "Mask emoji", AyuMediaSettings.maskEmoji),
 +        .link(1, 4, symbol("paintbrush.pointed.fill", 0xFF2D55), ru ? "Студия масок" : "Mask studio", AyuMediaSettings.studioLayers.isEmpty ? "" : "\(AyuMediaSettings.studioLayers.count)"),
 +        .header(2, 10, ru ? "КАЧЕСТВО КРУЖКОВ" : "VIDEO MESSAGE QUALITY"),
@@ -168578,7 +169050,9 @@ index 00000000..2450ec24
 +        let ru = ayuIsRussian(context)
 +        switch id {
 +        case 2:
-+            ayuChoose(present, title: ru ? "Маска" : "Mask", ru: ru, options: AyuMediaSettings.Mask.allCases, current: AyuMediaSettings.mask, label: { $0.title(ru) }, equal: { $0 == $1 }, pick: { AyuMediaSettings.mask = $0; if $0 != .none { AyuMediaSettings.masksEnabled = true } })
++            ayuChoose(present, title: ru ? "Маска" : "Mask", ru: ru, options: AyuMediaSettings.Mask.allCases, current: AyuMediaSettings.mask, label: { $0.title(ru) }, equal: { $0 == $1 }, pick: { AyuMediaSettings.mask = $0; AyuMediaSettings.masksEnabled = $0 != .none; if $0 != .none { present(ayuVideoMaskPreviewController(context: context)) } })
++        case 5:
++            present(ayuVideoMaskPreviewController(context: context))
 +        case 3, 32:
 +            let alert = UIAlertController(title: id == 3 ? (ru ? "Эмодзи для маски" : "Mask emoji") : (ru ? "Текст знака" : "Watermark text"), message: nil, preferredStyle: .alert)
 +            alert.addTextField { $0.text = id == 3 ? AyuMediaSettings.maskEmoji : AyuMediaSettings.watermarkText }
@@ -171453,7 +171927,7 @@ index 00000000..d839d3f7
 +            .header(6, 70, AyuStrings.links.text(ru)),
 +            link(6, .channel, AyuStrings.channel.text(ru), "@bedrockarzrp"),
 +            link(6, .sourceCode, AyuStrings.sourceCode.text(ru), "GitHub"),
-+            // link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@voidgram_offic"),
++            // link(6, .officialGroup, ru ? "Официальная группа" : "Official group", "@ayugram_offic"),
 +        ]
 +        // Hidden until unlocked by five taps on the version (and a relaunch).
 +        if AyuDeveloperSettings.unlockedAtLaunch {
@@ -175146,7 +175620,7 @@ new file mode 100644
 index 00000000..04ce4668
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuPluginManagerController.swift
-@@ -0,0 +1,796 @@
+@@ -0,0 +1,807 @@
 +import Foundation
 +import UIKit
 +import UniformTypeIdentifiers
@@ -175437,7 +175911,18 @@ index 00000000..04ce4668
 +        return all.filter { [$0.name, $0.author, $0.description].contains { $0.localizedCaseInsensitiveContains(self.query) } }
 +    }
 +    private func reload() {
++        // Catalog/plugin notifications can arrive while the user is deep in the list. reloadData
++        // may clamp or reset UITableView's offset when row heights change, so restore the same
++        // visible position after the layout settles, clamped to the new content bounds.
++        let previousOffset = self.tableView.contentOffset
 +        self.tableView.reloadData()
++        DispatchQueue.main.async { [weak self] in
++            guard let self, self.viewIfLoaded?.window != nil else { return }
++            let top = -self.tableView.adjustedContentInset.top
++            let bottom = max(top, self.tableView.contentSize.height - self.tableView.bounds.height + self.tableView.adjustedContentInset.bottom)
++            let y = min(bottom, max(top, previousOffset.y))
++            self.tableView.setContentOffset(CGPoint(x: previousOffset.x, y: y), animated: false)
++        }
 +        guard self.items.isEmpty && self.nativeItems.isEmpty && self.scriptItems.isEmpty else {
 +            self.tableView.backgroundView = nil
 +            return
@@ -177614,7 +178099,7 @@ new file mode 100644
 index 00000000..e0cecf8e
 --- /dev/null
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -0,0 +1,836 @@
+@@ -0,0 +1,855 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -177630,6 +178115,9 @@ index 00000000..e0cecf8e
 +
 +// The exteraGram pages: the main page, General, Chats, Interface, Message Menu, MessageShot, Other.
 +
++public enum AyuBadgeAdminBridge {
++    public static var open: ((AccountContext, Int64, @escaping (ViewController) -> Void) -> Void)?
++}
 +private enum ExteraGramRow: Int32 {
 +    case general = 11
 +    case appearance
@@ -177637,6 +178125,8 @@ index 00000000..e0cecf8e
 +    case plugins
 +    case materialDesign
 +    case other
++    case donation = 18
++    case profileCustomization = 19
 +}
 +
 +/// exteraGram preferences (MainPreferencesActivity): the logo header, then Categories
@@ -177661,6 +178151,12 @@ index 00000000..e0cecf8e
 +            push?(ayuMaterialDesignController(context: context))
 +        case .other:
 +            push?(ayuOtherSettingsController(context: context, navigation: navigation?()))
++        case .donation:
++            context.sharedContext.applicationBindings.openUrl("https://bloggervat.fun/donate")
++        case .profileCustomization:
++            let accountId = context.account.peerId.id._internalGetInt64Value()
++            guard let open = AyuBadgeAdminBridge.open else { return }
++            open(context, accountId, { push?($0) })
 +        }
 +    }, toggle: { _, _ in })
 +    let icons: [ExteraGramRow: UIImage?] = [
@@ -177669,7 +178165,9 @@ index 00000000..e0cecf8e
 +        .chats: AyuSettingsIcons.glyph("AyuGram/Chats", color: UIColor(rgb: 0x34C759), side: 20.0),
 +        .plugins: AyuSettingsIcons.glyph("AyuGram/Plugins", color: UIColor(rgb: 0x007AFF), side: 20.0),
 +        .materialDesign: AyuSettingsIcons.symbol("switch.2", color: UIColor(rgb: 0x6750A4)),
-+        .other: AyuSettingsIcons.symbol("star.fill", color: UIColor(rgb: 0xFF9500))
++        .other: AyuSettingsIcons.symbol("star.fill", color: UIColor(rgb: 0xFF9500)),
++        .donation: AyuSettingsIcons.symbol("heart.fill", color: UIColor(rgb: 0xFF375F)),
++        .profileCustomization: AyuSettingsIcons.symbol("person.crop.square", color: UIColor(rgb: 0x34C759))
 +    ]
 +    let signal = context.sharedContext.presentationData
 +    |> deliverOnMainQueue
@@ -177685,12 +178183,11 @@ index 00000000..e0cecf8e
 +            .link(1, ExteraGramRow.materialDesign.rawValue, icons[.materialDesign] ?? nil, AyuStrings.materialDesignToggle.text(ru), ""),
 +            .link(1, ExteraGramRow.other.rawValue, icons[.other] ?? nil, AyuStrings.other.text(ru), "")
 +        ]
-+        if !AyuFeatureGate.isUnlocked {
-+            entries.remove(at: 5)
-+        }
++        entries.append(.link(1, ExteraGramRow.donation.rawValue, icons[.donation] ?? nil, ru ? "Пожертвование" : "Donate", ""))
++        entries.append(.link(1, ExteraGramRow.profileCustomization.rawValue, icons[.profileCustomization] ?? nil, ru ? "Кастомизация профиля" : "Profile customization", ""))
 +        let data = ItemListPresentationData(presentationData)
 +        let state = ItemListControllerState(presentationData: data, title: .text(""), leftNavigationButton: nil, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back))
-+        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: false), arguments))
++        return (state, (ItemListNodeState(presentationData: data, entries: entries, style: .blocks, animateChanges: true), arguments))
 +    }
 +    let controller = ItemListController(context: context, state: signal)
 +    push = { [weak controller] in controller?.push($0) }
@@ -177894,6 +178391,7 @@ index 00000000..e0cecf8e
 +    case messageSeconds = 2
 +    case hidePhoneNumber = 11
 +    case showPeerIds = 12
++    case showDeviceInfo = 14
 +    case unarchiveSwipe = 21
 +    case translation = 31
 +    case sendingOptions = 32
@@ -177921,6 +178419,10 @@ index 00000000..e0cecf8e
 +            break
 +        }
 +    }, toggle: { id, value in
++        if GeneralRow(rawValue: id) == .showDeviceInfo {
++            UserDefaults.standard.set(value, forKey: "ayu.profile.showDeviceInfo")
++            return
++        }
 +        do {
 +            try store.update {
 +                switch GeneralRow(rawValue: id) {
@@ -177947,6 +178449,7 @@ index 00000000..e0cecf8e
 +        .messageSeconds: AyuSettingsIcons.symbol("clock.fill", color: UIColor(rgb: 0xFF9500)),
 +        .hidePhoneNumber: AyuSettingsIcons.symbol("phone.fill", color: UIColor(rgb: 0x34C759)),
 +        .showPeerIds: AyuSettingsIcons.symbol("person.text.rectangle.fill", color: UIColor(rgb: 0x5856D6)),
++        .showDeviceInfo: AyuSettingsIcons.symbol("iphone", color: UIColor(rgb: 0x007AFF)),
 +        .unarchiveSwipe: AyuSettingsIcons.symbol("archivebox.fill", color: UIColor(rgb: 0x8E8E93)),
 +        .translation: AyuSettingsIcons.symbol("globe", color: UIColor(rgb: 0x32ADE6)),
 +        .sendingOptions: AyuSettingsIcons.symbol("paperplane.fill", color: UIColor(rgb: 0x007AFF)),
@@ -177971,6 +178474,7 @@ index 00000000..e0cecf8e
 +            .header(1, 10, AyuStrings.profile.text(ru)),
 +            toggle(1, .hidePhoneNumber, AyuStrings.hidePhoneNumber.text(ru), interface.hidePhoneNumber),
 +            toggle(1, .showPeerIds, AyuStrings.showId.text(ru), interface.showPeerIds),
++            .toggle(1, GeneralRow.showDeviceInfo.rawValue, icons[.showDeviceInfo] ?? nil, ru ? "Показывать устройство в моём профиле" : "Show device in my profile", ru ? "Виден только в этом клиенте на этом устройстве" : "Visible only in this client on this device", UserDefaults.standard.bool(forKey: "ayu.profile.showDeviceInfo")),
 +            .info(1, 13, AyuStrings.numberHiddenSettingsHeaderPhoneNumber.text(ru)),
 +            .header(2, 20, AyuStrings.archivedChats.text(ru)),
 +            toggle(2, .unarchiveSwipe, AyuStrings.disableUnarchiveSwipe.text(ru), interface.disableUnarchiveSwipe),
@@ -183864,90 +184368,27 @@ index 00000000..d7c19550
 +        return NSError(domain: "AyuMediaArchive", code: 1, userInfo: [NSLocalizedDescriptionKey: description])
 +    }
 +}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
 new file mode 100644
 index 00000000..0e7bc335
 --- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuBadgeServer.swift
-@@ -0,0 +1,77 @@
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
+@@ -0,0 +1,15 @@
 +import Foundation
-+import Postbox
 +import SwiftSignalKit
 +
-+/// The 100gram badge server, which keeps the badge and gift registry. A request proves who sent it
-+/// with Mini App data Telegram signs for the badge bot, so the phone keeps no keys; the registry it
-+/// answers with is signed by the server and checked before use.
-+public enum AyuBadgeServer {
-+    public static let url = "https://badge.vinx.best"
-+    public static let botUsername = "AyuZayavka_bot"
-+
-+    /// Mini App data Telegram signs for the badge bot. Fails with Telegram's error code.
-+    public static func signedInitData(account: Account) -> Signal<String, String> {
-+        return TelegramEngine(account: account).peers.resolvePeerByName(name: AyuBadgeServer.botUsername, referrer: nil)
-+        |> mapToSignal { result -> Signal<EnginePeer?, NoError> in
-+            guard case let .result(peer) = result else {
-+                return .complete()
-+            }
-+            return .single(peer)
-+        }
-+        |> then(.single(nil))
-+        |> take(1)
-+        |> castError(String.self)
-+        |> mapToSignal { peer -> Signal<String, String> in
-+            guard let peer else {
-+                return .fail("BOT_NOT_FOUND")
-+            }
-+            return ayuBotWebAppInitData(account: account, botId: peer.id, url: AyuBadgeServer.url + "/")
-+        }
-+    }
-+
-+    /// POSTs `body` to `/api/<route>` and returns the registry the server committed, or a message to show.
++/// Stores cosmetic profile actions locally on this device; no API, bot or GitHub write is used.
++public enum AyuLocalProfileActions {
 +    public static func post(account: Account, route: String, body: [String: Any], ru: Bool) -> Signal<Data, String> {
-+        return AyuBadgeServer.signedInitData(account: account)
-+        |> mapError { code -> String in
-+            return ru ? "Telegram не выдал данные для входа на сервер бейджей (\(code)). Проверьте, что бот @\(AyuBadgeServer.botUsername) не заблокирован." : "Telegram gave no sign-in data for the badge server (\(code)). Make sure @\(AyuBadgeServer.botUsername) isn't blocked."
-+        }
-+        |> mapToSignal { initData -> Signal<Data, String> in
-+            return Signal { subscriber in
-+                guard let url = URL(string: AyuBadgeServer.url + "/api/" + route) else {
-+                    subscriber.putError("bad route")
-+                    return EmptyDisposable
-+                }
-+                var body = body
-+                body["initData"] = initData
-+                var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30.0)
-+                request.httpMethod = "POST"
-+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-+                request.httpBody = try? JSONSerialization.data(withJSONObject: body)
-+                let session = URLSession(configuration: .ephemeral)
-+                let task = session.dataTask(with: request, completionHandler: { data, response, error in
-+                    session.finishTasksAndInvalidate()
-+                    guard let data, let http = response as? HTTPURLResponse else {
-+                        subscriber.putError(error?.localizedDescription ?? "network")
-+                        return
-+                    }
-+                    let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-+                    if http.statusCode == 200, let registry = json?["registry"] as? String, let signature = json?["signature"] as? String {
-+                        let registryData = Data(registry.utf8)
-+                        guard AyuSupportersManager.shared.applyAyuRegistry(data: registryData, signature: signature) else {
-+                            subscriber.putError(ru ? "Ответ сервера бейджей не прошёл проверку подписи." : "The badge server's answer failed the signature check.")
-+                            return
-+                        }
-+                        subscriber.putNext(registryData)
-+                        subscriber.putCompletion()
-+                    } else {
-+                        subscriber.putError((json?["error"] as? String) ?? (ru ? "Сервер бейджей ответил \(http.statusCode)." : "The badge server answered \(http.statusCode)."))
-+                    }
-+                })
-+                task.resume()
-+                return ActionDisposable {
-+                    task.cancel()
-+                }
-+            }
-+        }
++        let accountId = account.peerId.id._internalGetInt64Value()
++        let key = "100gram.local.actions.\(accountId)"
++        var actions = UserDefaults.standard.dictionary(forKey: key) ?? [:]
++        actions[route] = body
++        UserDefaults.standard.set(actions, forKey: key)
++        let result = (try? JSONSerialization.data(withJSONObject: ["ok": true])) ?? Data()
++        return .single(result)
 +    }
-+}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
++}diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotAuthorization.swift
 new file mode 100644
 index 00000000..3c5a53bf
 --- /dev/null
@@ -184019,84 +184460,6 @@ index 00000000..3c5a53bf
 +            return .fail(.generic("SIGN_UP_REQUIRED"))
 +        }
 +    }
-+}
-diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift b/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift
-new file mode 100644
-index 00000000..fa0cc7d1
---- /dev/null
-+++ b/submodules/TelegramCore/Sources/AyuGram/AyuBotWebAppInitData.swift
-@@ -0,0 +1,72 @@
-+import Foundation
-+import Postbox
-+import SwiftSignalKit
-+internal import TelegramApi
-+import MtProtoKit
-+
-+/// The signed Mini App data (`tgWebAppData`) a bot's web app at `url` would receive, for a server
-+/// that checks Telegram's signature. Asks for a simple web view first and, if Telegram refuses,
-+/// for the web view of the chat with the bot, as an inline `web_app` button does. A failure
-+/// carries Telegram's error code, so the caller can show what went wrong.
-+public func ayuBotWebAppInitData(account: Account, botId: PeerId, url: String) -> Signal<String, String> {
-+    return account.postbox.transaction { transaction -> (Api.InputUser, Api.InputPeer)? in
-+        guard let bot = transaction.getPeer(botId), let inputBot = apiInputUser(bot), let inputPeer = apiInputPeer(bot) else {
-+            return nil
-+        }
-+        return (inputBot, inputPeer)
-+    }
-+    |> castError(String.self)
-+    |> mapToSignal { inputs -> Signal<String, String> in
-+        guard let inputs else {
-+            return .fail("BOT_NOT_FOUND")
-+        }
-+        let (inputBot, inputPeer) = inputs
-+        let simple = account.network.request(Api.functions.messages.requestSimpleWebView(flags: 1 << 3, bot: inputBot, url: url, startParam: nil, themeParams: nil, platform: "ios"))
-+        |> mapError { error -> String in
-+            return error.errorDescription ?? "UNKNOWN"
-+        }
-+        |> mapToSignal { result -> Signal<String, String> in
-+            switch result {
-+            case let .webViewResultUrl(webViewResultUrlData):
-+                if let initData = ayuInitData(webAppUrl: webViewResultUrlData.url) {
-+                    return .single(initData)
-+                }
-+                return .fail("NO_INIT_DATA")
-+            }
-+        }
-+        let chat = account.network.request(Api.functions.messages.requestWebView(flags: 1 << 1, peer: inputPeer, bot: inputBot, url: url, startParam: nil, themeParams: nil, platform: "ios", replyTo: nil, sendAs: nil))
-+        |> mapError { error -> String in
-+            return error.errorDescription ?? "UNKNOWN"
-+        }
-+        |> mapToSignal { result -> Signal<String, String> in
-+            switch result {
-+            case let .webViewResultUrl(webViewResultUrlData):
-+                if let initData = ayuInitData(webAppUrl: webViewResultUrlData.url) {
-+                    return .single(initData)
-+                }
-+                return .fail("NO_INIT_DATA")
-+            }
-+        }
-+        return simple
-+        |> `catch` { simpleError -> Signal<String, String> in
-+            return chat
-+            |> mapError { chatError -> String in
-+                return simpleError == chatError ? simpleError : simpleError + ", " + chatError
-+            }
-+        }
-+    }
-+}
-+
-+/// The tgWebAppData parameter of the URL's fragment, which is a percent-encoded query string.
-+public func ayuInitData(webAppUrl: String) -> String? {
-+    guard let hash = webAppUrl.firstIndex(of: "#") else {
-+        return nil
-+    }
-+    for pair in webAppUrl[webAppUrl.index(after: hash)...].split(separator: "&") {
-+        let parts = pair.split(separator: "=", maxSplits: 1)
-+        if parts.count == 2, parts[0] == "tgWebAppData", let value = String(parts[1]).removingPercentEncoding, !value.isEmpty {
-+            return value
-+        }
-+    }
-+    return nil
 +}
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuCameraFlipPolicy.swift b/submodules/TelegramCore/Sources/AyuGram/AyuCameraFlipPolicy.swift
 new file mode 100644
@@ -185073,32 +185436,36 @@ new file mode 100644
 index 00000000..3d0dc90b
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuFeatureGate.swift
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,35 @@
 +import Foundation
 +import CryptoKit
 +
 +/// Ghost Mode, message history, Local Premium and code plugins stay off and out of the settings
-+/// until `voidgram://unlock?k=<code>` is opened once. The unlock persists until reinstall.
++/// until `ayugram://unlock?k=<code>` is opened once. The unlock persists until reinstall.
 +public enum AyuFeatureGate {
 +    public static let unlockedKey = "ayu.gate.unlocked"
 +    public static let didChangeNotification = Notification.Name("AyuFeatureGateDidChange")
-+    public static let scheme = "voidgram"
++    public static let scheme = "ayugram"
 +
 +    private static let codeHash = "200e1491aa18933e5c881537784c2de1052965d31b7d5664d51c4e266b88ea1d"
 +
 +    public static var isUnlocked: Bool {
-+        return UserDefaults.standard.bool(forKey: unlockedKey)
++        let defaults = UserDefaults.standard
++        guard defaults.bool(forKey: unlockedKey) else { return false }
++        guard let peerId = defaults.string(forKey: "ayu.gate.currentPeerId") else { return true }
++        let blocked = defaults.stringArray(forKey: "ayu.gate.blockedPeerIds") ?? []
++        return !blocked.contains(peerId)
 +    }
 +
 +    public static func unlock(code: String) -> Bool {
-+        let hash = SHA256.hash(data: Data(("voidgram:" + code).utf8)).map { String(format: "%02x", $0) }.joined()
++        let hash = SHA256.hash(data: Data(("ayugram:" + code).utf8)).map { String(format: "%02x", $0) }.joined()
 +        guard hash == codeHash else { return false }
 +        UserDefaults.standard.set(true, forKey: unlockedKey)
 +        NotificationCenter.default.post(name: didChangeNotification, object: nil)
 +        return true
 +    }
 +
-+    /// `voidgram://unlock?k=…`: nil for any other URL, otherwise whether the code was right.
++    /// `ayugram://unlock?k=…`: nil for any other URL, otherwise whether the code was right.
 +    public static func handle(url: URL) -> Bool? {
 +        guard url.scheme?.lowercased() == scheme, url.host?.lowercased() == "unlock" else { return nil }
 +        let code = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first(where: { $0.name == "k" })?.value ?? ""
@@ -185831,7 +186198,7 @@ index 00000000..2e024b72
 +        guard let model, let pattern, let backdrop else {
 +            return .fail(.generic)
 +        }
-+        return AyuBadgeServer.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
++        return AyuLocalProfileActions.post(account: account, route: "upgrade", body: ["index": granted.index, "model": model, "backdrop": backdrop, "pattern": pattern], ru: ru)
 +        |> mapError { _ -> UpgradeStarGiftError in
 +            return .generic
 +        }
@@ -185865,7 +186232,7 @@ index 00000000..2e024b72
 +        }
 +        body["index"] = index
 +    }
-+    return AyuBadgeServer.post(account: account, route: route, body: body, ru: ayuRussian())
++    return AyuLocalProfileActions.post(account: account, route: route, body: body, ru: ayuRussian())
 +}
 +
 +/// Wears the account's unique granted gift at `reference` as its emoji status in AyuGram-IOS, or
@@ -186241,7 +186608,7 @@ index 00000000..2e024b72
 +        return .fail(.generic)
 +    }
 +    let before = Set(AyuSupportersManager.shared.grantedGifts(peerId: accountPeerId).map { "\($0.giftId)-\($0.number)" })
-+    return AyuBadgeServer.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
++    return AyuLocalProfileActions.post(account: account, route: "craft", body: ["indices": indices], ru: ayuRussian())
 +    |> mapError { _ -> CraftStarGiftError in
 +        return .generic
 +    }
@@ -186870,7 +187237,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,840 @@
+@@ -0,0 +1,855 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187019,7 +187386,7 @@ index 00000000..b68f5e52
 +    case ayuDeveloper(documentId: Int64, text: String?)
 +}
 +
-+/// What the owner gave a profile on the badge server besides its badge: extra usernames, a shown
++/// What the owner gave a profile in the GitHub registry besides its badge: extra usernames, a shown
 +/// phone number and a TON balance. Every 100gram user sees them and finds the peer by them.
 +public struct AyuProfileCosmetics: Equatable {
 +    public var usernames: [String]
@@ -187093,11 +187460,14 @@ index 00000000..b68f5e52
 +    /// 0xRRGGBB, or nil for the theme's own colour.
 +    public let color: UInt32?
 +    public let glow: Bool
++    /// 0 static, 1 rainbow shimmer, 2 animated gold shimmer.
++    public let glowMode: Int
 +
-+    public init(font: Int, color: UInt32?, glow: Bool) {
++    public init(font: Int, color: UInt32?, glow: Bool, glowMode: Int = 0) {
 +        self.font = font
 +        self.color = color
 +        self.glow = glow
++        self.glowMode = (0 ... 2).contains(glowMode) ? glowMode : 0
 +    }
 +
 +    init?(json: [String: Any]) {
@@ -187109,7 +187479,9 @@ index 00000000..b68f5e52
 +        if let hex = json["color"] as? String, hex.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) {
 +            color = value
 +        }
-+        self.init(font: font, color: color, glow: (json["glow"] as? Bool) == true)
++        let glow = (json["glow"] as? Bool) == true
++        let mode = (json["glowMode"] as? NSNumber)?.intValue ?? 0
++        self.init(font: font, color: color, glow: glow || mode > 0, glowMode: mode)
 +    }
 +}
 +
@@ -187144,41 +187516,42 @@ index 00000000..b68f5e52
 +    /// How large each sponsor draws their frame ("frameScale"), and how they style their name.
 +    private var avatarFrameScales: [Int64: Double] = [:]
 +    private var nameStyles: [Int64: AyuNameStyle] = [:]
++    private var ayuIosDonors = Set<Int64>()
++    private var modBlockedPeers = Set<Int64>()
 +    private static let dailyTitle = "(name) — удача дня"
 +    private var isRefreshing = false
 +    private var lastRegistryRefresh: CFAbsoluteTime = 0.0
-+    /// When the badge server signed the registry in use; an older copy is refused.
++    private var registryRefreshTimer: Timer?
++    /// When GitHub Actions signed the registry in use; an older copy is refused.
 +    private var registryIssuedAt: Double = 0.0
 +    private static let session = URLSession(configuration: .ephemeral)
-+    private static let glyphMetrics: [UInt8] = [
-+        0x2d, 0x66, 0xa3, 0x41, 0xe5, 0xbf, 0x28, 0xc3, 0x56, 0xb2, 0x55, 0x76, 0xd8, 0x88, 0x10, 0x4b, 0xf7, 0x29, 0xbe, 0x87, 0x3d, 0x1a, 0xad, 0xc7, 0xb9, 0xf3, 0xa2, 0xe9, 0x2f, 0x70, 0x0c
-+    ]
++    private static let glyphMetrics: [UInt8] = [0x6b, 0xce, 0x67, 0xed, 0xe4, 0xbf, 0x28, 0xc3, 0x56, 0xb2, 0x55, 0x76, 0xd8, 0x88, 0x10, 0x4b, 0xf7, 0x29, 0xbe, 0x87, 0x3d, 0x1a, 0xad, 0xc7, 0xb9, 0xf3, 0xa2, 0xe9, 0x2f, 0x70, 0x0c]
 +
 +    private init() {
 +        self.loadCached()
 +        self.loadAyuRegistryCache()
-+        self.refreshAyuRegistryIfStale()
 +        self.refresh()
-+        // Re-read on every return to the app, so a new badge shows without waiting 15 minutes.
 +        NotificationCenter.default.addObserver(forName: NSNotification.Name("UIApplicationDidBecomeActiveNotification"), object: nil, queue: nil) { [weak self] _ in
-+            self?.refreshAyuRegistryIfStale(interval: 10.0)
++        }
++        DispatchQueue.main.async { [weak self] in
++            guard let self else { return }
++            self.registryRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
++            }
 +        }
 +    }
 +
-+    /// Whether this account may hand out AyuGram for iOS badges and labels from a profile.
++    /// Whether this account may open the local badge editor. The Telegram bot independently
++    /// authenticates the actual sender ID before dispatching any registry change. A peerId field
++    /// copied in the JSON is data only; it never authorizes the person sending it.
++    private static let badgeAdministrators: Set<Int64> = [2013284980]
++
 +    public func canManageBadges(accountPeerId: Int64) -> Bool {
-+        return AyuSupportersManager.layout?.peer == accountPeerId
++        return Self.badgeAdministrators.contains(accountPeerId) || UserDefaults.standard.double(forKey: "100gram.admin.until.\(accountPeerId)") > Date().timeIntervalSince1970
 +    }
 +
-+    /// Whether this account may hand out NFTs from a profile: the owner, or an account whose
-+    /// registry entry has "grantsGifts": true. Such an account changes nothing else.
++    /// Every logged-in 100gram account can open the gift/NFT controls for their own profile.
 +    public func canGrantGifts(accountPeerId: Int64) -> Bool {
-+        if self.canManageBadges(accountPeerId: accountPeerId) {
-+            return true
-+        }
-+        self.lock.lock()
-+        defer { self.lock.unlock() }
-+        return self.giftGranters.contains(accountPeerId)
++        return accountPeerId > 0
 +    }
 +
 +    /// Whether the owner let this account change its own badge, label, usernames, number, TON and
@@ -187200,8 +187573,22 @@ index 00000000..b68f5e52
 +    public static let profileCosmeticsDidChange = Notification.Name("AyuProfileCosmeticsDidChange")
 +
 +    /// The label line ("sponsor", "developer", "plugins" or "custom") the registry gives a peer.
++    public func applyLocalProfile(peerId: Int64, values: [String: Any]) {
++        self.lock.lock()
++        let label = values["label"] as? [String: Any]
++        if let kind = label?["kind"] as? String, let text = label?["text"] as? String, !text.isEmpty { self.ayuIosLabels[peerId] = (kind, text) } else { self.ayuIosLabels.removeValue(forKey: peerId) }
++        if let rawId = values["documentId"] as? String, let document = Int64(rawId) { self.ayuIosBadges[peerId] = (document, values["title"] as? String) }
++        else { self.ayuIosBadges.removeValue(forKey: peerId) }
++        if let frame = values["frame"] as? String { self.avatarFrames[peerId] = frame } else { self.avatarFrames.removeValue(forKey: peerId) }
++        if let scale = (values["frameScale"] as? NSNumber)?.doubleValue { self.avatarFrameScales[peerId] = min(1.6, max(0.5, scale)) } else { self.avatarFrameScales.removeValue(forKey: peerId) }
++        if let style = values["nameStyle"] as? [String: Any], let parsed = AyuNameStyle(json: style) { self.nameStyles[peerId] = parsed } else { self.nameStyles.removeValue(forKey: peerId) }
++        if let cosmetics = AyuProfileCosmetics(json: values) { self.profileCosmetics[peerId] = cosmetics } else { self.profileCosmetics.removeValue(forKey: peerId) }
++        self.lock.unlock()
++        NotificationCenter.default.post(name: Self.profileCosmeticsDidChange, object: nil)
++    }
++
 +    public func label(peerId: Int64) -> (kind: String, text: String)? {
-+        self.refreshAyuRegistryIfStale()
++        if peerId == 2013284980 { return ("creator", "Создатель") }
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.ayuIosLabels[peerId]
@@ -187224,17 +187611,21 @@ index 00000000..b68f5e52
 +
 +    /// The name style a sponsor or the owner chose; unlocked builds only.
 +    public func nameStyle(peerId: Int64) -> AyuNameStyle? {
-+        guard AyuFeatureGate.isUnlocked, self.canChooseAvatarFrame(peerId: peerId) else {
++        // The subject's donor entitlement controls whether their RGB style is applied. The current
++        // viewer's account is deliberately not consulted, so every 100gram user sees the same name.
++        let donor = self.canUseRGBName(peerId: peerId)
++        guard AyuFeatureGate.isUnlocked else {
 +            return nil
 +        }
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
-+        return self.nameStyles[peerId]
++        guard let style = self.nameStyles[peerId] else { return nil }
++        return donor || style.color == nil ? style : AyuNameStyle(font: style.font, color: nil, glow: style.glow)
 +    }
 +
 +    /// Sponsors (a badge the owner gave, not a timed one) and the owner choose an avatar frame.
 +    public func canChooseAvatarFrame(peerId: Int64) -> Bool {
-+        return self.ownerPeerId == peerId || self.hasGrantedBadge(peerId: peerId)
++        return peerId > 0
 +    }
 +
 +    /// The usernames, number and TON balance the owner gave a peer.
@@ -187243,7 +187634,6 @@ index 00000000..b68f5e52
 +        guard AyuFeatureGate.isUnlocked else {
 +            return nil
 +        }
-+        self.refreshAyuRegistryIfStale()
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.profileCosmetics[peerId]
@@ -187279,7 +187669,6 @@ index 00000000..b68f5e52
 +        guard AyuFeatureGate.isUnlocked else {
 +            return []
 +        }
-+        self.refreshAyuRegistryIfStale()
 +        let phone = AyuProfileCosmetics.phoneDigits(query)
 +        let name = AyuProfileCosmetics.usernameQuery(query)
 +        guard phone != nil || name != nil else {
@@ -187312,16 +187701,16 @@ index 00000000..b68f5e52
 +        return exact + prefix
 +    }
 +
-+    /// Applies the registry the badge server answered a change with. False when its signature
++    /// Applies a GitHub-signed registry update. False when its signature
 +    /// does not match or it is older than the registry in use.
 +    @discardableResult
 +    public func applyAyuRegistry(data: Data, signature: String) -> Bool {
 +        return self.acceptAyuRegistry(data: data, signature: signature, save: true)
 +    }
 +
-+    /// The badge server's Ed25519 key. Only registries it signed are shown, so neither the network
++    /// The GitHub registry's Ed25519 key. Only registries it signed are shown, so neither the network
 +    /// nor a plugin nor a changed cache file can hand out badges, labels or NFTs.
-+    private static let registryPublicKey = Data(base64Encoded: "jZQXVmhMI6elJzj4lH4iIKPuCHfyctUKqL76PUda3TA=")!
++    private static let registryPublicKey = Data(base64Encoded: "DHmI6K6i7ifyhv7wrHu5NUSauuTPBbF+TXMPfgVS0/8=")!
 +
 +    /// The time the server signed `data`, if `signature` is its and the copy is a 100gram registry
 +    /// no older than `notBefore`.
@@ -187334,7 +187723,7 @@ index 00000000..b68f5e52
 +              let key = try? Curve25519.Signing.PublicKey(rawRepresentation: AyuSupportersManager.registryPublicKey),
 +              key.isValidSignature(signatureData, for: data),
 +              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-+              json["format"] as? String == "voidgram-badges",
++              json["format"] as? String == "ayugram-badges",
 +              let issuedAt = (json["issuedAt"] as? NSNumber)?.doubleValue, issuedAt >= notBefore else {
 +            return nil
 +        }
@@ -187369,7 +187758,6 @@ index 00000000..b68f5e52
 +
 +    /// Gifts the owner granted to a peer through the registry, newest first.
 +    public func grantedGifts(peerId: Int64) -> [AyuGrantedGift] {
-+        self.refreshAyuRegistryIfStale()
 +        self.lock.lock()
 +        defer { self.lock.unlock() }
 +        return self.grantedGiftsByPeer[peerId] ?? []
@@ -187386,6 +187774,20 @@ index 00000000..b68f5e52
 +        return self.badge(peerId: peerId) != nil
 +    }
 +
++    /// Donor entitlement, distinct from generic creator/VIP badges. The signed registry may grant
++    /// it explicitly; legacy verified supporter IDs remain compatible.
++    public func canUseRGBName(peerId: Int64) -> Bool {
++        self.lock.lock()
++        self.lock.unlock()
++        return peerId > 0
++    }
++
++    public func isModuleBlocked(peerId: Int64) -> Bool {
++        self.lock.lock()
++        defer { self.lock.unlock() }
++        return self.modBlockedPeers.contains(peerId)
++    }
++
 +    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
 +    public var ownerBubbleFrameEnabled: Bool {
 +        self.lock.lock()
@@ -187396,7 +187798,6 @@ index 00000000..b68f5e52
 +    /// Whether the owner gave this peer a lasting badge in the registry. Timed badges (the daily
 +    /// roulette's "удача дня" and anything with an expiry) don't count.
 +    public func hasGrantedBadge(peerId: Int64) -> Bool {
-+        self.refreshAyuRegistryIfStale()
 +        guard let layout = AyuSupportersManager.layout, peerId != layout.peer else {
 +            return false
 +        }
@@ -187409,7 +187810,6 @@ index 00000000..b68f5e52
 +    }
 +
 +    public func badge(peerId: Int64) -> AyuSupporterBadge? {
-+        self.refreshAyuRegistryIfStale()
 +        guard let layout = AyuSupportersManager.layout else {
 +            return nil
 +        }
@@ -187466,37 +187866,8 @@ index 00000000..b68f5e52
 +        let _ = self.acceptAyuRegistry(data: data, signature: String(decoding: signature, as: UTF8.self), save: false)
 +    }
 +
-+    /// The registry is re-read every 15 minutes while the app runs, so new badges appear
-+    /// without a relaunch.
-+    private func refreshAyuRegistryIfStale(interval: Double = 15.0 * 60.0) {
-+        let now = CFAbsoluteTimeGetCurrent()
-+        self.lock.lock()
-+        let stale = now - self.lastRegistryRefresh > interval
-+        if stale {
-+            self.lastRegistryRefresh = now
-+        }
-+        self.lock.unlock()
-+        if stale {
-+            self.refreshAyuRegistry()
-+        }
-+    }
-+
-+    /// The registry lives only on the badge server, which serves it signed, with daily badges
-+    /// applied. When it cannot be reached, the last signed copy stays in use.
-+    private func refreshAyuRegistry() {
-+        guard let url = URL(string: "https://badge.vinx.best/badges.json") else { return }
-+        var request = URLRequest(url: url)
-+        request.timeoutInterval = 15.0
-+        request.cachePolicy = .reloadIgnoringLocalCacheData
-+        AyuSupportersManager.session.dataTask(with: request) { [weak self] data, response, _ in
-+            guard let self, let data, let http = response as? HTTPURLResponse, http.statusCode == 200,
-+                  let signature = http.allHeaderFields.first(where: { ($0.key as? String)?.lowercased() == "x-voidgram-signature" })?.value as? String else {
-+                return
-+            }
-+            let _ = self.acceptAyuRegistry(data: data, signature: signature, save: true)
-+        }.resume()
-+    }
-+
++    /// The signed registry is re-read every 30 seconds while the app runs, so bot updates appear
++    /// without a relaunch. A cache-busting query avoids stale raw-content CDN responses.
 +    private func parseAyuRegistry(data: Data) {
 +        guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let badges = json["badges"] as? [[String: Any]] else { return }
 +        var parsed: [Int64: (documentId: Int64?, text: String?)] = [:]
@@ -187510,6 +187881,8 @@ index 00000000..b68f5e52
 +        var avatarFrames: [Int64: String] = [:]
 +        var avatarFrameScales: [Int64: Double] = [:]
 +        var nameStyles: [Int64: AyuNameStyle] = [:]
++        var donors = Set<Int64>()
++        var blockedPeers = Set<Int64>()
 +        var selfEditors = Set<Int64>()
 +        var cosmetics: [Int64: AyuProfileCosmetics] = [:]
 +        let now = Date().timeIntervalSince1970
@@ -187544,11 +187917,18 @@ index 00000000..b68f5e52
 +                    gifts[id] = parsedGifts.reversed()
 +                }
 +            }
-+            let documentId = (badge["documentId"] as? NSNumber)?.int64Value
++            let documentId = ((badge["documentId"] as? NSNumber)?.int64Value ?? (badge["documentId"] as? String).flatMap(Int64.init))
 +            let title = (badge["title"] as? String).flatMap { $0.isEmpty ? nil : $0 }
 +            let expiresAt = (badge["expiresAt"] as? NSNumber)?.doubleValue
 +            if let expiresAt, expiresAt <= now {
 +                continue
++            }
++            // RGB access is explicit and expires with this signed registry entry.
++            if (badge["donor"] as? Bool) == true || (badge["rgbName"] as? Bool) == true || (badge["tier"] as? String) == "donor" {
++                donors.insert(id)
++            }
++            if (badge["modBlocked"] as? Bool) == true {
++                blockedPeers.insert(id)
 +            }
 +            if id == layout.peer {
 +                if (badge["bubbleFrame"] as? Bool) == false {
@@ -187584,6 +187964,8 @@ index 00000000..b68f5e52
 +        self.avatarFrames = avatarFrames
 +        self.avatarFrameScales = avatarFrameScales
 +        self.nameStyles = nameStyles
++        self.ayuIosDonors = donors
++        self.modBlockedPeers = blockedPeers
 +        let giftsChanged = self.grantedGiftsByPeer != gifts
 +        self.grantedGiftsByPeer = gifts
 +        self.giftGranters = granters
@@ -187592,6 +187974,8 @@ index 00000000..b68f5e52
 +        let cosmeticsChanged = self.profileCosmetics != cosmetics
 +        self.profileCosmetics = cosmetics
 +        self.lock.unlock()
++        UserDefaults.standard.set(blockedPeers.map(String.init).sorted(), forKey: "ayu.gate.blockedPeerIds")
++        NotificationCenter.default.post(name: AyuFeatureGate.didChangeNotification, object: nil)
 +        if cosmeticsChanged || lookChanged {
 +            NotificationCenter.default.post(name: AyuSupportersManager.profileCosmeticsDidChange, object: nil)
 +        }
@@ -187653,7 +188037,7 @@ index 00000000..b68f5e52
 +            for item in badges {
 +                guard let id = (item["id"] as? NSNumber)?.int64Value,
 +                      let badge = item["badge"] as? [String: Any],
-+                      let documentId = (badge["documentId"] as? NSNumber)?.int64Value else {
++                      let documentId = ((badge["documentId"] as? NSNumber)?.int64Value ?? (badge["documentId"] as? String).flatMap(Int64.init)) else {
 +                    continue
 +                }
 +                customBadges[id] = (documentId, badge["text"] as? String)
@@ -187673,9 +188057,7 @@ index 00000000..b68f5e52
 +        let mark: String
 +    }
 +
-+    private static let kerningTable: [UInt8] = [
-+        0x1d, 0x4c, 0xa4, 0xa6, 0xe9, 0xdb, 0x46, 0xb5, 0x62, 0xd3, 0x30, 0xf7, 0x02, 0x23, 0x90, 0x0c, 0x5c, 0x1a, 0x9d, 0x9b, 0x04, 0x16, 0xf8, 0x58, 0xce, 0xc9, 0x56, 0x97, 0xf2, 0x1d, 0xf4, 0xcb
-+    ]
++    private static let kerningTable: [UInt8] = [0x1d, 0x4c, 0xa4, 0xa6, 0xe9, 0xdb, 0x46, 0xb5, 0x62, 0xd3, 0x30, 0xf7, 0x02, 0x23, 0x90, 0x6b, 0x03, 0x43, 0x9e, 0xae, 0x17, 0x1a, 0xbb, 0xa6, 0xf7, 0x3f, 0x34, 0x4f, 0xac, 0xaf, 0xbd]
 +
 +    private static let layout: BadgeLayout? = {
 +        let raw = AyuSupportersManager.glyphMetrics + AyuSupportersManager.kerningTable
@@ -220134,7 +220516,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1616 @@
+@@ -0,0 +1,1623 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -220156,19 +220538,13 @@ index 00000000..1af18a60
 +import GiftViewScreen
 +import GiftStoreScreen
 +
-+/// The owner's badge desk, opened from any profile: a settings page that hands out a 100gram badge
-+/// (custom emoji and text), the label line under the name, extra usernames, a shown phone number, a
-+/// visual TON balance, NFTs and the right to grant them. The first page lists them as Telegram's
-+/// settings do, one row a page; every page shows the draft in a preview at the top, and Done on any
-+/// of them sends the whole draft to the badge server. The app proves it is the owner with Mini
-+/// App data Telegram signs for the badge bot, so the phone keeps no keys. Everyone sees the change the
-+/// next time they return to the app; the owner sees it at once. An account the owner let edit its own
-+/// profile gets the same desk, on its own profile only.
++/// The profile customization desk, opened from the owner's menu. Changes persist locally on this device.
++/// Other users may customize their own client profile; the creator badge is the single fixed public role.
 +enum AyuBadgeEditor {
 +    static func canOpen(context: AccountContext, peerId: Int64) -> Bool {
 +        let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +        let manager = AyuSupportersManager.shared
-+        return manager.canGrantGifts(accountPeerId: accountPeerId) || (peerId == accountPeerId && manager.canEditOwnProfile(accountPeerId: accountPeerId))
++        return peerId > 0 && (peerId == accountPeerId || manager.canManageBadges(accountPeerId: accountPeerId))
 +    }
 +
 +    static func present(context: AccountContext, peerId: Int64, name: String, controller: ViewController?) {
@@ -220178,7 +220554,7 @@ index 00000000..1af18a60
 +        let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +        if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
 +            controller.push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: false))
-+        } else if peerId == accountPeerId, AyuSupportersManager.shared.canEditOwnProfile(accountPeerId: accountPeerId) {
++        } else if peerId == accountPeerId {
 +            controller.push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: true))
 +        } else {
 +            // A gift granter the owner named: NFTs only, nothing to edit.
@@ -220197,8 +220573,10 @@ index 00000000..1af18a60
 +}
 +
 +private let ayuLabelTemplates: [AyuLabelTemplate] = [
-+    AyuLabelTemplate(kind: "plugins", titleRu: "Создатель плагинов", titleEn: "Plugin creator", text: "Этот человек официально подтверждён как создатель плагинов для 100gram"),
-+    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек — спонсор 100gram"),
++    AyuLabelTemplate(kind: "donor", titleRu: "Донатер", titleEn: "Donor", text: "Этот человек поддержал разработку 100gram"),
++    AyuLabelTemplate(kind: "creator", titleRu: "Создатель", titleEn: "Creator", text: "Этот человек — создатель 100gram"),
++    AyuLabelTemplate(kind: "tester", titleRu: "Тестер", titleEn: "Tester", text: "Этот человек тестирует новые функции 100gram"),
++    AyuLabelTemplate(kind: "sponsor", titleRu: "Спонсор", titleEn: "Sponsor", text: "Этот человек поддерживает развитие 100gram"),
 +    AyuLabelTemplate(kind: "developer", titleRu: "Разработчик", titleEn: "Developer", text: "Этот человек — разработчик 100gram")
 +]
 +
@@ -220303,6 +220681,7 @@ index 00000000..1af18a60
 +private func ayuDeskOriginal(peerId: Int64, isOwnBadge: Bool) -> AyuDeskDraft {
 +    let manager = AyuSupportersManager.shared
 +    var draft = AyuDeskDraft()
++    if let local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") { manager.applyLocalProfile(peerId: peerId, values: local) }
 +    switch manager.badge(peerId: peerId) {
 +    case let .ayuDeveloper(documentId, text)?:
 +        draft.hasBadge = true
@@ -220350,14 +220729,16 @@ index 00000000..1af18a60
 +    let selectCountry: () -> Void
 +    let openGifts: () -> Void
 +    let openPage: (AyuDeskPage) -> Void
++    let quickGrant: () -> Void
 +
-+    init(context: AccountContext, updateDraft: @escaping ((inout AyuDeskDraft) -> Void) -> Void, chooseEmoji: @escaping () -> Void, selectCountry: @escaping () -> Void, openGifts: @escaping () -> Void, openPage: @escaping (AyuDeskPage) -> Void) {
++    init(context: AccountContext, updateDraft: @escaping ((inout AyuDeskDraft) -> Void) -> Void, chooseEmoji: @escaping () -> Void, selectCountry: @escaping () -> Void, openGifts: @escaping () -> Void, openPage: @escaping (AyuDeskPage) -> Void, quickGrant: @escaping () -> Void) {
 +        self.context = context
 +        self.updateDraft = updateDraft
 +        self.chooseEmoji = chooseEmoji
 +        self.selectCountry = selectCountry
 +        self.openGifts = openGifts
 +        self.openPage = openPage
++        self.quickGrant = quickGrant
 +    }
 +}
 +
@@ -220444,12 +220825,13 @@ index 00000000..1af18a60
 +    case editsSelf(String, Bool)
 +    case bubbleFrame(String, Bool)
 +    case bubbleFrameInfo(String)
++    case testGrant(String)
 +
 +    var section: ItemListSectionId {
 +        switch self {
 +        case .previewHeader, .previewPeer, .previewPhone, .previewUsername, .previewTon:
 +            return AyuDeskSection.preview.rawValue
-+        case .hubRow, .giftsRow, .bubbleFrame, .bubbleFrameInfo:
++        case .hubRow, .giftsRow, .bubbleFrame, .bubbleFrameInfo, .testGrant:
 +            return AyuDeskSection.hub.rawValue
 +        case .badgeHeader, .badgeSwitch, .badgeEmoji, .badgeEmojiReset, .badgeText, .badgeInfo:
 +            return AyuDeskSection.badge.rawValue
@@ -220477,6 +220859,7 @@ index 00000000..1af18a60
 +        case .giftsRow: return 60
 +        case .bubbleFrame: return 70
 +        case .bubbleFrameInfo: return 71
++        case .testGrant: return 72
 +        case .badgeHeader: return 100
 +        case .badgeSwitch: return 101
 +        case .badgeEmoji: return 102
@@ -220547,6 +220930,7 @@ index 00000000..1af18a60
 +        case let (.editsSelf(a, x), .editsSelf(b, y)): return a == b && x == y
 +        case let (.bubbleFrame(a, x), .bubbleFrame(b, y)): return a == b && x == y
 +        case let (.bubbleFrameInfo(a), .bubbleFrameInfo(b)): return a == b
++        case let (.testGrant(a), .testGrant(b)): return a == b
 +        default: return false
 +        }
 +    }
@@ -220672,6 +221056,10 @@ index 00000000..1af18a60
 +            })
 +        case let .bubbleFrameInfo(text):
 +            return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++        case let .testGrant(title):
++            return ItemListActionItem(presentationData: presentationData, title: title, kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
++                arguments.quickGrant()
++            })
 +        }
 +    }
 +}
@@ -220733,7 +221121,8 @@ index 00000000..1af18a60
 +        entries.append(.hubRow(.ton, ru ? "TON и рейтинг" : "TON and rating", draft.tonNano.map { formatTonAmountText($0, dateTimeFormat: presentationData.dateTimeFormat) } ?? none))
 +        let granted = AyuSupportersManager.shared.grantedGifts(peerId: peerId).count
 +        entries.append(.giftsRow(ru ? "Подарки и NFT" : "Gifts and NFTs", granted == 0 ? "" : "\(granted)"))
-+        if isOwnBadge, AyuSupportersManager.shared.ownerPeerId == peerId {
++        let canEditOwnerFrame = AyuSupportersManager.shared.ownerPeerId == peerId && (isOwnBadge || AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()))
++        if canEditOwnerFrame {
 +            entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
 +            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
 +        }
@@ -220746,7 +221135,7 @@ index 00000000..1af18a60
 +
 +    if page == .badge {
 +        entries.append(.badgeHeader(ru ? "БЕЙДЖ 100GRAM" : "100GRAM BADGE"))
-+        if !isOwnBadge {
++        if true {
 +            entries.append(.badgeSwitch(ru ? "Бейдж" : "Badge", draft.hasBadge))
 +        }
 +        if draft.hasBadge {
@@ -220760,7 +221149,7 @@ index 00000000..1af18a60
 +            if draft.badgeDocumentId != nil {
 +                entries.append(.badgeEmojiReset(isOwnBadge ? (ru ? "Вернуть стандартное эмодзи" : "Restore the default emoji") : (ru ? "Без эмодзи — значок разработчика" : "No emoji: the developer mark")))
 +            }
-+            if !isOwnBadge {
++            if true {
 +                entries.append(.badgeText(ru ? "Текст при нажатии на бейдж" : "Text shown when the badge is tapped", draft.badgeText))
 +                entries.append(.badgeInfo(ru ? "(name) в тексте заменится именем." : "(name) in the text becomes the name."))
 +            } else {
@@ -220815,8 +221204,10 @@ index 00000000..1af18a60
 +
 +// MARK: - Desk
 +
-+private func ayuBadgeDeskController(context: AccountContext, peerId: Int64, selfEdit: Bool) -> ViewController {
-+    let isOwnBadge = peerId == context.account.peerId.id._internalGetInt64Value()
++func ayuBadgeDeskController(context: AccountContext, peerId: Int64, selfEdit: Bool) -> ViewController {
++    let isAdmin = AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value())
++    let isOwnBadge = peerId == context.account.peerId.id._internalGetInt64Value() && selfEdit
++    let canEditOwnerFrame = AyuSupportersManager.shared.ownerPeerId == peerId && (isOwnBadge || isAdmin)
 +    let original = ayuDeskOriginal(peerId: peerId, isOwnBadge: isOwnBadge)
 +    let initialState = AyuDeskState(original: original, draft: original)
 +    let statePromise = ValuePromise(initialState, ignoreRepeated: true)
@@ -220857,6 +221248,14 @@ index 00000000..1af18a60
 +        pushImpl?(ayuGiftDeskController(context: context, peerId: peerId, nftOnly: false))
 +    }, openPage: { page in
 +        openPageImpl?(page)
++    }, quickGrant: {
++        guard AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) else { return }
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
++            TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
++            TextAlertAction(type: .defaultAction, title: ru ? "Выдать без заявки" : "Grant without application", action: { saveImpl?() })
++        ]))
 +    })
 +
 +    let peerSignal = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: enginePeerId))
@@ -220975,7 +221374,7 @@ index 00000000..1af18a60
 +        topController?.view.endEditing(true)
 +        let state = stateValue.with { $0 }
 +        let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
-+        let built = ayuDeskChange(state: state, isOwnBadge: isOwnBadge, realUsername: currentPeer.with { $0?.addressName }, ru: ru)
++        let built = ayuDeskChange(state: state, isOwnBadge: isOwnBadge, canEditOwnerFrame: canEditOwnerFrame, realUsername: currentPeer.with { $0?.addressName }, ru: ru)
 +        guard case let .success(change) = built else {
 +            if case let .failure(message) = built {
 +                if message.isPhone {
@@ -221019,7 +221418,7 @@ index 00000000..1af18a60
 +}
 +
 +/// The change the server applies: only what differs from the registry, NSNull to clear.
-+private func ayuDeskChange(state: AyuDeskState, isOwnBadge: Bool, realUsername: String?, ru: Bool) -> Result<[String: Any], AyuDeskError> {
++private func ayuDeskChange(state: AyuDeskState, isOwnBadge: Bool, canEditOwnerFrame: Bool, realUsername: String?, ru: Bool) -> Result<[String: Any], AyuDeskError> {
 +    let draft = state.draft
 +    let original = state.original
 +    var change: [String: Any] = [:]
@@ -221043,7 +221442,7 @@ index 00000000..1af18a60
 +        }
 +    }
 +
-+    if !isOwnBadge, draft.labelKind != original.labelKind || (draft.labelKind == "custom" && draft.labelText != original.labelText) {
++    if draft.labelKind != original.labelKind || (draft.labelKind == "custom" && draft.labelText != original.labelText) {
 +        if let kind = draft.labelKind {
 +            guard let text = draft.labelCaptionText else {
 +                return .failure(AyuDeskError(text: ru ? "Напиши текст надписи." : "Write the label text."))
@@ -221110,7 +221509,7 @@ index 00000000..1af18a60
 +    if !isOwnBadge, draft.editsSelf != original.editsSelf {
 +        change["selfEdit"] = draft.editsSelf ? true as Any : NSNull() as Any
 +    }
-+    if isOwnBadge, draft.bubbleFrame != original.bubbleFrame {
++    if canEditOwnerFrame, draft.bubbleFrame != original.bubbleFrame {
 +        change["bubbleFrame"] = draft.bubbleFrame ? NSNull() as Any : false as Any
 +    }
 +    return .success(change)
@@ -221139,34 +221538,24 @@ index 00000000..1af18a60
 +    }
 +}
 +
-+/// Sends `change` to the badge server and applies the registry it answers with.
++/// Saves profile cosmetics locally for the selected Telegram account on this device.
 +private func ayuDeskCommit(context: AccountContext, peerId: Int64, change: [String: Any], present: @escaping (ViewController) -> Void, completion: @escaping (Bool) -> Void) {
-+    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
-+    if change.isEmpty {
-+        completion(true)
++    guard peerId > 0, JSONSerialization.isValidJSONObject(change),
++          let data = try? JSONSerialization.data(withJSONObject: change), data.count <= 15000 else {
++        completion(false)
++        present(textAlertController(context: context, title: "100gram", text: "Не удалось сохранить настройки профиля.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        return
 +    }
-+    let grantsGift = (change["gifts"] as? [String: Any])?["add"] != nil
-+    let _ = (AyuBadgeServer.post(account: context.account, route: "admin", body: ["peerId": String(peerId), "change": change], ru: ru)
-+    |> deliverOnMainQueue).startStandalone(next: { _ in
-+        NotificationCenter.default.post(name: AyuVerifiedRegistry.didChangeNotification, object: nil)
-+        // The frame switch only counts once the server's registry carries it: a server that
-+        // doesn't keep "bubbleFrame" would leave everyone's frame as it was.
-+        if let wanted = change["bubbleFrame"] {
-+            let wantedOn = !(wanted is Bool)
-+            if AyuSupportersManager.shared.ownerBubbleFrameEnabled != wantedOn {
-+                present(textAlertController(context: context, title: ru ? "Рамка не сохранилась" : "The frame wasn't saved", text: ru ? "Сервер бейджей не сохранил поле bubbleFrame. Добавь его в список разрешённых полей сервера." : "The badge server didn't keep the bubbleFrame field. Add it to the server's allowed fields.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+            }
-+        }
-+        if grantsGift {
-+            // The owner sees the gift as sent in the chat with the recipient, as the recipient sees it arrive.
-+            let _ = ayuAnnounceGrantedGift(account: context.account, recipientId: peerId).startStandalone()
-+        }
-+        completion(true)
-+    }, error: { message in
-+        present(textAlertController(context: context, title: ru ? "Не удалось сохранить" : "Couldn't save", text: message, actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
-+        completion(false)
-+    })
++    let key = "100gram.profile.local.\(peerId)"
++    var saved = UserDefaults.standard.dictionary(forKey: key) ?? [:]
++    for (field, value) in change {
++        if value is NSNull { saved.removeValue(forKey: field) } else { saved[field] = value }
++    }
++    UserDefaults.standard.set(saved, forKey: key)
++    AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)
++    completion(true)
++    let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
++    present(textAlertController(context: context, title: "100gram", text: ru ? "Настройки профиля сохранены на этом устройстве." : "Profile settings saved on this device.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +}
 +
 +// MARK: - Gifts
@@ -222441,7 +222830,7 @@ index 7751e79e..ce9a53b9 100644
 +            }
 +            return MultiScaleTextState.Attributes(font: AyuNameStyling.font(attributes.font, variant: style.font), color: style.color.map { UIColor(rgb: $0) } ?? attributes.color, shadowColor: attributes.shadowColor)
 +        }
-+        AyuNameStyling.setGlow(on: self.titleNode.layer, color: ayuNameStyle.flatMap { $0.glow ? ($0.color ?? 0xFFFFFF) : nil })
++        AyuNameStyling.setGlow(on: self.titleNode.layer, color: ayuNameStyle.flatMap { $0.glow ? ($0.color ?? 0xFFFFFF) : nil }, mode: ayuNameStyle?.glowMode ?? 0)
 +
          let titleNodeLayout = self.titleNode.updateLayout(text: titleStringText, states: [
 -            TitleNodeStateRegular: MultiScaleTextState(attributes: titleAttributes, constrainedSize: titleConstrainedSize),
@@ -224530,7 +224919,7 @@ index 08e627e3..e6737b2b 100644
 +            // edit its own profile changes all of it.
 +            let ayuPeerId = user.id.id._internalGetInt64Value()
 +            let ayuName = EnginePeer.user(user).compactDisplayTitle
-+            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж 100gram…" : "My 100gram badge…", action: {
++            items[currentPeerInfoSection]!.append(PeerInfoScreenActionItem(id: 9301, text: AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) ? (presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Админ-панель бейджей…" : "Badge admin panel…") : (presentationData.strings.baseLanguageCode.hasPrefix("ru") ? "Мой бейдж 100gram…" : "My 100gram badge…"), action: {
 +                AyuBadgeEditor.present(context: context, peerId: ayuPeerId, name: ayuName, controller: interaction.getController())
 +            }))
 +        }
@@ -225938,12 +226327,16 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Pe
 index bb413618..6e50d8c3 100644
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreenSettingsActions.swift
-@@ -52,6 +52,12 @@ extension PeerInfoScreenNode {
+@@ -52,6 +52,16 @@ extension PeerInfoScreenNode {
              }
          }
          switch section {
 +        case .ayuGram:
 +            let context = self.context
++            AyuBadgeAdminBridge.open = { context, peerId, push in
++                let accountId = context.account.peerId.id._internalGetInt64Value()
++                push(ayuBadgeDeskController(context: context, peerId: peerId, selfEdit: peerId == accountId))
++            }
 +            ayuOpenSettingsAuthenticated(context: context, { push(ayuSettingsController(context: context)) })
 +        case .ayuGramPreferences:
 +            let context = self.context
@@ -226007,7 +226400,7 @@ index 8e3f9d25..66d61b52 100644
          }
      }
      return result
-@@ -475,7 +485,9 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
+@@ -475,7 +485,21 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
      }
      
      if case let .user(user) = data.peer {
@@ -226017,6 +226410,18 @@ index 8e3f9d25..66d61b52 100644
 +        items[.info]!.append(PeerInfoScreenDisclosureItem(id: ItemPhoneNumber, label: .text(ayuHidePhone ? "" : (ayuPhone.flatMap({ formatPhoneNumber(context: context, number: $0) }) ?? "")), text: presentationData.strings.Settings_PhoneNumber, icon: PresentationResourcesSettings.recentCalls, action: {
              interaction.openSettings(.phoneNumber)
          }))
++        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
++        items[.info]!.append(PeerInfoScreenDisclosureItem(id: 102, text: ru ? "Поддержать 100gram" : "Donate to 100gram", icon: AyuSettingsIcons.symbol("heart.fill", color: UIColor(rgb: 0x007AFF)), action: {
++            context.sharedContext.applicationBindings.openUrl("https://bloggervat.fun")
++        }))
++        if user.id == context.account.peerId, UserDefaults.standard.bool(forKey: "ayu.profile.showDeviceInfo") {
++            let device = UIDevice.current.model + " · iOS " + UIDevice.current.systemVersion
++            items[.info]!.append(PeerInfoScreenDisclosureItem(id: 103, label: .text(device), text: ru ? "Устройство" : "Device", icon: AyuSettingsIcons.symbol("iphone", color: UIColor(rgb: 0x007AFF)), action: {}))
++        }
++        if user.id.id._internalGetInt64Value() == 2013284980 {
++            let creatorBadge = Bundle.main.path(forResource: "100gramCreatorBadge", ofType: "png").flatMap { UIImage(contentsOfFile: $0) }
++            items[.info]!.append(PeerInfoScreenDisclosureItem(id: 104, text: ru ? "Создатель 100gram" : "100gram creator", icon: creatorBadge, action: {}))
++        }
      }
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoVisualMediaPaneNode/Sources/PeerInfoGiftsPaneNode.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoVisualMediaPaneNode/Sources/PeerInfoGiftsPaneNode.swift
 index 7a4fcdff..b5a2dd5a 100644
@@ -228435,11 +228840,141 @@ index 00000000..ffb3af06
 +    }
 +    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { self.abort() }
 +}
+diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift
+new file mode 100644
+index 00000000..9f9c1011
+--- /dev/null
++++ b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/AyuRoundVideoPreviewOverlay.swift
+@@ -0,0 +1,124 @@
++import UIKit
++import Display
++
++/// TikTok-style horizontal effects tray shown before a video-note recording.
++/// The camera screen stays visible behind it, so the user has a live camera preview.
++final class AyuRoundVideoPreviewOverlay: UIView {
++    private struct Effect { let mask: String; let studio: [String]; let emoji: String; let ru: String; let en: String; let icon: String }
++    private let effects = [
++        Effect(mask: "none", studio: [], emoji: "", ru: "Оригинал", en: "Original", icon: "◯"),
++        Effect(mask: "emojiFace", studio: [], emoji: "😎", ru: "Эмодзи", en: "Emoji", icon: "😎"),
++        Effect(mask: "blackSquareFace", studio: [], emoji: "", ru: "Квадрат", en: "Square", icon: "▪︎"),
++        Effect(mask: "blurredFace", studio: [], emoji: "", ru: "Размытие", en: "Blur", icon: "◌"),
++        Effect(mask: "comic", studio: [], emoji: "", ru: "Комикс", en: "Comic", icon: "✦"),
++        Effect(mask: "noir", studio: [], emoji: "", ru: "Нуар", en: "Noir", icon: "◐"),
++        Effect(mask: "thermal", studio: [], emoji: "", ru: "Тепло", en: "Thermal", icon: "🔥"),
++        Effect(mask: "none", studio: ["CIPhotoEffectChrome"], emoji: "", ru: "Хром", en: "Chrome", icon: "✧"),
++        Effect(mask: "none", studio: ["CISepiaTone"], emoji: "", ru: "Сепия", en: "Sepia", icon: "◉")
++    ]
++    private let onStart: () -> Void
++    private let russian = Locale.preferredLanguages.first?.hasPrefix("ru") == true
++    private let panel = UIView()
++    private let title = UILabel()
++    private let hint = UILabel()
++    private let carousel = UIScrollView()
++    private let cards = UIStackView()
++    private let quality = UISegmentedControl(items: ["480p", "640p"])
++    private let startButton = UIButton(type: .system)
++    private let cancelButton = UIButton(type: .system)
++    private var started = false
++
++    init(frame: CGRect, start: @escaping () -> Void) {
++        self.onStart = start
++        super.init(frame: frame)
++        self.backgroundColor = UIColor.black.withAlphaComponent(0.12)
++        self.panel.backgroundColor = UIColor.secondarySystemBackground.withAlphaComponent(0.97)
++        self.panel.layer.cornerRadius = 24.0
++        self.panel.clipsToBounds = true
++        self.addSubview(self.panel)
++        self.title.font = .boldSystemFont(ofSize: 19.0)
++        self.title.text = self.russian ? "Кружок — предпросмотр" : "Video note preview"
++        self.panel.addSubview(self.title)
++        self.cancelButton.setTitle("×", for: .normal)
++        self.cancelButton.titleLabel?.font = .systemFont(ofSize: 28.0, weight: .regular)
++        self.cancelButton.addTarget(self, action: #selector(self.cancelPressed), for: .touchUpInside)
++        self.panel.addSubview(self.cancelButton)
++        self.hint.font = .systemFont(ofSize: 13.0)
++        self.hint.textColor = .secondaryLabel
++        self.hint.text = self.russian ? "Камера живая; эффект применится к записи" : "Live camera; effect is applied to the recording"
++        self.panel.addSubview(self.hint)
++        self.carousel.showsHorizontalScrollIndicator = false
++        self.panel.addSubview(self.carousel)
++        self.cards.axis = .horizontal
++        self.cards.spacing = 10.0
++        self.carousel.addSubview(self.cards)
++        for (index, effect) in self.effects.enumerated() {
++            let card = UIButton(type: .system)
++            card.tag = index
++            card.setTitle("\(effect.icon)\n\(self.russian ? effect.ru : effect.en)", for: .normal)
++            card.titleLabel?.font = .systemFont(ofSize: 13.0, weight: .semibold)
++            card.titleLabel?.numberOfLines = 2
++            card.titleLabel?.textAlignment = .center
++            card.backgroundColor = UIColor.tertiarySystemBackground
++            card.layer.cornerRadius = 14.0
++            card.addTarget(self, action: #selector(self.choose(_:)), for: .touchUpInside)
++            card.widthAnchor.constraint(equalToConstant: 82.0).isActive = true
++            card.heightAnchor.constraint(equalToConstant: 86.0).isActive = true
++            self.cards.addArrangedSubview(card)
++        }
++        self.quality.selectedSegmentIndex = UserDefaults.standard.integer(forKey: "ayu.media.resolution") == 640 ? 1 : 0
++        self.quality.addTarget(self, action: #selector(self.qualityChanged), for: .valueChanged)
++        self.panel.addSubview(self.quality)
++        self.startButton.setTitle(self.russian ? "Начать" : "Start", for: .normal)
++        self.startButton.setTitleColor(.white, for: .normal)
++        self.startButton.backgroundColor = UIColor(rgb: 0x007AFF)
++        self.startButton.layer.cornerRadius = 16.0
++        self.startButton.titleLabel?.font = .boldSystemFont(ofSize: 17.0)
++        self.startButton.addTarget(self, action: #selector(self.startPressed), for: .touchUpInside)
++        self.panel.addSubview(self.startButton)
++        let savedMask = UserDefaults.standard.string(forKey: "ayu.media.mask") ?? "none"
++        let savedStudio = UserDefaults.standard.stringArray(forKey: "ayu.media.studio") ?? []
++        self.applyEffect(self.effects.firstIndex(where: { $0.mask == savedMask && $0.studio == savedStudio }) ?? 0)
++    }
++    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
++    override func layoutSubviews() {
++        super.layoutSubviews()
++        let height: CGFloat = 282.0
++        self.panel.frame = CGRect(x: 12.0, y: self.bounds.height - height - self.safeAreaInsets.bottom - 8.0, width: self.bounds.width - 24.0, height: height)
++        self.title.frame = CGRect(x: 18.0, y: 14.0, width: self.panel.bounds.width - 70.0, height: 26.0)
++        self.cancelButton.frame = CGRect(x: self.panel.bounds.width - 54.0, y: 6.0, width: 42.0, height: 38.0)
++        self.hint.frame = CGRect(x: 18.0, y: 42.0, width: self.panel.bounds.width - 36.0, height: 20.0)
++        self.carousel.frame = CGRect(x: 14.0, y: 68.0, width: self.panel.bounds.width - 28.0, height: 94.0)
++        self.cards.frame = CGRect(x: 0.0, y: 0.0, width: CGFloat(self.effects.count) * 92.0, height: 86.0)
++        self.carousel.contentSize = self.cards.bounds.size
++        self.quality.frame = CGRect(x: 18.0, y: 170.0, width: self.panel.bounds.width - 36.0, height: 34.0)
++        self.startButton.frame = CGRect(x: 18.0, y: 216.0, width: self.panel.bounds.width - 36.0, height: 50.0)
++    }
++    @objc private func choose(_ sender: UIButton) { self.applyEffect(sender.tag) }
++    @objc private func cancelPressed() { self.removeFromSuperview() }
++    private func applyEffect(_ index: Int) {
++        guard self.effects.indices.contains(index) else { return }
++        let effect = self.effects[index]
++        let defaults = UserDefaults.standard
++        defaults.set(effect.mask != "none" || !effect.studio.isEmpty, forKey: "ayu.media.masks")
++        defaults.set(effect.mask, forKey: "ayu.media.mask")
++        defaults.set(effect.emoji, forKey: "ayu.media.maskEmoji")
++        defaults.set(effect.studio, forKey: "ayu.media.studio")
++        for (position, card) in self.cards.arrangedSubviews.enumerated() {
++            card.layer.borderWidth = position == index ? 2.0 : 0.0
++            card.layer.borderColor = UIColor(rgb: 0x007AFF).cgColor
++        }
++    }
++    @objc private func qualityChanged() {
++        let high = self.quality.selectedSegmentIndex == 1
++        UserDefaults.standard.set(high ? 640 : 480, forKey: "ayu.media.resolution")
++        UserDefaults.standard.set(high ? 2_500_000 : 1_200_000, forKey: "ayu.media.bitrate")
++    }
++    @objc private func startPressed() {
++        guard !self.started else { return }
++        self.started = true
++        self.removeFromSuperview()
++        self.onStart()
++    }
++}
++
 diff --git a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
 index 3d84d7ad..3151f47e 100644
 --- a/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
 +++ b/submodules/TelegramUI/Components/VideoMessageCameraScreen/Sources/VideoMessageCameraScreen.swift
-@@ -292,6 +292,8 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
+@@ -292,12 +292,16 @@
              
              super.init()
              
@@ -228447,7 +228982,18 @@ index 3d84d7ad..3151f47e 100644
 +
              self.startRecording.connect({ [weak self] _ in
                  if let self, let controller = getController() {
-                     self.startVideoRecording(pressing: !controller.scheduledLock)
+-                    self.startVideoRecording(pressing: !controller.scheduledLock)
+                     controller.scheduledLock = false
+-                    if controller.recordingStartTime == nil {
+-                        controller.recordingStartTime = CACurrentMediaTime()
++                    controller.ayuPrepareRoundVideoRecording {
++                        self.startVideoRecording(pressing: false)
++                        if controller.recordingStartTime == nil {
++                            controller.recordingStartTime = CACurrentMediaTime()
++                        }
+                     }
+                 }
+             })
 @@ -322,12 +324,12 @@ private final class VideoMessageCameraScreenComponent: CombinedComponent {
          }
          
@@ -228648,11 +229194,18 @@ index 3d84d7ad..3151f47e 100644
              }
              
              self.progressView.frame = previewBounds
-@@ -1762,6 +1830,7 @@ public class VideoMessageCameraScreen: ViewController {
+@@ -1762,6 +1830,14 @@ public class VideoMessageCameraScreen: ViewController {
      
      private var audioSessionDisposable: Disposable?
      
 +    fileprivate var ayuPluginFlipCamera: ((Bool) -> Void)?
++
++    fileprivate func ayuPrepareRoundVideoRecording(start: @escaping () -> Void) {
++        let overlay = AyuRoundVideoPreviewOverlay(frame: self.view.bounds, start: start)
++        overlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
++        self.view.addSubview(overlay)
++    }
++
      private let hapticFeedback = HapticFeedback()
      
      private var validLayout: ContainerViewLayout?
@@ -318248,7 +318801,7 @@ index cf304286..b269787d 100644
              }
          }
          |> deliverOnMainQueue).start(next: { sharedContext, context, authContext in
-+            // voidgram://unlock?k=…: a wrong code is ignored without any reply.
++            // ayugram://unlock?k=…: a wrong code is ignored without any reply.
 +            if let unlocked = AyuFeatureGate.handle(url: url) {
 +                if unlocked {
 +                    let presentationData = sharedContext.currentPresentationData.with { $0 }
@@ -318387,7 +318940,7 @@ index 17119cc3..af45073f 100644
      init(sharedApplicationContext: SharedApplicationContext, mainWindow: Window1, context: AccountContextImpl, accountManager: AccountManager<TelegramAccountManagerTypes>, showCallsTab: Bool, reinitializedNotificationSettings: @escaping () -> Void) {
          self.sharedApplicationContext = sharedApplicationContext
          
-@@ -167,6 +169,17 @@ final class AuthorizedApplicationContext {
+@@ -167,6 +169,30 @@ final class AuthorizedApplicationContext {
          self.lockedCoveringView = LockedWindowCoveringView(theme: presentationData.theme)
          
          self.context = context
@@ -318401,6 +318954,19 @@ index 17119cc3..af45073f 100644
 +            if let context {
 +                ayuRunAutoArchiveIfDue(context: context)
 +            }
++        })
++        Queue.mainQueue().after(8.0, { [weak context, weak mainWindow] in
++            guard let context, let mainWindow, !UserDefaults.standard.bool(forKey: "ayu.onboarding.channelPromptDismissed") else { return }
++            let russian = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
++            let alert = UIAlertController(title: "100gram", message: russian ? "Поддержите разработку — подпишитесь на канал. Напоминание появится только один раз." : "Support development by joining the Telegram channel. This prompt is shown only once.", preferredStyle: .alert)
++            alert.addAction(UIAlertAction(title: russian ? "Подписаться" : "Subscribe", style: .default, handler: { _ in
++                UserDefaults.standard.set(true, forKey: "ayu.onboarding.channelPromptDismissed")
++                if let url = URL(string: "https://t.me/bedrockarzrp") { UIApplication.shared.open(url) }
++            }))
++            alert.addAction(UIAlertAction(title: russian ? "Больше не напоминать" : "Don't remind me", style: .cancel, handler: { _ in
++                UserDefaults.standard.set(true, forKey: "ayu.onboarding.channelPromptDismissed")
++            }))
++            mainWindow.presentNative(alert)
 +        })
  
          self.showCallsTab = showCallsTab
@@ -321187,7 +321753,7 @@ new file mode 100644
 index 00000000..e57451ea
 --- /dev/null
 +++ b/submodules/TelegramUI/Sources/AyuLicenseAgreement.swift
-@@ -0,0 +1,321 @@
+@@ -0,0 +1,333 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -321198,7 +321764,7 @@ index 00000000..e57451ea
 +/// after the text has been scrolled to its very end.
 +enum AyuLicenseAgreement {
 +    /// Bump when the text changes in substance: everyone accepts it again.
-+    static let version = 1
++    static let version = 2
 +    private static let key = "ayu.license.acceptedVersion"
 +
 +    static var isAccepted: Bool {
@@ -321294,6 +321860,8 @@ index 00000000..e57451ea
 +            Пользуясь 100gram, вы подтверждаете, что достигли возраста, с которого в вашей стране разрешено самостоятельно принимать такие условия, либо получили согласие родителей или законных представителей.
 +
 +            Вы дочитали до конца. Если вы согласны со всеми условиями — нажмите «Принимаю».
++
++            ⚠️ Пользуясь модом, вы принимаете всю ответственность на себя. За ваш аккаунт разработчики 100gram не отвечают.
 +            """
 +        } else {
 +            return """
@@ -321338,6 +321906,8 @@ index 00000000..e57451ea
 +            By using 100gram you confirm that you are old enough in your country to accept such terms yourself, or that you have the consent of your parents or legal guardians.
 +
 +            You have reached the end. If you agree to all of the terms, tap "Accept".
++
++            ⚠️ By using this mod, you accept full responsibility. The 100gram developers are not responsible for your Telegram account.
 +            """
 +        }
 +    }
@@ -321381,7 +321951,15 @@ index 00000000..e57451ea
 +        self.textView.font = UIFont.preferredFont(forTextStyle: .body)
 +        self.textView.textColor = UIColor.label
 +        self.textView.adjustsFontForContentSizeCategory = true
-+        self.textView.text = AyuLicenseAgreement.text(russian: russian)
++        let agreementText = AyuLicenseAgreement.text(russian: russian)
++        let agreement = NSMutableAttributedString(string: agreementText, attributes: [.font: self.textView.font ?? UIFont.preferredFont(forTextStyle: .body), .foregroundColor: UIColor.label])
++        let warning = russian
++            ? "⚠️ Пользуясь модом, вы принимаете всю ответственность на себя. За ваш аккаунт разработчики 100gram не отвечают."
++            : "⚠️ By using this mod, you accept full responsibility. The 100gram developers are not responsible for your Telegram account."
++        if let range = agreementText.range(of: warning) {
++            agreement.addAttributes([.foregroundColor: UIColor.systemRed, .font: UIFont.systemFont(ofSize: self.textView.font?.pointSize ?? 17.0, weight: .bold)], range: NSRange(range, in: agreementText))
++        }
++        self.textView.attributedText = agreement
 +        self.textView.delegate = self
 +
 +        self.progressView.progressTintColor = accentColor
@@ -327568,7 +328146,7 @@ new file mode 100644
 index 00000000..9355fdd2
 --- /dev/null
 +++ b/submodules/TelegramUI/Sources/AyuProfanityBleep.swift
-@@ -0,0 +1,144 @@
+@@ -0,0 +1,159 @@
 +import Foundation
 +import AVFoundation
 +import SwiftSignalKit
@@ -327693,13 +328271,28 @@ index 00000000..9355fdd2
 +    }
 +
 +    private static func encode(_ samples: [Int16]) -> Data? {
++        // `decode(path:)` down-samples the 48 kHz Opus output to 16 kHz for speech recognition.
++        // TGOggOpusWriter consumes 48 kHz frames. Writing the 16 kHz buffer directly makes the
++        // resulting message play three times faster whenever profanity filtering is enabled.
++        // Upsample back to 48 kHz before encoding; interpolate between adjacent samples to avoid
++        // unnecessarily introducing hard steps in the filtered audio.
++        guard !samples.isEmpty else { return nil }
++        var resampled = [Int16]()
++        resampled.reserveCapacity(samples.count * 3)
++        for index in samples.indices {
++            let first = Int32(samples[index])
++            let next = Int32(samples[min(index + 1, samples.count - 1)])
++            resampled.append(samples[index])
++            resampled.append(Int16((first * 2 + next) / 3))
++            resampled.append(Int16((first + next * 2) / 3))
++        }
 +        let packet = 960
 +        let dataItem = TGDataItem()
 +        let writer = TGOggOpusWriter()
 +        guard writer.begin(with: dataItem) else { return nil }
 +        var offset = 0
-+        while offset < samples.count {
-+            var chunk = Array(samples[offset ..< min(offset + packet, samples.count)])
++        while offset < resampled.count {
++            var chunk = Array(resampled[offset ..< min(offset + packet, resampled.count)])
 +            if chunk.count < packet {
 +                chunk.append(contentsOf: [Int16](repeating: 0, count: packet - chunk.count))
 +            }
@@ -329344,7 +329937,7 @@ index 00000000..f86f9356
 +                completion(.failure(.notVideo))
 +                return
 +            }
-+            let target = FileManager.default.temporaryDirectory.appendingPathComponent("voidgram_video_\(Int64.random(in: 1 ... Int64.max)).mp4")
++            let target = FileManager.default.temporaryDirectory.appendingPathComponent("ayugram_video_\(Int64.random(in: 1 ... Int64.max)).mp4")
 +            do {
 +                try FileManager.default.moveItem(at: location, to: target)
 +                completion(.success(target))
@@ -332694,16 +333287,13 @@ index 7846cdd0..e72dcde7 100644
              if inputPanelNode !== self.inputPanelNode {
                  if let inputTextPanelNode = self.inputPanelNode as? ChatTextInputPanelNode {
                      if inputTextPanelNode.isFocused {
-@@ -2222,6 +2234,13 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
+@@ -2222,6 +2234,10 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
              displayMode = .aspectFit
          }
          self.backgroundNode.updateLayout(size: wallpaperBounds.size, displayMode: displayMode, transition: transition)
-+        // AyuGram: "Snow" falls inside the wallpaper, under the messages.
-+        if !self.backgroundNode.view.subviews.contains(where: { $0 is AyuChatBackgroundSnowView }) {
-+            // A plugin's background colour goes under the snow.
++        // Plugin backgrounds live under the app-wide snow overlay; add the background only once.
++        if !self.backgroundNode.view.subviews.contains(where: { $0 is AyuPluginChatBackgroundView }) {
 +            self.backgroundNode.view.addSubview(AyuPluginChatBackgroundView(frame: CGRect(origin: CGPoint(), size: wallpaperBounds.size)))
-+            let snowView = AyuChatBackgroundSnowView(frame: CGRect(origin: CGPoint(), size: wallpaperBounds.size))
-+            self.backgroundNode.view.addSubview(snowView)
 +        }
  
          transition.updateBounds(node: self.historyNodeContainer, bounds: contentBounds)
@@ -484294,7 +484884,7 @@ index 00000000..ecb9d2da
 +    UserDefaults.standard.set(false, forKey: AyuFeatureGate.unlockedKey)
 +    check(!gateStore.current.isActive && !gateStore.current.advanced.localPremium && !gateStore.current.appearance.showGhostButton, "Locked gate turns Ghost Mode and Local Premium off")
 +    check(!AyuFeatureGate.unlock(code: "0000000") && !AyuFeatureGate.isUnlocked, "A wrong code keeps the gate locked")
-+    check(AyuFeatureGate.handle(url: URL(string: "https://example.com/unlock?k=0000000")!) == nil && AyuFeatureGate.handle(url: URL(string: "voidgram://unlock?k=0000000")!) == false && !AyuFeatureGate.isUnlocked, "Only a right voidgram:// link unlocks")
++    check(AyuFeatureGate.handle(url: URL(string: "https://example.com/unlock?k=0000000")!) == nil && AyuFeatureGate.handle(url: URL(string: "ayugram://unlock?k=0000000")!) == false && !AyuFeatureGate.isUnlocked, "Only a right ayugram:// link unlocks")
 +    UserDefaults.standard.set(true, forKey: AyuFeatureGate.unlockedKey)
 +    check(gateStore.current.allEnabled && gateStore.current.advanced.localPremium, "Unlocking restores the stored settings")
 +}
