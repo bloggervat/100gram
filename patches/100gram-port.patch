@@ -168037,10 +168037,10 @@ index 00000000..6f5b5b4c
 +            return
 +        }
 +        if AyuSupportersManager.shared.canManageBadges(accountPeerId: peerId) {
-+            UIPasteboard.general.string = json
-+            self.context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
++            let encoded = ("/change " + json).addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ""
++            self.context.sharedContext.applicationBindings.openUrl("tg://msg?text=\(encoded)")
 +            self.isSaving = false
-+            self.show(self.ru ? "Изменение скопировано. На GitHub запусти Admin badge registry update и вставь JSON в registry_change. Только аккаунтам с правом записи доступна публикация." : "Change copied. On GitHub run Admin badge registry update and paste the JSON into registry_change. Only accounts with repository write access can publish.")
++            self.show(self.ru ? "Выбери чат бота Badge Admin и отправь команду. Бот проверит твой Telegram ID и передаст изменение на публикацию." : "Choose the Badge Admin bot chat and send the command. The bot verifies your Telegram ID and submits the update.")
 +            return
 +        }
 +        guard var components = URLComponents(string: "https://github.com/bloggervat/100gram/issues/new") else { self.isSaving = false; return }
@@ -187310,7 +187310,7 @@ new file mode 100644
 index 00000000..b68f5e52
 --- /dev/null
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
-@@ -0,0 +1,887 @@
+@@ -0,0 +1,893 @@
 +import Foundation
 +#if canImport(FoundationNetworking)
 +import FoundationNetworking
@@ -187594,6 +187594,7 @@ index 00000000..b68f5e52
 +    private static let dailyTitle = "(name) — удача дня"
 +    private var isRefreshing = false
 +    private var lastRegistryRefresh: CFAbsoluteTime = 0.0
++    private var registryRefreshTimer: Timer?
 +    /// When GitHub Actions signed the registry in use; an older copy is refused.
 +    private var registryIssuedAt: Double = 0.0
 +    private static let session = URLSession(configuration: .ephemeral)
@@ -187604,17 +187605,21 @@ index 00000000..b68f5e52
 +        self.loadAyuRegistryCache()
 +        self.refreshAyuRegistryIfStale()
 +        self.refresh()
-+        // Re-read on every return to the app, so a new badge shows without waiting 15 minutes.
++        // Re-read on every return to the app, so a new signed bot grant appears promptly.
 +        NotificationCenter.default.addObserver(forName: NSNotification.Name("UIApplicationDidBecomeActiveNotification"), object: nil, queue: nil) { [weak self] _ in
 +            self?.refreshAyuRegistryIfStale(interval: 10.0)
 +        }
++        DispatchQueue.main.async { [weak self] in
++            guard let self else { return }
++            self.registryRefreshTimer = Timer.scheduledTimer(withTimeInterval: 30.0, repeats: true) { [weak self] _ in
++                self?.refreshAyuRegistryIfStale(interval: 30.0)
++            }
++        }
 +    }
 +
-+    /// Whether this account may hand out AyuGram for iOS badges and labels from a profile.
-+    /// The admin UI is tied to the creator's Telegram account, then cross-checked against the
-+    /// signed badge-server owner identity. Matching a spoofable profile name is never sufficient.
-+    /// GitHub is the registry's source of truth. This only exposes the local editor UI; GitHub
-+    /// repository permissions and reviewed commits control who can actually publish changes.
++    /// Whether this account may open the local badge editor. The Telegram bot independently
++    /// authenticates the actual sender ID before dispatching any registry change. A peerId field
++    /// copied in the JSON is data only; it never authorizes the person sending it.
 +    private static let badgeAdministrators: Set<Int64> = [2013284980]
 +
 +    public func canManageBadges(accountPeerId: Int64) -> Bool {
@@ -187936,9 +187941,9 @@ index 00000000..b68f5e52
 +        let _ = self.acceptAyuRegistry(data: data, signature: String(decoding: signature, as: UTF8.self), save: false)
 +    }
 +
-+    /// The registry is re-read every 15 minutes while the app runs, so new badges appear
-+    /// without a relaunch.
-+    private func refreshAyuRegistryIfStale(interval: Double = 15.0 * 60.0) {
++    /// The signed registry is re-read every 30 seconds while the app runs, so bot updates appear
++    /// without a relaunch. A cache-busting query avoids stale raw-content CDN responses.
++    private func refreshAyuRegistryIfStale(interval: Double = 30.0) {
 +        let now = CFAbsoluteTimeGetCurrent()
 +        self.lock.lock()
 +        let stale = now - self.lastRegistryRefresh > interval
@@ -187955,7 +187960,8 @@ index 00000000..b68f5e52
 +    /// produced by Actions using a repository secret and verified before any values are applied.
 +    private func refreshAyuRegistry() {
 +        let root = "https://raw.githubusercontent.com/bloggervat/100gram/main/badges/registry"
-+        guard let registryURL = URL(string: root + ".json"), let signatureURL = URL(string: root + ".sig") else { return }
++        let cacheBuster = Int(Date().timeIntervalSince1970 / 30.0)
++        guard let registryURL = URL(string: root + ".json?v=\(cacheBuster)"), let signatureURL = URL(string: root + ".sig?v=\(cacheBuster)") else { return }
 +        var request = URLRequest(url: registryURL, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15.0)
 +        request.httpMethod = "GET"
 +        AyuSupportersManager.session.dataTask(with: request) { [weak self] data, response, _ in
@@ -220621,7 +220627,7 @@ new file mode 100644
 index 00000000..1af18a60
 --- /dev/null
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -0,0 +1,1626 @@
+@@ -0,0 +1,1646 @@
 +import Foundation
 +import UIKit
 +import Display
@@ -220835,14 +220841,16 @@ index 00000000..1af18a60
 +    let selectCountry: () -> Void
 +    let openGifts: () -> Void
 +    let openPage: (AyuDeskPage) -> Void
++    let quickGrant: () -> Void
 +
-+    init(context: AccountContext, updateDraft: @escaping ((inout AyuDeskDraft) -> Void) -> Void, chooseEmoji: @escaping () -> Void, selectCountry: @escaping () -> Void, openGifts: @escaping () -> Void, openPage: @escaping (AyuDeskPage) -> Void) {
++    init(context: AccountContext, updateDraft: @escaping ((inout AyuDeskDraft) -> Void) -> Void, chooseEmoji: @escaping () -> Void, selectCountry: @escaping () -> Void, openGifts: @escaping () -> Void, openPage: @escaping (AyuDeskPage) -> Void, quickGrant: @escaping () -> Void) {
 +        self.context = context
 +        self.updateDraft = updateDraft
 +        self.chooseEmoji = chooseEmoji
 +        self.selectCountry = selectCountry
 +        self.openGifts = openGifts
 +        self.openPage = openPage
++        self.quickGrant = quickGrant
 +    }
 +}
 +
@@ -220929,12 +220937,13 @@ index 00000000..1af18a60
 +    case editsSelf(String, Bool)
 +    case bubbleFrame(String, Bool)
 +    case bubbleFrameInfo(String)
++    case testGrant(String)
 +
 +    var section: ItemListSectionId {
 +        switch self {
 +        case .previewHeader, .previewPeer, .previewPhone, .previewUsername, .previewTon:
 +            return AyuDeskSection.preview.rawValue
-+        case .hubRow, .giftsRow, .bubbleFrame, .bubbleFrameInfo:
++        case .hubRow, .giftsRow, .bubbleFrame, .bubbleFrameInfo, .testGrant:
 +            return AyuDeskSection.hub.rawValue
 +        case .badgeHeader, .badgeSwitch, .badgeEmoji, .badgeEmojiReset, .badgeText, .badgeInfo:
 +            return AyuDeskSection.badge.rawValue
@@ -220962,6 +220971,7 @@ index 00000000..1af18a60
 +        case .giftsRow: return 60
 +        case .bubbleFrame: return 70
 +        case .bubbleFrameInfo: return 71
++        case .testGrant: return 72
 +        case .badgeHeader: return 100
 +        case .badgeSwitch: return 101
 +        case .badgeEmoji: return 102
@@ -221032,6 +221042,7 @@ index 00000000..1af18a60
 +        case let (.editsSelf(a, x), .editsSelf(b, y)): return a == b && x == y
 +        case let (.bubbleFrame(a, x), .bubbleFrame(b, y)): return a == b && x == y
 +        case let (.bubbleFrameInfo(a), .bubbleFrameInfo(b)): return a == b
++        case let (.testGrant(a), .testGrant(b)): return a == b
 +        default: return false
 +        }
 +    }
@@ -221157,6 +221168,10 @@ index 00000000..1af18a60
 +            })
 +        case let .bubbleFrameInfo(text):
 +            return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
++        case let .testGrant(title):
++            return ItemListActionItem(presentationData: presentationData, title: title, kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
++                arguments.quickGrant()
++            })
 +        }
 +    }
 +}
@@ -221226,6 +221241,9 @@ index 00000000..1af18a60
 +        if !isOwnBadge && !selfEdit {
 +            entries.append(.grantsGifts(ru ? "Может выдавать NFT" : "Can grant NFTs", draft.grantsGifts))
 +            entries.append(.editsSelf(ru ? "Может менять это в своём профиле" : "Can change this on their profile", draft.editsSelf))
++        }
++        if AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) {
++            entries.append(.testGrant(ru ? "Убрать ограничение — выдать без заявки (тест)" : "Remove restriction — grant without application (test)"))
 +        }
 +        return entries
 +    }
@@ -221345,6 +221363,14 @@ index 00000000..1af18a60
 +        pushImpl?(ayuGiftDeskController(context: context, peerId: peerId, nftOnly: false))
 +    }, openPage: { page in
 +        openPageImpl?(page)
++    }, quickGrant: {
++        guard AyuSupportersManager.shared.canManageBadges(accountPeerId: context.account.peerId.id._internalGetInt64Value()) else { return }
++        let presentationData = context.sharedContext.currentPresentationData.with { $0 }
++        let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
++            TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
++            TextAlertAction(type: .defaultAction, title: ru ? "Выдать без заявки" : "Grant without application", action: { saveImpl?() })
++        ]))
 +    })
 +
 +    let peerSignal = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: enginePeerId))
@@ -221647,9 +221673,9 @@ index 00000000..1af18a60
 +    }
 +    let accountPeerId = context.account.peerId.id._internalGetInt64Value()
 +    if AyuSupportersManager.shared.canManageBadges(accountPeerId: accountPeerId) {
-+        UIPasteboard.general.string = json
-+        context.sharedContext.applicationBindings.openUrl("https://github.com/bloggervat/100gram/actions/workflows/admin-badge-registry.yml")
-+        present(textAlertController(context: context, title: "GitHub Actions", text: ru ? "Изменение скопировано в буфер. На открывшейся странице нажми Run workflow, вставь JSON в registry_change и запусти. Workflow сам проверит изменение, опубликует registry в main и подпишет его. Публиковать может только аккаунт GitHub с правом записи в репозиторий." : "The change is in the clipboard. On the page that just opened, press Run workflow, paste the JSON into registry_change and start it. The workflow validates the change, publishes the registry to main and signs it. Only a GitHub account with repository write access can publish.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
++        let encoded = ("/change " + json).addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")) ?? ""
++        context.sharedContext.applicationBindings.openUrl("tg://msg?text=\(encoded)")
++        present(textAlertController(context: context, title: "Telegram", text: ru ? "Изменение подготовлено. Выбери чат бота Badge Admin и отправь команду — бот проверит Telegram ID и передаст обновление на публикацию." : "Change prepared. Choose the Badge Admin bot chat and send the command; the bot verifies your Telegram ID and submits the update.", actions: [TextAlertAction(type: .defaultAction, title: "OK", action: {})]))
 +        completion(true)
 +        return
 +    }
