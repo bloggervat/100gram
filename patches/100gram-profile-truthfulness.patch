@@ -1,0 +1,48 @@
+diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+--- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
++++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+@@ -608,1 +608,1 @@
+-            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
++            entries.append(.bubbleFrameInfo(ru ? "Рамка сообщений отображается локально на этом устройстве. Другие пользователи не увидят это изменение." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
+@@ -608,1 +608,1 @@
+-            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
++            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The message frame is displayed locally on this device. Other users will not see this change."))
+@@ -662,1 +662,1 @@
+-        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
++        entries.append(.usernamesInfo(ru ? "Локальные подписи в профиле этого устройства; поиск Telegram по ним не меняется." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
+@@ -662,1 +662,1 @@
+-        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
++        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Local profile labels on this device; Telegram search is unchanged."))
+@@ -671,1 +671,1 @@
+-        entries.append(.phoneInfo(ru ? "В 100gram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "100gram shows this number in the profile. The person is found by it and by the real one."))
++        entries.append(.phoneInfo(ru ? "Локальный номер для отображения на этом устройстве; звонки, поиск и настоящий номер не меняются." : "100gram shows this number in the profile. The person is found by it and by the real one."))
+@@ -671,1 +671,1 @@
+-        entries.append(.phoneInfo(ru ? "В 100gram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "100gram shows this number in the profile. The person is found by it and by the real one."))
++        entries.append(.phoneInfo(ru ? "В 100gram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "A local display number on this device; calls, search and the real number are unchanged."))
+@@ -681,1 +681,1 @@
+-        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в 100gram. Пусто — настоящий рейтинг Telegram." : "Visual only: the level mark and rating screen in the profile, for everyone on 100gram. Empty means Telegram's real rating."))
++        entries.append(.ratingInfo(ru ? "Только локальная визуальная имитация на этом устройстве; на рейтинг Telegram не влияет." : "Visual only: the level mark and rating screen in the profile, for everyone on 100gram. Empty means Telegram's real rating."))
+@@ -681,1 +681,1 @@
+-        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в 100gram. Пусто — настоящий рейтинг Telegram." : "Visual only: the level mark and rating screen in the profile, for everyone on 100gram. Empty means Telegram's real rating."))
++        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в 100gram. Пусто — настоящий рейтинг Telegram." : "A local visual simulation on this device only; it does not affect Telegram's rating."))
+@@ -736,1 +736,1 @@
+-        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Сохранить текущие изменения бейджа локально на этом устройстве? Другие пользователи их не увидят." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
+@@ -736,1 +736,1 @@
+-        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Save the current badge changes locally on this device? Other users will not see them.", actions: [
+@@ -888,1 +888,1 @@
+-                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено. Остальные увидят после перезахода в приложение." : "Saved. Others will see it when they return to the app.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
++                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено только на этом устройстве. Другие пользователи это изменение не увидят." : "Saved. Others will see it when they return to the app.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
+@@ -888,1 +888,1 @@
+-                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено. Остальные увидят после перезахода в приложение." : "Saved. Others will see it when they return to the app.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
++                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено. Остальные увидят после перезахода в приложение." : "Saved on this device only. Other users will not see this change.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
+@@ -1274,1 +1274,1 @@
+-        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "Everyone on 100gram sees it, marked as granted in 100gram."))
++        entries.append(.linkInfo(ru ? "NFT-предпросмотр хранится только на этом устройстве и не синхронизируется с другими пользователями." : "Everyone on 100gram sees it, marked as granted in 100gram."))
+@@ -1274,1 +1274,1 @@
+-        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "Everyone on 100gram sees it, marked as granted in 100gram."))
++        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "The NFT preview is stored on this device only and is not synced to other users."))
+@@ -901,1 +901,1 @@
+-/// The change the server applies: only what differs from the registry, NSNull to clear.
++/// Local profile changes: only fields that differ from the local snapshot, NSNull to clear.
