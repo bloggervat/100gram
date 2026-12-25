@@ -14,6 +14,16 @@ on:
       - tools/**
       - upstream.json
       - .github/workflows/build.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - patches/**
+      - assets/**
+      - ci/**
+      - plugins/**
+      - tools/**
+      - upstream.json
+      - .github/workflows/build.yml
   workflow_dispatch:
     inputs:
       configuration:
@@ -89,14 +99,14 @@ jobs:
             python3 ci/test_models.py telegram | tee "$RUNNER_TEMP/ayu-tests.log"
           } 2>&1 | tee "$RUNNER_TEMP/ayu-checks.log"
       - name: Fetch pinned native dependencies
-        if: github.event_name == 'push' || inputs.native_build
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.native_build
         run: |
           set -euo pipefail
           # Shallow first (much less to download); fall back to full history if a host refuses SHA fetches.
           git -C telegram submodule update --init --recursive --jobs=8 --depth=1 \
             || git -C telegram submodule update --init --recursive --jobs=8
       - name: Restore Bazel disk cache
-        if: github.event_name == 'push' || inputs.native_build
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.native_build
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ayu-bazel-cache
@@ -104,10 +114,10 @@ jobs:
           restore-keys: |
             ayu-bazel-${{ env.CONFIGURATION }}-${{ hashFiles('upstream.json') }}-
       - name: Build native 100gram port
-        if: github.event_name == 'push' || inputs.native_build
+        if: github.event_name == 'push' || github.event_name == 'pull_request' || inputs.native_build
         run: python3 -u ci/build.py telegram --phase port --configuration "$CONFIGURATION"
       - name: TrollStore package
-        if: success() && (github.event_name == 'push' || inputs.native_build)
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request' || inputs.native_build)
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -130,7 +140,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Attest the IPA (proves which commit it was built from)
-        if: success() && (github.event_name == 'push' || inputs.native_build)
+        if: success() && (github.event_name == 'push' || github.event_name == 'pull_request' || inputs.native_build)
         continue-on-error: true
         uses: actions/attest-build-provenance@v2
         with:
