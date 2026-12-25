@@ -74,15 +74,13 @@ class ProfileSyncContractTests(unittest.TestCase):
             fix_text = fix.read_text()
             gift_diff = fix_text[fix_text.index(f"diff --git a/{gift_path}"):]
             gift_lines = gift_diff.splitlines()
-            gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2371,3"))
-            gift_context_before = gift_lines[gift_hunk + 1][1:]
-            old_gift_line = gift_lines[gift_hunk + 2][1:]
-            gift_context_after = gift_lines[gift_hunk + 3][1:]
-            gift.write_text("\n".join(["// fixture"] * 2370 + [gift_context_before, old_gift_line, gift_context_after]) + "\n")
+            gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2372,1"))
+            old_gift_line = next(line[1:] for line in gift_lines[gift_hunk + 1:] if line.startswith("-") and not line.startswith("---"))
+            gift.write_text("\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
-            subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
-            subprocess.run(["git", "apply", str(fix)], cwd=directory, check=True)
+            subprocess.run(["git", "apply", "--unidiff-zero", "--check", str(fix)], cwd=directory, check=True)
+            subprocess.run(["git", "apply", "--unidiff-zero", str(fix)], cwd=directory, check=True)
 
             editor_result = editor.read_text()
             interface_result = interface.read_text()
