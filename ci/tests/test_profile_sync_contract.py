@@ -78,7 +78,7 @@ class ProfileSyncContractTests(unittest.TestCase):
             gift_context_before = gift_lines[gift_hunk + 1][1:]
             old_gift_line = gift_lines[gift_hunk + 2][1:]
             gift_context_after = gift_lines[gift_hunk + 3][1:]
-            gift.write_text("\n".join(["// fixture"] * 2365 + [gift_context_before, old_gift_line, gift_context_after]) + "\n")
+            gift.write_text("\n".join(["// fixture"] * 2371 + [gift_context_before, old_gift_line, gift_context_after]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
