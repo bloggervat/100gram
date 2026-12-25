@@ -11,3 +11,10 @@
 - CI is configured to produce unsigned native artifacts. Consult TEST_RESULTS.md and the linked run for actual build results. Successful authentication, installation and hidden receipts require device testing.
 - Ghost Mode suppresses ordinary cloud history/discussion receipts, explicit online status and selected input activities. It preserves secret-chat read/expiration processing, media-consumption receipts, story views and group-call speaking indicators. Sending a message, another logged-in client or already transmitted requests can reveal activity. Later reads with the mode disabled can acknowledge earlier messages.
 - Settings update observers are per Network instance. Restarted extensions load the persisted account file, but live cross-process notification is not implemented.
+
+## 100gram profile customization
+
+- The profile desk's editable badge/label, alternate usernames, display phone, TON/rating values, avatar frame, name style, message frame, NFT grants and gift signatures are currently stored in the local app's `UserDefaults` and in-memory manager. They are **not synchronized to other users or devices**. The follow-up UI patch labels these controls as local-only instead of claiming global visibility.
+- The creator label for Telegram ID `2013284980` is a hardcoded client-side display rule. It is not proof of identity and is not server-authorized.
+- `canManageBadges` is a client-side UI gate only. It must not be treated as authorization for publishing shared profile data. Any future shared write path needs a trusted backend, authenticated Telegram identity, server-side authorization, validation, rate limits and signed/read-only registry distribution.
+- A live shared profile/NFT registry and its publication endpoint are not implemented. Do not remove the local-only warnings or mark profile customization as cross-user complete until a backend and multi-account tests exist.

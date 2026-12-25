@@ -1,0 +1,76 @@
+diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+--- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
++++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+@@ -79,3 +79,3 @@
+     var editsSelf = false
+-    /// The owner's gold bubble frame, on or off for every 100gram user at once.
++    /// The owner's gold bubble frame preference stored locally by this client.
+     var bubbleFrame = true
+@@ -607,3 +607,3 @@
+             entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
+-            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
++            entries.append(.bubbleFrameInfo(ru ? "Рамка сообщений отображается локально на этом устройстве. Другие пользователи не увидят это изменение." : "The message frame is displayed locally on this device. Other users will not see this change."))
+         }
+@@ -661,3 +661,3 @@
+         }
+-        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
++        entries.append(.usernamesInfo(ru ? "Локальные подписи в профиле этого устройства; поиск Telegram по ним не меняется." : "Local profile labels on this device; Telegram search is unchanged."))
+     }
+@@ -670,3 +670,3 @@
+         }
+-        entries.append(.phoneInfo(ru ? "В 100gram в профиле виден этот номер. Найти человека можно и по нему, и по настоящему." : "100gram shows this number in the profile. The person is found by it and by the real one."))
++        entries.append(.phoneInfo(ru ? "Локальный номер для отображения на этом устройстве; звонки, поиск и настоящий номер не меняются." : "A local display number on this device; calls, search and the real number are unchanged."))
+     }
+@@ -680,3 +680,3 @@
+         entries.append(.ratingStars(ru ? "Баллы" : "Points", draft.ratingStars))
+-        entries.append(.ratingInfo(ru ? "Только визуально: значок уровня и экран рейтинга в профиле, у всех в 100gram. Пусто — настоящий рейтинг Telegram." : "Visual only: the level mark and rating screen in the profile, for everyone on 100gram. Empty means Telegram's real rating."))
++        entries.append(.ratingInfo(ru ? "Только локальная визуальная имитация на этом устройстве; на рейтинг Telegram не влияет." : "A local visual simulation on this device only; it does not affect Telegram's rating."))
+     }
+@@ -735,3 +735,3 @@
+         let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+-        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Сохранить текущие изменения бейджа локально на этом устройстве? Другие пользователи их не увидят." : "Save the current badge changes locally on this device? Other users will not see them.", actions: [
+             TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
+@@ -887,3 +887,3 @@
+                     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+-                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено. Остальные увидят после перезахода в приложение." : "Saved. Others will see it when they return to the app.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
++                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено только на этом устройстве. Другие пользователи это изменение не увидят." : "Saved on this device only. Other users will not see this change.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
+                 }
+@@ -900,3 +900,3 @@
+ 
+-/// The change the server applies: only what differs from the registry, NSNull to clear.
++/// Local profile changes: only fields that differ from the local snapshot, NSNull to clear.
+ private func ayuDeskChange(state: AyuDeskState, isOwnBadge: Bool, canEditOwnerFrame: Bool, realUsername: String?, ru: Bool) -> Result<[String: Any], AyuDeskError> {
+@@ -1273,3 +1273,3 @@
+         entries.append(.linkAction(ru ? "Взять модель, фон, узор и номер" : "Use its model, backdrop, pattern and number", !link.trimmingCharacters(in: .whitespaces).isEmpty))
+-        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "Everyone on 100gram sees it, marked as granted in 100gram."))
++        entries.append(.linkInfo(ru ? "NFT-предпросмотр хранится только на этом устройстве и не синхронизируется с другими пользователями." : "The NFT preview is stored on this device only and is not synced to other users."))
+ 
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
+--- a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
+@@ -215,3 +215,3 @@
+ 
+-/// How a sponsor styles their own name, for everyone on 100gram ("nameStyle" in the registry).
++/// How a sponsor styles their own name when a signed shared registry supplies the style.
+ public struct AyuNameStyle: Equatable {
+@@ -304,5 +304,5 @@
+ 
+-    /// Whether this account may open the local badge editor. The Telegram bot independently
++    /// This client-side UI gate controls who can open the local badge editor. It is not
+-    /// authenticates the actual sender ID before dispatching any registry change. A peerId field
++    /// server-side authorization; local app checks cannot securely authorize shared registry writes.
+-    /// copied in the JSON is data only; it never authorizes the person sending it.
++    /// Shared writes must be authenticated and authorized by a trusted server.
+     private static let badgeAdministrators: Set<Int64> = [2013284980]
+@@ -552,3 +552,3 @@
+ 
+-    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
++    /// Whether this client locally renders the owner's bubbles with a gold frame.
+     public var ownerBubbleFrameEnabled: Bool {
+diff --git a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
+--- a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
++++ b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
+@@ -2372,1 +2372,1 @@
+-            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Её увидят все, у кого 100gram. Пусто — убрать." : "Everyone on 100gram sees it. Leave empty to remove it.", preferredStyle: .alert)
++            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Подпись сохраняется локально на этом устройстве. Пусто — убрать." : "The signature is stored on this device only. Leave empty to remove it.", preferredStyle: .alert)
