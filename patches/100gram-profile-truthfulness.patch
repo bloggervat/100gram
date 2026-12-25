@@ -49,6 +49,6 @@ diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift 
 diff --git a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
 --- a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
 +++ b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
-@@ -43,1 +43,1 @@
+@@ -2333,1 +2367,1 @@
 -            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Её увидят все, у кого 100gram. Пусто — убрать." : "Everyone on 100gram sees it. Leave empty to remove it.", preferredStyle: .alert)
 +            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Подпись сохраняется локально на этом устройстве. Пусто — убрать." : "The signature is stored on this device only. Leave empty to remove it.", preferredStyle: .alert)
