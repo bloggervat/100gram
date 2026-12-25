@@ -73,7 +73,7 @@ class ProfileSyncContractTests(unittest.TestCase):
             fix_text = fix.read_text()
             gift_diff = fix_text[fix_text.index(f"diff --git a/{gift_path}"):]
             old_gift_line = next(line[1:] for line in gift_diff.splitlines() if line.startswith("-") and not line.startswith("---"))
-            gift.write_text("\n".join(["// fixture"] * 2332 + [old_gift_line]) + "\n")
+            gift.write_text("\n".join(["// fixture"] * 2366 + [old_gift_line]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
