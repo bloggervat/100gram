@@ -8,6 +8,24 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def added_file_from_patch(patch: str, path: str) -> str:
+    marker = f"diff --git a/{path} b/{path}"
+    start = patch.index(marker)
+    end = patch.find("\ndiff --git ", start + len(marker))
+    section = patch[start:] if end < 0 else patch[start:end]
+    lines = section.splitlines()
+    hunk = next(i for i, line in enumerate(lines) if line.startswith("@@ -0,0 +1,"))
+    result = []
+    for line in lines[hunk + 1:]:
+        if line.startswith("diff --git "):
+            break
+        if line.startswith("+") and not line.startswith("+++"):
+            result.append(line[1:])
+        else:
+            break
+    return "\n".join(result) + "\n"
+
+
 class ProfileSyncContractTests(unittest.TestCase):
     def test_profile_and_gift_editor_is_explicitly_local_only(self):
         patch = (ROOT / "patches" / "100gram-port.patch").read_text()
@@ -24,6 +42,8 @@ class ProfileSyncContractTests(unittest.TestCase):
             "calls, search and the real number are unchanged.",
             "does not affect Telegram's rating.",
             "is not synced to other users.",
+            "The signature is stored on this device only.",
+            "local app checks cannot securely authorize shared registry writes.",
         ):
             self.assertIn(text, fixes)
 
@@ -31,39 +51,43 @@ class ProfileSyncContractTests(unittest.TestCase):
         self.assertNotIn("Everyone on 100gram sees it", fixes)
         self.assertNotIn("directly through the bot", fixes)
 
-    def test_follow_up_patch_applies_to_the_generated_editor_source(self):
+    def test_follow_up_patch_applies_to_all_generated_and_modified_sources(self):
         main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
-        marker = "diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
-        start = main_patch.index(marker)
-        end = main_patch.find("\ndiff --git ", start + len(marker))
-        section = main_patch[start:] if end < 0 else main_patch[start:end]
-        lines = section.splitlines()
-        hunk = next(i for i, line in enumerate(lines) if line.startswith("@@ -0,0 +1,"))
-        source_lines = []
-        for line in lines[hunk + 1:]:
-            if line.startswith("diff --git "):
-                break
-            if line.startswith("+") and not line.startswith("+++"):
-                source_lines.append(line[1:])
-            elif line.startswith("\\"):
-                continue
-            else:
-                break
-        self.assertGreater(len(source_lines), 1000)
+        fix = ROOT / "patches" / "100gram-profile-truthfulness.patch"
+
+        editor_path = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
+        interface_path = "submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift"
+        gift_path = "submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift"
 
         with tempfile.TemporaryDirectory() as directory:
-            target = Path(directory) / "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
-            target.parent.mkdir(parents=True)
-            target.write_text("\n".join(source_lines) + "\n")
+            root = Path(directory)
+            editor = root / editor_path
+            interface = root / interface_path
+            gift = root / gift_path
+            for target in (editor, interface, gift):
+                target.parent.mkdir(parents=True, exist_ok=True)
+
+            editor.write_text(added_file_from_patch(main_patch, editor_path))
+            interface.write_text(added_file_from_patch(main_patch, interface_path))
+
+            fix_text = fix.read_text()
+            gift_diff = fix_text[fix_text.index(f"diff --git a/{gift_path}"):]
+            old_gift_line = next(line[1:] for line in gift_diff.splitlines() if line.startswith("-") and not line.startswith("---"))
+            gift.write_text("\n".join(["// fixture"] * 2332 + [old_gift_line]) + "\n")
+
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
-            fix = ROOT / "patches" / "100gram-profile-truthfulness.patch"
             subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
             subprocess.run(["git", "apply", str(fix)], cwd=directory, check=True)
-            result = target.read_text()
-            self.assertIn("Other users will not see this change.", result)
-            self.assertIn("Локальные подписи в профиле этого устройства", result)
-            self.assertNotIn("Others will see it when they return to the app.", result)
-            self.assertNotIn("directly through the bot", result)
+
+            editor_result = editor.read_text()
+            interface_result = interface.read_text()
+            gift_result = gift.read_text()
+            self.assertIn("Other users will not see this change.", editor_result)
+            self.assertIn("Локальные подписи в профиле этого устройства", editor_result)
+            self.assertIn("Shared writes must be authenticated and authorized by a trusted server.", interface_result)
+            self.assertIn("The signature is stored on this device only.", gift_result)
+            self.assertNotIn("Others will see it when they return to the app.", editor_result)
+            self.assertNotIn("directly through the bot", editor_result)
 
     def test_build_applies_the_follow_up_after_the_main_port(self):
         prepare = (ROOT / "ci" / "prepare.py").read_text()
