@@ -18,6 +18,8 @@ if actual != pin["commit"]:
     raise SystemExit("Upstream commit differs from upstream.json; refusing to apply a mismatched patch")
 patches = [
     root / "patches" / "100gram-port.patch",
+    # Correct UI copy after the original port patch: profile and gift edits are local-only.
+    root / "patches" / "100gram-profile-truthfulness.patch",
 ]
 for patch in patches:
     # The port patch contains Git binary sections; --recount rewrites hunk boundaries
