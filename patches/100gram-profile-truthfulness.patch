@@ -1,6 +1,9 @@
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+@@ -80,1 +80,1 @@
+-    /// The owner's gold bubble frame, on or off for every 100gram user at once.
++    /// The owner's gold bubble frame preference stored locally by this client.
 @@ -608,1 +608,1 @@
 -            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
 +            entries.append(.bubbleFrameInfo(ru ? "Рамка сообщений отображается локально на этом устройстве. Другие пользователи не увидят это изменение." : "The message frame is displayed locally on this device. Other users will not see this change."))
@@ -25,3 +28,27 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
 @@ -901,1 +901,1 @@
 -/// The change the server applies: only what differs from the registry, NSNull to clear.
 +/// Local profile changes: only fields that differ from the local snapshot, NSNull to clear.
+diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
+--- a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
++++ b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
+@@ -216,1 +216,1 @@
+-/// How a sponsor styles their own name, for everyone on 100gram ("nameStyle" in the registry).
++/// How a sponsor styles their own name when a signed shared registry supplies the style.
+@@ -305,1 +305,1 @@
+-    /// Whether this account may open the local badge editor. The Telegram bot independently
++    /// This client-side UI gate controls who can open the local badge editor. It is not
+@@ -306,1 +306,1 @@
+-    /// authenticates the actual sender ID before dispatching any registry change. A peerId field
++    /// server-side authorization; local app checks cannot securely authorize shared registry writes.
+@@ -307,1 +307,1 @@
+-    /// copied in the JSON is data only; it never authorizes the person sending it.
++    /// Shared writes must be authenticated and authorized by a trusted server.
+@@ -553,1 +553,1 @@
+-    /// Whether the owner's bubbles are framed in gold, for every 100gram user alike.
++    /// Whether this client locally renders the owner's bubbles with a gold frame.
+diff --git a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
+--- a/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
++++ b/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift
+@@ -43,1 +43,1 @@
+-            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Её увидят все, у кого 100gram. Пусто — убрать." : "Everyone on 100gram sees it. Leave empty to remove it.", preferredStyle: .alert)
++            let alert = UIAlertController(title: ru ? "Подпись подарка" : "Gift signature", message: ru ? "Подпись сохраняется локально на этом устройстве. Пусто — убрать." : "The signature is stored on this device only. Leave empty to remove it.", preferredStyle: .alert)
