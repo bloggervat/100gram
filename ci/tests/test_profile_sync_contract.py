@@ -1,4 +1,6 @@
 """Guard against UI promises that local profile edits sync to other users."""
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,12 +13,10 @@ class ProfileSyncContractTests(unittest.TestCase):
         patch = (ROOT / "patches" / "100gram-port.patch").read_text()
         fixes = (ROOT / "patches" / "100gram-profile-truthfulness.patch").read_text()
 
-        # The current implementation persists to UserDefaults and applies only to this client.
         self.assertIn('let key = "100gram.profile.local.\\(peerId)"', patch)
         self.assertIn("UserDefaults.standard.set(saved, forKey: key)", patch)
         self.assertIn("AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)", patch)
 
-        # The follow-up patch must replace every misleading cross-device statement.
         for text in (
             "Other users will not see this change.",
             "Other users will not see them.",
@@ -32,13 +32,10 @@ class ProfileSyncContractTests(unittest.TestCase):
         self.assertNotIn("directly through the bot", fixes)
 
     def test_follow_up_patch_applies_to_the_generated_editor_source(self):
-        import subprocess
-        import tempfile
-
         main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
         marker = "diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
         start = main_patch.index(marker)
-        end = main_patch.find("\\ndiff --git ", start + len(marker))
+        end = main_patch.find("\ndiff --git ", start + len(marker))
         section = main_patch[start:] if end < 0 else main_patch[start:end]
         lines = section.splitlines()
         hunk = next(i for i, line in enumerate(lines) if line.startswith("@@ -0,0 +1,"))
@@ -48,7 +45,7 @@ class ProfileSyncContractTests(unittest.TestCase):
                 break
             if line.startswith("+") and not line.startswith("+++"):
                 source_lines.append(line[1:])
-            elif line.startswith("\\\\"):
+            elif line.startswith("\\"):
                 continue
             else:
                 break
@@ -57,7 +54,7 @@ class ProfileSyncContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             target = Path(directory) / "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
             target.parent.mkdir(parents=True)
-            target.write_text("\\n".join(source_lines) + "\\n")
+            target.write_text("\n".join(source_lines) + "\n")
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             fix = ROOT / "patches" / "100gram-profile-truthfulness.patch"
             subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
