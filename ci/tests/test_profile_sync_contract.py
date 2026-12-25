@@ -47,9 +47,10 @@ class ProfileSyncContractTests(unittest.TestCase):
         ):
             self.assertIn(text, fixes)
 
-        self.assertNotIn("Others will see it when they return to the app.", fixes)
-        self.assertNotIn("Everyone on 100gram sees it", fixes)
-        self.assertNotIn("directly through the bot", fixes)
+        added = "\n".join(line[1:] for line in fixes.splitlines() if line.startswith("+") and not line.startswith("+++"))
+        self.assertNotIn("Others will see it when they return to the app.", added)
+        self.assertNotIn("Everyone on 100gram sees it", added)
+        self.assertNotIn("directly through the bot", added)
 
     def test_follow_up_patch_applies_to_all_generated_and_modified_sources(self):
         main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
@@ -72,8 +73,12 @@ class ProfileSyncContractTests(unittest.TestCase):
 
             fix_text = fix.read_text()
             gift_diff = fix_text[fix_text.index(f"diff --git a/{gift_path}"):]
-            old_gift_line = next(line[1:] for line in gift_diff.splitlines() if line.startswith("-") and not line.startswith("---"))
-            gift.write_text("\n".join(["// fixture"] * 2366 + [old_gift_line]) + "\n")
+            gift_lines = gift_diff.splitlines()
+            gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2366,3"))
+            gift_context_before = gift_lines[gift_hunk + 1][1:]
+            old_gift_line = gift_lines[gift_hunk + 2][1:]
+            gift_context_after = gift_lines[gift_hunk + 3][1:]
+            gift.write_text("\n".join(["// fixture"] * 2365 + [gift_context_before, old_gift_line, gift_context_after]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--check", str(fix)], cwd=directory, check=True)
