@@ -9,7 +9,7 @@ A Cloudflare Worker + D1 service for sharing decorative 100gram profile data bet
 - Up to eight profile tags.
 - Avatar frame and scale, plus the 100gram message-frame preference.
 - Alternate display usernames.
-- Local 100gram collectibles (NFT-style display items).
+- Local 100gram collectibles (NFT-style display items) and validated local gift actions.
 
 These are 100gram-only cosmetics. A local collectible is not a blockchain NFT or a Telegram collectible, and custom badge metadata does not grant Telegram verification, Premium or other server entitlements.
 
