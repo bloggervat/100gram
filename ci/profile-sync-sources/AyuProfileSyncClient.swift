@@ -30,6 +30,7 @@ public final class AyuProfileSyncClient {
             queue: .main,
             using: { [weak self] notification in
                 guard let self, let peerId = notification.userInfo?["peerId"] as? Int64 else { return }
+                UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: peerId))
                 self.publishLocalProfile(peerId: peerId)
             }
         )
@@ -235,7 +236,7 @@ public final class AyuProfileSyncClient {
             return
         }
         var safe = values.filter { Self.allowedFields.contains($0.key) }
-        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
+        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\(peerId)") ?? [:]
         if !actions.isEmpty { safe["giftActions"] = actions }
         if safe["messageFrame"] == nil, let frame = values["bubbleFrame"] as? Bool {
             safe["messageFrame"] = frame
@@ -281,7 +282,7 @@ public final class AyuProfileSyncClient {
     }
 
     private func deletedKey(peerId: Int64) -> String {
-        return "100gram.profileSync.deleted.\\(peerId)"
+        return "100gram.profileSync.deleted.\(peerId)"
     }
 
     private func keychainQuery(peerId: Int64) -> [String: Any] {
