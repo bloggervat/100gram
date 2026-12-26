@@ -39,6 +39,8 @@ class ProfileSyncContractTests(unittest.TestCase):
         self.assertIn("badgeDocumentId", editor)
         self.assertIn('change["documentId"]', editor)
         self.assertIn("restoreCustomEmoji", client)
+        self.assertIn("deletePublishedProfile", client)
+        self.assertIn("profileSync.deleted", client)
 
         self.assertIn("If profile sync is connected, other 100gram users will see it.", truth)
         self.assertIn("Profile labels are shared with 100gram users when profile sync is connected", truth)
