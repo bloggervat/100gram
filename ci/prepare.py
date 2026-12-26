@@ -18,7 +18,7 @@ if actual != pin["commit"]:
     raise SystemExit("Upstream commit differs from upstream.json; refusing to apply a mismatched patch")
 patches = [
     root / "patches" / "100gram-port.patch",
-    # Correct UI copy after the original port patch: profile and gift edits are local-only.
+    # Truthful local-first UI copy; the next overlay adds opt-in authenticated profile sync.
     root / "patches" / "100gram-profile-truthfulness.patch",
     # Unified badge settings hub, verified cross-user profile sync client and UI.
     root / "patches" / "100gram-profile-sync.patch",
