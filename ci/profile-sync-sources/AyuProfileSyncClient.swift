@@ -65,6 +65,14 @@ public final class AyuProfileSyncClient {
               let url = components.url else {
             return false
         }
+        let oldEndpoint = UserDefaults.standard.string(forKey: Self.endpointKey)
+        if oldEndpoint != url.absoluteString {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: Self.keychainService
+            ]
+            SecItemDelete(query as CFDictionary)
+        }
         UserDefaults.standard.set(url.absoluteString, forKey: Self.endpointKey)
         self.lock.lock()
         self.fetchedAt.removeAll()
@@ -173,6 +181,7 @@ public final class AyuProfileSyncClient {
                     return
                 }
                 self.storeToken(token, peerId: expectedPeerId)
+                self.publishLocalProfile(peerId: expectedPeerId)
                 completion(.success(true))
             }
         }
