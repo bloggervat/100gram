@@ -4,6 +4,11 @@ on:
   pull_request:
     paths:
       - "services/profile-sync/**"
+      - "patches/100gram-profile-sync.patch"
+      - "patches/100gram-profile-truthfulness.patch"
+      - "patches/100gram-port.patch"
+      - "ci/prepare.py"
+      - "ci/tests/test_profile_sync_contract.py"
       - ".github/workflows/profile-sync-tests.yml"
   push:
     branches:
@@ -29,3 +34,5 @@ jobs:
       - name: Check Worker syntax
         working-directory: services/profile-sync
         run: node --check src/index.js
+      - name: Test generated iOS patch integration
+        run: python -m unittest ci.tests.test_profile_sync_contract
