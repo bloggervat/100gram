@@ -4,7 +4,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 BOT_USERNAME = "YOUR_100GRAM_BOT_USERNAME"
-OWNER_TELEGRAM_ID = "2013284980"
+OWNER_TELEGRAM_ID = "SET_OWNER_TELEGRAM_ID"
 
 [[d1_databases]]
 binding = "DB"
