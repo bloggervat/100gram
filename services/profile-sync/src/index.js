@@ -170,10 +170,6 @@ async function authenticate(request, env) {
   if (!row || Number(row.expires_at) <= now() || await isBanned(row.telegram_id, env)) return null;
   return { telegramId: String(row.telegram_id), tokenHash };
 }
-function isAdmin(id, env) {
-  const ids = [String(env.OWNER_TELEGRAM_ID || ""), ...String(env.ADMIN_TELEGRAM_IDS || "").split(",")].map(x => x.trim()).filter(Boolean);
-  return ids.includes(String(id));
-}
 async function startLink(request, env) {
   if (!env.BOT_USERNAME) return fail("Bot username is not configured", 503);
   if (!(await rateLimit(env.DB, "link:" + clientIp(request), 8))) return fail("Too many attempts", 429);
