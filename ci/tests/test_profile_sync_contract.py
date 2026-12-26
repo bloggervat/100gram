@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def added_file_from_patch(patch: str, path: str) -> str:
     marker = f"diff --git a/{path} b/{path}"
     start = patch.index(marker)
-    end = patch.find("\\ndiff --git ", start + len(marker))
+    end = patch.find("\ndiff --git ", start + len(marker))
     section = patch[start:] if end < 0 else patch[start:end]
     lines = section.splitlines()
     hunk = next(i for i, line in enumerate(lines) if line.startswith("@@ -0,0 +1,"))
@@ -24,7 +24,7 @@ def added_file_from_patch(patch: str, path: str) -> str:
             result.append(line[1:])
         else:
             break
-    return "\\n".join(result) + "\\n"
+    return "\n".join(result) + "\n"
 
 
 class ProfileSyncContractTests(unittest.TestCase):
@@ -80,7 +80,7 @@ class ProfileSyncContractTests(unittest.TestCase):
             gift_lines = gift_diff.splitlines()
             gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2372,1"))
             old_gift_line = next(line[1:] for line in gift_lines[gift_hunk + 1:] if line.startswith("-") and not line.startswith("---"))
-            targets["gift"].write_text("\\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\\n")
+            targets["gift"].write_text("\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--unidiff-zero", "--check", str(truth_patch)], cwd=directory, check=True)
