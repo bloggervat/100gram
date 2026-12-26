@@ -3,7 +3,7 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/AccountContext/Sources/AyuProfileSyncClient.swift
-@@ -0,0 +1,245 @@
+@@ -0,0 +1,273 @@
 +import Foundation
 +import Security
 +import TelegramCore
@@ -563,14 +563,14 @@ diff --git a/submodules/AccountContext/Sources/AyuVerifiedRegistry.swift b/submo
 diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
-@@ -1,3 +1,4 @@
+@@ -1,2 +1,3 @@
          UserDefaults.standard.set(saved, forKey: key)
          AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)
 +        AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)
 diff --git a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
 --- a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
 +++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
-@@ -1,3 +1,4 @@
+@@ -1,2 +1,3 @@
          UserDefaults.standard.set(local, forKey: "100gram.profile.local.\(peerId)")
          AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)
 +        AyuProfileSyncClient.shared.publish(peerId: peerId, values: local)
@@ -593,7 +593,7 @@ diff --git a/submodules/SettingsUI/Sources/AyuSettingsController.swift b/submodu
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
 --- a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
 +++ b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
-@@ -1,4 +1,5 @@
+@@ -1,3 +1,4 @@
          actions[route] = body
          UserDefaults.standard.set(actions, forKey: key)
 +        NotificationCenter.default.post(name: Notification.Name("100gram.local.profile.actions.changed"), object: nil, userInfo: ["peerId": accountId])
