@@ -532,7 +532,7 @@ diff --git a/submodules/AccountContext/Sources/AyuVerifiedRegistry.swift b/submo
      public func entry(peerId: Int64) -> Entry? {
 +        AyuProfileSyncClient.shared.fetch(peerId: peerId)
          if peerId == 2013284980 { return Entry(id: String(peerId), kind: "creator", text: "Создатель", banner: nil) }
-diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
+diff --git a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 --- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 +++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift
 @@ -1,4 +1,5 @@
