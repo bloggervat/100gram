@@ -1,5 +1,6 @@
-"""Guard against UI promises that local profile edits sync to other users."""
+"""Contract tests for local-first profile edits and opt-in authenticated sync."""
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,76 +28,87 @@ def added_file_from_patch(patch: str, path: str) -> str:
 
 
 class ProfileSyncContractTests(unittest.TestCase):
-    def test_profile_and_gift_editor_is_explicitly_local_only(self):
-        patch = (ROOT / "patches" / "100gram-port.patch").read_text()
-        fixes = (ROOT / "patches" / "100gram-profile-truthfulness.patch").read_text()
-
-        self.assertIn('let key = "100gram.profile.local.\\(peerId)"', patch)
-        self.assertIn("UserDefaults.standard.set(saved, forKey: key)", patch)
-        self.assertIn("AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)", patch)
-
-        for text in (
-            "Other users will not see this change.",
-            "Other users will not see them.",
-            "Telegram search is unchanged.",
-            "calls, search and the real number are unchanged.",
-            "does not affect Telegram's rating.",
-            "is not synced to other users.",
-            "The signature is stored on this device only.",
-            "local app checks cannot securely authorize shared registry writes.",
-        ):
-            self.assertIn(text, fixes)
-
-        added = "\n".join(line[1:] for line in fixes.splitlines() if line.startswith("+") and not line.startswith("+++"))
-        self.assertNotIn("Others will see it when they return to the app.", added)
-        self.assertNotIn("Everyone on 100gram sees it", added)
-        self.assertNotIn("directly through the bot", added)
-
-    def test_follow_up_patch_applies_to_all_generated_and_modified_sources(self):
-        main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
-        fix = ROOT / "patches" / "100gram-profile-truthfulness.patch"
-
+    def test_sync_is_opt_in_and_server_authenticated(self):
+        main = (ROOT / "patches" / "100gram-port.patch").read_text()
+        truth = (ROOT / "patches" / "100gram-profile-truthfulness.patch").read_text()
+        client = (ROOT / "ci" / "profile-sync-sources" / "AyuProfileSyncClient.swift").read_text()
+        worker = (ROOT / "services" / "profile-sync" / "src" / "index.js").read_text()
         editor_path = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
-        interface_path = "submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift"
-        gift_path = "submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift"
+        editor = added_file_from_patch(main, editor_path)
+        self.assertIn("areCustomEmojiEnabled: true", editor)
+        self.assertIn("badgeDocumentId", editor)
+        self.assertIn('change["documentId"]', editor)
+        self.assertIn("restoreCustomEmoji", client)
+        self.assertIn("deletePublishedProfile", client)
+        self.assertIn("profileSync.deleted", client)
+
+        self.assertIn("If profile sync is connected, other 100gram users will see it.", truth)
+        self.assertIn("Profile labels are shared with 100gram users when profile sync is connected", truth)
+        self.assertIn("Telegram search is unchanged.", truth)
+        self.assertIn("does not affect Telegram's rating.", truth)
+        self.assertIn("it is not a Telegram collectible or blockchain NFT.", truth)
+        self.assertIn("public func fetch(peerId: Int64)", client)
+        self.assertIn('private static let defaultEndpoint = "https://100gram-profile-sync.catgor88.workers.dev"', client)
+        self.assertIn("?? Self.defaultEndpoint", client)
+        self.assertIn("SecItemAdd", client)
+        self.assertIn("customEmojiId", client)
+        self.assertIn("giftActions", worker)
+        self.assertNotIn("api_hash", client.lower())
+        self.assertNotIn("phoneNumber", client)
+
+    def test_profile_sync_installer_wires_sources_after_truthfulness_patch(self):
+        main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
+        truth_patch = ROOT / "patches" / "100gram-profile-truthfulness.patch"
+        installer = ROOT / "ci" / "apply_profile_sync.py"
+        source_paths = {
+            "editor": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift",
+            "interface": "submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift",
+            "gift": "submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewScreen.swift",
+            "avatar": "submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift",
+            "verified": "submodules/AccountContext/Sources/AyuVerifiedRegistry.swift",
+            "settings": "submodules/SettingsUI/Sources/AyuSettingsController.swift",
+            "actions": "submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift",
+        }
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            editor = root / editor_path
-            interface = root / interface_path
-            gift = root / gift_path
-            for target in (editor, interface, gift):
+            targets = {}
+            for name, path in source_paths.items():
+                target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
+                targets[name] = target
 
-            editor.write_text(added_file_from_patch(main_patch, editor_path))
-            interface.write_text(added_file_from_patch(main_patch, interface_path))
+            for name in ("editor", "interface", "avatar", "verified", "settings", "actions"):
+                targets[name].write_text(added_file_from_patch(main_patch, source_paths[name]))
 
-            fix_text = fix.read_text()
-            gift_diff = fix_text[fix_text.index(f"diff --git a/{gift_path}"):]
+            gift_text = truth_patch.read_text()
+            gift_path = source_paths["gift"]
+            gift_diff = gift_text[gift_text.index(f"diff --git a/{gift_path}"):]
             gift_lines = gift_diff.splitlines()
             gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2372,1"))
             old_gift_line = next(line[1:] for line in gift_lines[gift_hunk + 1:] if line.startswith("-") and not line.startswith("---"))
-            gift.write_text("\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\n")
+            targets["gift"].write_text("\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
-            subprocess.run(["git", "apply", "--unidiff-zero", "--check", str(fix)], cwd=directory, check=True)
-            subprocess.run(["git", "apply", "--unidiff-zero", str(fix)], cwd=directory, check=True)
+            subprocess.run(["git", "apply", "--unidiff-zero", "--check", str(truth_patch)], cwd=directory, check=True)
+            subprocess.run(["git", "apply", "--unidiff-zero", str(truth_patch)], cwd=directory, check=True)
+            subprocess.run([sys.executable, str(installer), str(root)], cwd=ROOT, check=True)
 
-            editor_result = editor.read_text()
-            interface_result = interface.read_text()
-            gift_result = gift.read_text()
-            self.assertIn("Other users will not see this change.", editor_result)
-            self.assertIn("Локальные подписи в профиле этого устройства", editor_result)
-            self.assertIn("Shared writes must be authenticated and authorized by a trusted server.", interface_result)
-            self.assertIn("The signature is stored on this device only.", gift_result)
-            self.assertNotIn("Others will see it when they return to the app.", editor_result)
-            self.assertNotIn("directly through the bot", editor_result)
+            self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: local)", targets["avatar"].read_text())
+            self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
+            self.assertIn("Настройки бейджей", targets["settings"].read_text())
+            self.assertIn("100gram.local.profile.actions.changed", targets["actions"].read_text())
+            client_path = root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift"
+            self.assertTrue(client_path.exists())
+            self.assertIn("customEmojiId", client_path.read_text())
 
-    def test_build_applies_the_follow_up_after_the_main_port(self):
+    def test_prepare_runs_installer_after_main_and_truthfulness_patches(self):
         prepare = (ROOT / "ci" / "prepare.py").read_text()
         main = prepare.index('"100gram-port.patch"')
-        follow_up = prepare.index('"100gram-profile-truthfulness.patch"')
-        self.assertLess(main, follow_up)
+        truth = prepare.index('"100gram-profile-truthfulness.patch"')
+        installer = prepare.index("apply_profile_sync.py")
+        self.assertLess(main, truth)
+        self.assertLess(truth, installer)
 
 
 if __name__ == "__main__":
