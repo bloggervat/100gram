@@ -54,10 +54,14 @@ final class AyuBadgeSettingsHubController: UITableViewController {
         tableView.deselectRow(at: indexPath, animated: true)
         switch indexPath.row {
         case 0:
-            // AyuBadgeEditor is part of the native TelegramUI port. Open its real ItemList
-            // controller directly; there is no optional bridge or placeholder alert.
-            let controller = ayuBadgeDeskController(context: self.context, peerId: self.peerId, selfEdit: true)
-            self.navigationController?.pushViewController(controller, animated: true)
+            // TelegramUI registers this bridge when the 100gram settings section is opened.
+            guard let open = AyuBadgeAdminBridge.open else {
+                self.show(self.russian ? "Открой настройки 100gram из меню профиля и повтори." : "Open 100gram settings from the profile menu, then try again.")
+                return
+            }
+            open(self.context, self.peerId, { [weak self] controller in
+                self?.navigationController?.pushViewController(controller, animated: true)
+            })
         case 1:
             self.navigationController?.pushViewController(ayuAvatarFramePicker(context: self.context, ru: self.russian), animated: true)
         default:
