@@ -35,6 +35,19 @@ async function telegram(env, method, body) {
   if (!response.ok || !result.ok) throw new Error(result.description || "Telegram API error");
   return result.result;
 }
+async function setRussianCommands(env) {
+  await telegram(env, "setMyCommands", {
+    scope: { type: "default" },
+    language_code: "ru",
+    commands: [
+      { command: "start", description: "Начать работу с 100gram" },
+      { command: "id", description: "Показать мой Telegram ID" },
+      { command: "buy", description: "Поддержать проект и купить роль" },
+      { command: "roles", description: "Посмотреть мои роли" },
+      { command: "help", description: "Помощь и список команд" }
+    ]
+  });
+}
 async function send(env, chatId, text, replyMarkup) {
   const body = { chat_id: chatId, text, disable_web_page_preview: true };
   if (replyMarkup) body.reply_markup = replyMarkup;
@@ -317,7 +330,10 @@ export async function handleTelegramUpdate(update, env) {
   }
   if (/^\/id(?:@\w+)?$/.test(text)) return send(env, message.chat.id, "Твой Telegram ID: " + telegramId);
   if (/^\/(?:start|help)(?:@\w+)?$/.test(text)) {
-    return send(env, message.chat.id,
+
+    if (/^\\/start(?:@\\w+)?$/.test(text)) {
+      try { await setRussianCommands(env); } catch (error) { console.error("setMyCommands failed:", error.message); }
+    }    return send(env, message.chat.id,
       "100gram — синхронизация профиля и поддержка проекта\n\n" +
       "/id — показать Telegram ID\n" +
       "/buy — купить роль Спонсор или Донатер\n" +
