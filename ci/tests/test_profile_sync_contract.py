@@ -35,9 +35,10 @@ class ProfileSyncContractTests(unittest.TestCase):
         worker = (ROOT / "services" / "profile-sync" / "src" / "index.js").read_text()
         editor_path = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift"
         editor = added_file_from_patch(main, editor_path)
-        for line_number, line in enumerate(editor.splitlines(), 1):
-            if any(term in line.lower() for term in ("customemoji", "documentid", "emoji", "badge", "ayulocalprofileactions", "userdata", "applylocalprofile", "post(")):
-                print(f"BADGE_EDITOR[{line_number}] {line}")
+        self.assertIn("areCustomEmojiEnabled: true", editor)
+        self.assertIn("badgeDocumentId", editor)
+        self.assertIn('change["documentId"]', editor)
+        self.assertIn("restoreCustomEmoji", client)
 
         self.assertIn("If profile sync is connected, other 100gram users will see it.", truth)
         self.assertIn("Profile labels are shared with 100gram users when profile sync is connected", truth)
