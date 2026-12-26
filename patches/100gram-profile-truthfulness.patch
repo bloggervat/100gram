@@ -8,13 +8,13 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
      var bubbleFrame = true
 @@ -607,3 +607,3 @@
              entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
--            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
+-            entries.append(.bubbleFrameInfo(ru ? "Без синхронизации рамка видна только на этом устройстве. После подключения её увидят пользователи 100gram." : "Without profile sync, the message frame is local to this device. Once connected, other 100gram users can see it."))
 +            entries.append(.bubbleFrameInfo(ru ? "Рамка сообщений отображается локально на этом устройстве. Другие пользователи не увидят это изменение." : "The message frame is displayed locally on this device. Other users will not see this change."))
          }
 @@ -661,3 +661,3 @@
          }
 -        entries.append(.usernamesInfo(ru ? "Показываются в профиле рядом с настоящим, все в 100gram находят человека по ним в поиске." : "Shown in the profile next to the real one; everyone on 100gram finds the person by them in search."))
-+        entries.append(.usernamesInfo(ru ? "Локальные подписи в профиле этого устройства; поиск Telegram по ним не меняется." : "Local profile labels on this device; Telegram search is unchanged."))
++        entries.append(.usernamesInfo(ru ? "Подписи профиля синхронизируются между 100gram при подключённой синхронизации; поиск Telegram по ним не меняется." : "Profile labels are shared with 100gram users when profile sync is connected; Telegram search is unchanged."))
      }
 @@ -670,3 +670,3 @@
          }
@@ -29,12 +29,12 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
 @@ -735,3 +735,3 @@
          let ru = presentationData.strings.baseLanguageCode.hasPrefix("ru")
 -        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Отправить текущие изменения бейджа напрямую через бота, без заявки? Доступ всё равно проверяется по Telegram ID." : "Send the current badge changes directly through the bot, without an application? Telegram ID authorization is still enforced.", actions: [
-+        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Сохранить текущие изменения бейджа локально на этом устройстве? Другие пользователи их не увидят." : "Save the current badge changes locally on this device? Other users will not see them.", actions: [
++        presentImpl?(textAlertController(context: context, title: ru ? "Тестовая выдача" : "Test grant", text: ru ? "Сохранить изменения локально? Другие пользователи 100gram увидят их только при подключённой синхронизации." : "Save these changes locally? They are shared with other 100gram users only when profile sync is connected.", actions: [
              TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {}),
 @@ -887,3 +887,3 @@
                      let presentationData = context.sharedContext.currentPresentationData.with { $0 }
 -                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено. Остальные увидят после перезахода в приложение." : "Saved. Others will see it when they return to the app.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
-+                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено только на этом устройстве. Другие пользователи это изменение не увидят." : "Saved on this device only. Other users will not see this change.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
++                    context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: ru ? "Сохранено локально. При подключённой синхронизации это увидят другие пользователи 100gram." : "Saved locally. If profile sync is connected, other 100gram users will see it.", timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
                  }
 @@ -900,3 +900,3 @@
  
@@ -44,7 +44,7 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
 @@ -1273,3 +1273,3 @@
          entries.append(.linkAction(ru ? "Взять модель, фон, узор и номер" : "Use its model, backdrop, pattern and number", !link.trimmingCharacters(in: .whitespaces).isEmpty))
 -        entries.append(.linkInfo(ru ? "Его увидят все, у кого 100gram, с пометкой, что он выдан в 100gram." : "Everyone on 100gram sees it, marked as granted in 100gram."))
-+        entries.append(.linkInfo(ru ? "NFT-предпросмотр хранится только на этом устройстве и не синхронизируется с другими пользователями." : "The NFT preview is stored on this device only and is not synced to other users."))
++        entries.append(.linkInfo(ru ? "Локальный NFT-предпросмотр синхронизируется как оформление 100gram при подключённой синхронизации; это не Telegram-подарок и не блокчейн-NFT." : "The local collectible preview syncs as 100gram profile metadata when sync is connected; it is not a Telegram collectible or blockchain NFT."))
  
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift b/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
 --- a/submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift
