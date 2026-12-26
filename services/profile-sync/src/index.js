@@ -170,7 +170,7 @@ async function authenticate(request, env) {
   return { telegramId: String(row.telegram_id), tokenHash };
 }
 function isAdmin(id, env) {
-  const ids = String(env.ADMIN_TELEGRAM_IDS || env.OWNER_TELEGRAM_ID || "").split(",").map(x => x.trim());
+  const ids = [String(env.OWNER_TELEGRAM_ID || ""), ...String(env.ADMIN_TELEGRAM_IDS || "").split(",")].map(x => x.trim()).filter(Boolean);
   return ids.includes(String(id));
 }
 async function startLink(request, env) {
