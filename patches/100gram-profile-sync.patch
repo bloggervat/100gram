@@ -48,8 +48,8 @@ index 00000000..00000000
 +    }
 +
 +    private func publishLocalProfile(peerId: Int64) {
-+        var values = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\\(peerId)") ?? [:]
-+        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
++        var values = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") ?? [:]
++        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\(peerId)") ?? [:]
 +        if !actions.isEmpty {
 +            values["giftActions"] = actions
 +        }
@@ -215,7 +215,7 @@ index 00000000..00000000
 +            return
 +        }
 +        var safe = values.filter { Self.allowedFields.contains($0.key) }
-+        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
++        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\(peerId)") ?? [:]
 +        if !actions.isEmpty { safe["giftActions"] = actions }
 +        if safe["messageFrame"] == nil, let frame = values["bubbleFrame"] as? Bool {
 +            safe["messageFrame"] = frame
@@ -567,6 +567,14 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
          UserDefaults.standard.set(saved, forKey: key)
          AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)
 +        AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)
+diff --git a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
+--- a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
++++ b/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift
+@@ -1,3 +1,4 @@
+         UserDefaults.standard.set(local, forKey: "100gram.profile.local.\\(peerId)")
+         AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)
++        AyuProfileSyncClient.shared.publish(peerId: peerId, values: local)
+
 diff --git a/submodules/SettingsUI/Sources/AyuSettingsController.swift b/submodules/SettingsUI/Sources/AyuSettingsController.swift
 --- a/submodules/SettingsUI/Sources/AyuSettingsController.swift
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
