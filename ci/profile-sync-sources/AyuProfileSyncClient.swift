@@ -195,7 +195,6 @@ public final class AyuProfileSyncClient {
         guard peerId > 0 else { return }
         if self.isConnected(peerId: peerId) {
             self.publishLocalProfile(peerId: peerId)
-            return
         }
         self.lock.lock()
         if self.fetchingPeers.contains(peerId) || self.fetchedAt[peerId].map({ Date().timeIntervalSince($0) < 60 }) == true {
@@ -211,8 +210,18 @@ public final class AyuProfileSyncClient {
                 self.fetchedAt[peerId] = Date()
             }
             self.lock.unlock()
-            guard case let .success(value) = result,
-                  var profile = value["profile"] as? [String: Any] else { return }
+            guard case let .success(value) = result else { return }
+            var profile = value["profile"] as? [String: Any] ?? [:]
+            let roles = (value["roles"] as? [[String: Any]]) ?? []
+            let roleIds = Set(roles.compactMap { $0["id"] as? String })
+            if roleIds.contains("donater") || roleIds.contains("sponsor") {
+                profile["label"] = ["kind": "donor", "text": "Этот человек поддержал разработку 100gram"]
+            } else if roleIds.contains("tester") {
+                profile["label"] = ["kind": "tester", "text": "Этот человек тестирует новые функции 100gram"]
+            } else if let existing = profile["label"] as? [String: Any],
+                      ["donor", "tester"].contains(existing["kind"] as? String ?? "") {
+                profile.removeValue(forKey: "label")
+            }
             func restoreCustomEmoji(_ raw: Any) -> Any {
                 guard var badge = raw as? [String: Any], let id = badge["customEmojiId"] as? String else { return raw }
                 if let numericId = Int64(id) { badge["documentId"] = numericId } else { badge["documentId"] = id }
