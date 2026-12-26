@@ -71,13 +71,14 @@ Then run Deploy 100gram profile sync from GitHub Actions. D1 must already exist 
 
 ## Telegram bot and manually assigned roles
 
-The bot is fully localized in Russian. It does not accept or process payments. Donations happen through the project's external donation page; the owner checks the donation and manually confirms it by assigning a role.
+The bot is fully localized in Russian and supports automatic purchases through Telegram Stars. Users can buy the Sponsor or Donater role in the bot; after Telegram confirms payment, the bot records the purchase and grants the role automatically. Donations through the external website can still be confirmed manually by the owner.
 
 User commands:
 
 - `/start` or `/help` — instructions.
 - `/id` — show Telegram ID.
-- `/donate` — open the project's donation page.
+- `/buy` — buy Sponsor or Donater using Telegram Stars.
+- `/donate` — open the project's external donation page.
 - `/roles` — show assigned roles.
 
 Owner/admin commands (private chat):
@@ -87,8 +88,10 @@ Owner/admin commands (private chat):
 - `/user TELEGRAM_ID` — inspect account and roles.
 - `/grant TELEGRAM_ID sponsor|donater|tester|admin` — manually grant a role.
 - `/revoke TELEGRAM_ID sponsor|donater|tester|admin` — remove a role.
+- `/setprice sponsor|donater STARS` — set the Telegram Stars price.
+- `/sales on|off` — enable or disable automatic sales.
 
-After verifying a donation outside Telegram, the owner uses `/grant TELEGRAM_ID donater`. Testers receive the `tester` role with `/grant TELEGRAM_ID tester`. Only the configured owner may grant or revoke the admin role. All role changes are written to `admin_audit`. There is no ban system and no automatic payment processing.
+Set prices and enable sales before users can purchase. Telegram Stars invoices are checked before checkout; a successful payment is recorded once and grants the purchased role automatically. The owner can still manually grant `donater` after an external website donation. Testers receive the `tester` role with `/grant TELEGRAM_ID tester`. Only the configured owner may grant or revoke the admin role. All role changes are written to `admin_audit`. The ban system is removed; payment processing remains enabled.
 
 The iOS profile displays a styled role label for Donater/Sponsor and Tester. The label is derived from the server-assigned role, not from user-editable profile fields.
 
