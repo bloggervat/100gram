@@ -1,0 +1,31 @@
+name: Profile sync service tests
+
+on:
+  pull_request:
+    paths:
+      - "services/profile-sync/**"
+      - ".github/workflows/profile-sync-tests.yml"
+  push:
+    branches:
+      - feature/profile-badges-sync
+    paths:
+      - "services/profile-sync/**"
+      - ".github/workflows/profile-sync-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Run profile schema tests
+        working-directory: services/profile-sync
+        run: node --test
+      - name: Check Worker syntax
+        working-directory: services/profile-sync
+        run: node --check src/index.js
