@@ -12,6 +12,7 @@ public final class AyuProfileSyncClient {
 
     public static let shared = AyuProfileSyncClient()
     private static let endpointKey = "100gram.profileSync.endpoint"
+    private static let defaultEndpoint = "https://100gram-profile-sync.catgor88.workers.dev"
     private static let keychainService = "one.100gram.profile-sync"
     private static let allowedFields: Set<String> = [
         "nameStyle", "badge", "badges", "tags", "frame", "frameScale", "giftActions",
@@ -52,7 +53,7 @@ public final class AyuProfileSyncClient {
     }
 
     public var endpoint: String? {
-        return UserDefaults.standard.string(forKey: Self.endpointKey)
+        return UserDefaults.standard.string(forKey: Self.endpointKey) ?? Self.defaultEndpoint
     }
 
     @discardableResult
