@@ -56,10 +56,10 @@ function cleanBadge(value) {
 }
 function cleanGiftActions(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("giftActions must be an object");
-  const allowedRoutes = new Set(["badge", "tag", "nft", "upgrade", "wear", "signature", "grant", "revoke", "frame", "style"]);
+  const allowedRoutes = new Set(["badge", "tag", "nft", "upgrade", "wear", "signature", "grant", "revoke", "frame", "style", "craft"]);
   const output = {};
   for (const [route, body] of Object.entries(value)) {
-    if (!allowedRoutes.has(route)) throw new Error("Unsupported local collectible action");
+    if (!allowedRoutes.has(route)) continue;
     if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid local collectible action");
     const fields = Object.entries(body);
     if (fields.length > 16) throw new Error("Local collectible action has too many fields");
@@ -170,7 +170,7 @@ async function authenticate(request, env) {
   return { telegramId: String(row.telegram_id), tokenHash };
 }
 function isAdmin(id, env) {
-  const ids = String(env.ADMIN_TELEGRAM_IDS || env.OWNER_TELEGRAM_ID || "2013284980").split(",").map(x => x.trim());
+  const ids = String(env.ADMIN_TELEGRAM_IDS || env.OWNER_TELEGRAM_ID || "").split(",").map(x => x.trim());
   return ids.includes(String(id));
 }
 async function startLink(request, env) {
