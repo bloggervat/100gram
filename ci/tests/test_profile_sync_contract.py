@@ -48,6 +48,8 @@ class ProfileSyncContractTests(unittest.TestCase):
         self.assertIn("does not affect Telegram's rating.", truth)
         self.assertIn("it is not a Telegram collectible or blockchain NFT.", truth)
         self.assertIn("public func fetch(peerId: Int64)", client)
+        self.assertIn('private static let defaultEndpoint = "https://100gram-profile-sync.catgor88.workers.dev"', client)
+        self.assertIn("?? Self.defaultEndpoint", client)
         self.assertIn("SecItemAdd", client)
         self.assertIn("customEmojiId", client)
         self.assertIn("giftActions", worker)
