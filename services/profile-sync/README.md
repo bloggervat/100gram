@@ -53,7 +53,7 @@ Set BOT_USERNAME in wrangler.toml to the bot username without @. Set OWNER_TELEG
 Generate a random webhook secret (at least 32 characters) and save exactly the same value as TELEGRAM_WEBHOOK_SECRET. After deploy, register the webhook:
 
 ~~~sh
-curl -X POST "https://api.telegram.org/bot< BOT_TOKEN >/setWebhook" \
+curl -X POST "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/setWebhook" \
   -d "url=https://100gram-profile-sync.<your-subdomain>.workers.dev/telegram/webhook" \
   -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
 ~~~
@@ -91,4 +91,4 @@ node --check src/index.js
 
 ## Current integration status
 
-The Worker source and schema are in the repository. It is not live merely because these files exist in GitHub: deployment still needs the account-specific D1 ID, bot username and secrets. The iOS client must also be configured with the deployed Worker URL and its pairing/profile read-write UI before cross-user sync is available in an IPA.
+The Worker source, schema and iOS settings UI are in the repository. The iOS source integration is applied by ci/apply_profile_sync.py. The service is not live merely because these files exist in GitHub: deployment still needs the account-specific D1 ID, bot username and secrets, and each app installation must be pointed at the deployed Worker URL before cross-user sync works.
