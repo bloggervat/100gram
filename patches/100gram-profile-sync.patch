@@ -584,9 +584,11 @@ diff --git a/submodules/SettingsUI/Sources/AyuSettingsController.swift b/submodu
 -            guard let open = AyuBadgeAdminBridge.open else { return }
 -            open(context, accountId, { push?($0) })
 +            context.sharedContext.applicationBindings.presentNativeController(UINavigationController(rootViewController: AyuBadgeSettingsHubController(context: context)))
-@@ -1,4 +1,4 @@
+@@ -1,3 +1,3 @@
+         entries.append(.link(1, ExteraGramRow.donation.rawValue, icons[.donation] ?? nil, ru ? "Пожертвование" : "Donate", ""))
 -        entries.append(.link(1, ExteraGramRow.profileCustomization.rawValue, icons[.profileCustomization] ?? nil, ru ? "Кастомизация профиля" : "Profile customization", ""))
 +        entries.append(.link(1, ExteraGramRow.profileCustomization.rawValue, icons[.profileCustomization] ?? nil, ru ? "Настройки бейджей" : "Badge settings", ""))
+         let data = ItemListPresentationData(presentationData)
 
 diff --git a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift b/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
 --- a/submodules/TelegramCore/Sources/AyuGram/AyuLocalProfileActions.swift
