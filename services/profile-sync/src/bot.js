@@ -9,6 +9,10 @@ const MANUAL_ROLES = new Set(["sponsor", "donater", "tester", "admin"]);
 
 function now() { return Math.floor(Date.now() / 1000); }
 function validId(value) { return /^\d{1,19}$/.test(String(value ?? "")) && String(value) !== "0"; }
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
 function randomPayload() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return "100g_" + Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
