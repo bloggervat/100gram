@@ -69,6 +69,36 @@ A manual deploy workflow is included. Add these repository Actions secrets:
 
 Then run Deploy 100gram profile sync from GitHub Actions. D1 must already exist and database_id must be set in wrangler.toml.
 
+## Telegram bot, roles and moderation
+
+The bot replies in Russian and supports Telegram Stars for digital supporter roles. Role prices are intentionally unset by default; the owner configures them after deploying the D1 migration.
+
+User commands:
+
+- `/start` or `/help` — instructions.
+- `/id` — show Telegram ID.
+- `/buy` — view available Sponsor and Donater roles.
+- `/roles` — view assigned roles.
+
+Owner/admin commands (private chat):
+
+- `/admin` — inline administration panel.
+- `/stats` — profiles, active sessions, bans, paid orders and role counts.
+- `/user TELEGRAM_ID` — inspect account status, roles and purchases.
+- `/grant TELEGRAM_ID sponsor|donater|tester|admin` — grant a role.
+- `/revoke TELEGRAM_ID sponsor|donater|tester|admin` — remove a role.
+- `/ban TELEGRAM_ID reason` and `/unban TELEGRAM_ID` — block or restore service access.
+- `/setprice sponsor 100` or `/setprice donater 250` — configure Stars prices.
+- `/sales on|off` — enable or disable sales.
+
+Only the configured owner may grant or revoke the admin role. Additional admins can be assigned with `/grant TELEGRAM_ID admin`; all admin actions are recorded in `admin_audit`.
+
+Telegram Stars purchases are processed using invoice payload, sender ID, currency, amount and Telegram charge ID validation. Roles are granted only after a successful payment update. Purchases are lifetime roles; prices and sales are disabled until configured.
+
+Bans revoke active sync sessions and deny account linking, authenticated account access and public profile reads. This is server-side service enforcement; it does not remotely disable offline/local features already installed in the iOS app. A full app-wide lockout would require a mandatory account check in the native client.
+
+The deploy workflow applies `migrations/0002_roles_payments.sql` before publishing the Worker. The migration is safe to rerun.
+
 ## API
 
 - POST /v1/link/start — create a one-time pairing link.
