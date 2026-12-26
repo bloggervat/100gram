@@ -214,14 +214,20 @@ public final class AyuProfileSyncClient {
             var profile = value["profile"] as? [String: Any] ?? [:]
             let roles = (value["roles"] as? [[String: Any]]) ?? []
             let roleIds = Set(roles.compactMap { $0["id"] as? String })
+            var roleLabels: [String] = []
             if roleIds.contains("donater") || roleIds.contains("sponsor") {
-                profile["label"] = ["kind": "donor", "text": "Этот человек поддержал разработку 100gram"]
-            } else if roleIds.contains("tester") {
-                profile["label"] = ["kind": "tester", "text": "Этот человек тестирует новые функции 100gram"]
-            } else if roleIds.contains("admin") {
-                profile["label"] = ["kind": "admin", "text": "Администратор 100gram"]
+                roleLabels.append("Поддержал 100gram")
+            }
+            if roleIds.contains("tester") {
+                roleLabels.append("Тестер 100gram")
+            }
+            if roleIds.contains("admin") {
+                roleLabels.append("Администратор 100gram")
+            }
+            if !roleLabels.isEmpty {
+                profile["label"] = ["kind": "roles", "text": roleLabels.joined(separator: " · ")]
             } else if let existing = profile["label"] as? [String: Any],
-                      ["donor", "tester", "admin"].contains(existing["kind"] as? String ?? "") {
+                      ["donor", "tester", "admin", "roles"].contains(existing["kind"] as? String ?? "") {
                 profile.removeValue(forKey: "label")
             }
             func restoreCustomEmoji(_ raw: Any) -> Any {
