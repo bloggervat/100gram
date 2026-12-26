@@ -249,6 +249,16 @@ public final class AyuProfileSyncClient {
         }
     }
 
+    public func deletePublishedProfile(peerId: Int64, completion: ((Result<Void, Error>) -> Void)? = nil) {
+        guard let token = self.readToken(peerId: peerId) else {
+            completion?(.failure(self.error("Сначала подключи синхронизацию Telegram.")))
+            return
+        }
+        self.request(path: "v1/profile/me", method: "DELETE", token: token) { result in
+            completion?(result.map { _ in () })
+        }
+    }
+
     public func revoke(peerId: Int64, completion: ((Result<Void, Error>) -> Void)? = nil) {
         guard let token = self.readToken(peerId: peerId) else {
             self.deleteToken(peerId: peerId)
