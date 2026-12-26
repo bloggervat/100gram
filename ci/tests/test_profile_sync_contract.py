@@ -1,5 +1,6 @@
 """Contract tests for local-first profile edits and opt-in authenticated sync."""
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def added_file_from_patch(patch: str, path: str) -> str:
     marker = f"diff --git a/{path} b/{path}"
     start = patch.index(marker)
-    end = patch.find("\ndiff --git ", start + len(marker))
+    end = patch.find("\\ndiff --git ", start + len(marker))
     section = patch[start:] if end < 0 else patch[start:end]
     lines = section.splitlines()
     hunk = next(i for i, line in enumerate(lines) if line.startswith("@@ -0,0 +1,"))
@@ -23,35 +24,35 @@ def added_file_from_patch(patch: str, path: str) -> str:
             result.append(line[1:])
         else:
             break
-    return "\n".join(result) + "\n"
+    return "\\n".join(result) + "\\n"
 
 
 class ProfileSyncContractTests(unittest.TestCase):
     def test_sync_is_opt_in_and_server_authenticated(self):
         main = (ROOT / "patches" / "100gram-port.patch").read_text()
         truth = (ROOT / "patches" / "100gram-profile-truthfulness.patch").read_text()
-        sync = (ROOT / "patches" / "100gram-profile-sync.patch").read_text()
+        client = (ROOT / "ci" / "profile-sync-sources" / "AyuProfileSyncClient.swift").read_text()
+        worker = (ROOT / "services" / "profile-sync" / "src" / "index.js").read_text()
 
-        self.assertIn('let key = "100gram.profile.local.\\(peerId)"', main)
+        self.assertIn('let key = "100gram.profile.local.\\\\(peerId)"', main)
         self.assertIn("AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)", main)
         self.assertIn("If profile sync is connected, other 100gram users will see it.", truth)
         self.assertIn("Profile labels are shared with 100gram users when profile sync is connected", truth)
         self.assertIn("Telegram search is unchanged.", truth)
         self.assertIn("does not affect Telegram's rating.", truth)
         self.assertIn("it is not a Telegram collectible or blockchain NFT.", truth)
-        self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)", sync)
-        self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", sync)
-        self.assertIn("100gram.local.profile.actions.changed", sync)
-        self.assertIn("SecItemAdd", sync)
-        self.assertIn("customEmojiId", sync)
-        self.assertNotIn("api_hash", sync.lower())
-        self.assertNotIn("phoneNumber", sync)
+        self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)", client)
+        self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", client)
+        self.assertIn("SecItemAdd", client)
+        self.assertIn("customEmojiId", client)
+        self.assertIn("giftActions", worker)
+        self.assertNotIn("api_hash", client.lower())
+        self.assertNotIn("phoneNumber", client)
 
-    def test_profile_sync_overlay_applies_after_truthfulness_patch(self):
+    def test_profile_sync_installer_wires_sources_after_truthfulness_patch(self):
         main_patch = (ROOT / "patches" / "100gram-port.patch").read_text()
         truth_patch = ROOT / "patches" / "100gram-profile-truthfulness.patch"
-        sync_patch = ROOT / "patches" / "100gram-profile-sync.patch"
-
+        installer = ROOT / "ci" / "apply_profile_sync.py"
         source_paths = {
             "editor": "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift",
             "interface": "submodules/TelegramCore/Sources/AyuGram/AyuInterfaceSettings.swift",
@@ -79,29 +80,29 @@ class ProfileSyncContractTests(unittest.TestCase):
             gift_lines = gift_diff.splitlines()
             gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2372,1"))
             old_gift_line = next(line[1:] for line in gift_lines[gift_hunk + 1:] if line.startswith("-") and not line.startswith("---"))
-            targets["gift"].write_text("\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\n")
+            targets["gift"].write_text("\\n".join(["// fixture"] * 2371 + [old_gift_line]) + "\\n")
 
             subprocess.run(["git", "init", "-q"], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--unidiff-zero", "--check", str(truth_patch)], cwd=directory, check=True)
             subprocess.run(["git", "apply", "--unidiff-zero", str(truth_patch)], cwd=directory, check=True)
-            subprocess.run(["git", "apply", "--check", str(sync_patch)], cwd=directory, check=True)
-            subprocess.run(["git", "apply", str(sync_patch)], cwd=directory, check=True)
+            subprocess.run([sys.executable, str(installer), str(root)], cwd=ROOT, check=True)
 
             self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)", targets["editor"].read_text())
             self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: local)", targets["avatar"].read_text())
             self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
             self.assertIn("Настройки бейджей", targets["settings"].read_text())
             self.assertIn("100gram.local.profile.actions.changed", targets["actions"].read_text())
-            self.assertTrue((root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift").exists())
-            self.assertTrue((root / "submodules/SettingsUI/Sources/AyuBadgeSettingsHubController.swift").exists())
+            client_path = root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift"
+            self.assertTrue(client_path.exists())
+            self.assertIn("customEmojiId", client_path.read_text())
 
-    def test_prepare_order_is_main_then_truthfulness_then_sync(self):
+    def test_prepare_runs_installer_after_main_and_truthfulness_patches(self):
         prepare = (ROOT / "ci" / "prepare.py").read_text()
         main = prepare.index('"100gram-port.patch"')
         truth = prepare.index('"100gram-profile-truthfulness.patch"')
-        sync = prepare.index('"100gram-profile-sync.patch"')
+        installer = prepare.index("apply_profile_sync.py")
         self.assertLess(main, truth)
-        self.assertLess(truth, sync)
+        self.assertLess(truth, installer)
 
 
 if __name__ == "__main__":
