@@ -32,7 +32,7 @@ final class AyuProfileSyncSettingsController: UITableViewController {
         switch section {
         case 0: return 2
         case 1: return 1
-        default: return AyuProfileSyncClient.shared.isConnected(peerId: self.peerId) ? 1 : 0
+        default: return AyuProfileSyncClient.shared.isConnected(peerId: self.peerId) ? 2 : 0
         }
     }
 
@@ -55,7 +55,7 @@ final class AyuProfileSyncSettingsController: UITableViewController {
                 ? "Подключение подтверждается через Telegram-бота. Приложение сверяет Telegram ID с текущим аккаунтом и хранит токен в Keychain."
                 : "Pairing is verified by the Telegram bot. The app checks the Telegram ID against the current account and stores the token in Keychain."
         default:
-            return self.russian ? "Отключение удаляет токен с сервера и с этого устройства." : "Disconnecting revokes the server token and removes it from this device."
+            return self.russian ? "Сначала можно удалить опубликованный профиль. Отключение отзывает токен; локальные настройки останутся на устройстве." : "You can delete the published profile first. Disconnect revokes the token; local settings stay on this device."
         }
     }
 
@@ -76,6 +76,9 @@ final class AyuProfileSyncSettingsController: UITableViewController {
         case (1, 0):
             cell.textLabel?.text = self.russian ? "Подключить Telegram" : "Connect Telegram"
             cell.textLabel?.textColor = .systemBlue
+        case (2, 0):
+            cell.textLabel?.text = self.russian ? "Удалить опубликованный профиль" : "Delete published profile"
+            cell.textLabel?.textColor = .systemRed
         default:
             cell.textLabel?.text = self.russian ? "Отключить синхронизацию" : "Disconnect sync"
             cell.textLabel?.textColor = .systemRed
@@ -93,6 +96,8 @@ final class AyuProfileSyncSettingsController: UITableViewController {
         case (1, 0):
             self.connect()
         case (2, 0):
+            self.confirmDeleteProfile()
+        case (2, 1):
             self.disconnect()
         default:
             break
@@ -166,6 +171,27 @@ final class AyuProfileSyncSettingsController: UITableViewController {
                 }
             }
         }
+    }
+
+    private func confirmDeleteProfile() {
+        let alert = UIAlertController(
+            title: self.russian ? "Удалить профиль?" : "Delete published profile?",
+            message: self.russian ? "Оформление перестанет отображаться у других пользователей 100gram. Локальные настройки останутся." : "Other 100gram users will no longer see this profile. Local settings remain on this device.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: self.russian ? "Отмена" : "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: self.russian ? "Удалить" : "Delete", style: .destructive, handler: { [weak self] _ in
+            guard let self else { return }
+            AyuProfileSyncClient.shared.deletePublishedProfile(peerId: self.peerId) { [weak self] result in
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    if case let .failure(error) = result { self.show(error.localizedDescription) }
+                    else { self.show(self.russian ? "Опубликованный профиль удалён." : "Published profile deleted.") }
+                    self.tableView.reloadData()
+                }
+            }
+        }))
+        self.present(alert, animated: true)
     }
 
     private func disconnect() {
