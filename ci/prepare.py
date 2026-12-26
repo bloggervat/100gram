@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from port_sources import missing_port_sources
 
 parser = argparse.ArgumentParser()
@@ -20,8 +21,6 @@ patches = [
     root / "patches" / "100gram-port.patch",
     # Truthful local-first UI copy; the next overlay adds opt-in authenticated profile sync.
     root / "patches" / "100gram-profile-truthfulness.patch",
-    # Unified badge settings hub, verified cross-user profile sync client and UI.
-    root / "patches" / "100gram-profile-sync.patch",
 ]
 for patch in patches:
     # The port patch contains Git binary sections; --recount rewrites hunk boundaries
@@ -31,6 +30,14 @@ for patch in patches:
     apply_flags = ["--unidiff-zero"] if patch.name == "100gram-profile-truthfulness.patch" else []
     subprocess.run(["git", "apply", *apply_flags, "--check", str(patch)], cwd=source, check=True)
     subprocess.run(["git", "apply", *apply_flags, str(patch)], cwd=source, check=True)
+
+# Install the profile sync Swift sources and wire them into the generated tree using
+# exact source anchors. This avoids brittle zero-context line-number patches.
+subprocess.run(
+    [sys.executable, str(root / "ci" / "apply_profile_sync.py"), str(source)],
+    cwd=root,
+    check=True,
+)
 
 # The largest in-app logo is 100 pt (AyuSettingsHeaderItem); the icon picker is
 # at most 72 pt. Ship 300 px previews for 3x screens instead of decoding 1254 px
