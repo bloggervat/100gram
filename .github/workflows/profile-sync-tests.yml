@@ -4,6 +4,12 @@ on:
   pull_request:
     paths:
       - "services/profile-sync/**"
+      - "ci/apply_profile_sync.py"
+      - "ci/profile-sync-sources/**"
+      - "ci/tests/test_profile_sync_contract.py"
+      - "ci/prepare.py"
+      - "patches/100gram-profile-sync.patch"
+      - "patches/100gram-profile-truthfulness.patch"
       - "patches/100gram-profile-sync.patch"
       - "patches/100gram-profile-truthfulness.patch"
       - "patches/100gram-port.patch"
@@ -15,6 +21,12 @@ on:
       - feature/profile-badges-sync
     paths:
       - "services/profile-sync/**"
+      - "ci/apply_profile_sync.py"
+      - "ci/profile-sync-sources/**"
+      - "ci/tests/test_profile_sync_contract.py"
+      - "ci/prepare.py"
+      - "patches/100gram-profile-sync.patch"
+      - "patches/100gram-profile-truthfulness.patch"
       - ".github/workflows/profile-sync-tests.yml"
 
 permissions:
