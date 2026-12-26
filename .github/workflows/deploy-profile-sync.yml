@@ -16,13 +16,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Apply D1 roles and payments migration
+      - name: Apply D1 cleanup migration
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: services/profile-sync
-          command: d1 execute 100gram-profile-sync --remote --file=./migrations/0002_roles_payments.sql
+          command: d1 execute 100gram-profile-sync --remote --file=./migrations/0003_remove_moderation_and_payments.sql
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
