@@ -39,7 +39,7 @@ class ProfileSyncContractTests(unittest.TestCase):
         self.assertIn("Telegram search is unchanged.", truth)
         self.assertIn("does not affect Telegram's rating.", truth)
         self.assertIn("it is not a Telegram collectible or blockchain NFT.", truth)
-        self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", client)
+        self.assertIn("public func fetch(peerId: Int64)", client)
         self.assertIn("SecItemAdd", client)
         self.assertIn("customEmojiId", client)
         self.assertIn("giftActions", worker)
