@@ -3,10 +3,10 @@ main = "src/index.js"
 compatibility_date = "2025-01-01"
 
 [vars]
-BOT_USERNAME = "YOUR_100GRAM_BOT_USERNAME"
+BOT_USERNAME = "stogramtg_bot"
 OWNER_TELEGRAM_ID = "SET_OWNER_TELEGRAM_ID"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "100gram-profile-sync"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "2f93dbe5-1ec3-4715-9189-aaacfe7ab14a"
