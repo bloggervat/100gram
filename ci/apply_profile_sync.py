@@ -50,12 +50,6 @@ for template_name, destination in files:
     shutil.copy2(src, dst)
 
 replace_once(
-    "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/AyuBadgeEditor.swift",
-    "        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)\n",
-    "        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)\n"
-    "        AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)\n",
-)
-replace_once(
     "submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift",
     "        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)\n",
     "        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)\n"
