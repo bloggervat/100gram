@@ -202,7 +202,14 @@ index 00000000..00000000
 +            }
 +            self.lock.unlock()
 +            guard case let .success(value) = result,
-+                  let profile = value["profile"] as? [String: Any] else { return }
++                  var profile = value["profile"] as? [String: Any] else { return }
++            func restoreCustomEmoji(_ raw: Any) -> Any {
++                guard var badge = raw as? [String: Any], let id = badge["customEmojiId"] as? String else { return raw }
++                badge["documentId"] = Int64(id) as Any? ?? id
++                return badge
++            }
++            if let badge = profile["badge"] { profile["badge"] = restoreCustomEmoji(badge) }
++            if let badges = profile["badges"] as? [Any] { profile["badges"] = badges.map(restoreCustomEmoji) }
 +            AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: profile)
 +        }
 +    }
