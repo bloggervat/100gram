@@ -48,7 +48,7 @@ npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
 npx wrangler deploy
 ~~~
 
-Set BOT_USERNAME in wrangler.toml to the bot username without @. Set OWNER_TELEGRAM_ID to the owner's numeric Telegram ID. Optionally set ADMIN_TELEGRAM_IDS as a comma-separated Worker secret for additional administrators.
+Set BOT_USERNAME in wrangler.toml to the bot username without @. Set OWNER_TELEGRAM_ID to the owner's numeric Telegram ID. Do not put bot tokens or other secrets in this variable. Optionally set ADMIN_TELEGRAM_IDS as a comma-separated Worker secret for additional administrators.
 
 Generate a random webhook secret (at least 32 characters) and save exactly the same value as TELEGRAM_WEBHOOK_SECRET. After deploy, register the webhook:
 
