@@ -221,7 +221,7 @@ public final class AyuProfileSyncClient {
             } else if roleIds.contains("admin") {
                 profile["label"] = ["kind": "admin", "text": "Администратор 100gram"]
             } else if let existing = profile["label"] as? [String: Any],
-                      ["donor", "tester"].contains(existing["kind"] as? String ?? "") {
+                      ["donor", "tester", "admin"].contains(existing["kind"] as? String ?? "") {
                 profile.removeValue(forKey: "label")
             }
             func restoreCustomEmoji(_ raw: Any) -> Any {
