@@ -23,13 +23,13 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: services/profile-sync
           command: d1 execute 100gram-profile-sync --remote --file=./migrations/0002_roles_payments.sql
-      - name: Remove legacy payment and ban tables
+      - name: Remove legacy ban table
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: services/profile-sync
-          command: d1 execute 100gram-profile-sync --remote --file=./migrations/0003_remove_moderation_and_payments.sql
+          command: d1 execute 100gram-profile-sync --remote --file=./migrations/0003_remove_bans.sql
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3
         with:
