@@ -58,7 +58,8 @@ jobs:
           database.executescript(Path("migrations/0003_remove_bans.sql").read_text())
           tables = {row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           assert "user_roles" in tables and "admin_audit" in tables
-          assert "bans" not in tables\n          assert "purchases" in tables and "bot_settings" in tables
+          assert "bans" not in tables
+          assert "purchases" in tables and "bot_settings" in tables
           print("D1 schema, Stars purchase tables and ban removal migration accepted by SQLite")
           PY
       - name: Test generated iOS source integration
