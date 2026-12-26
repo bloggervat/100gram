@@ -578,7 +578,7 @@ diff --git a/submodules/SettingsUI/Sources/AyuAvatarFramePicker.swift b/submodul
 diff --git a/submodules/SettingsUI/Sources/AyuSettingsController.swift b/submodules/SettingsUI/Sources/AyuSettingsController.swift
 --- a/submodules/SettingsUI/Sources/AyuSettingsController.swift
 +++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
-@@ -1,5 +1,5 @@
+@@ -1,4 +1,2 @@
          case .profileCustomization:
 -            let accountId = context.account.peerId.id._internalGetInt64Value()
 -            guard let open = AyuBadgeAdminBridge.open else { return }
