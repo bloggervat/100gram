@@ -3,7 +3,7 @@ new file mode 100644
 index 00000000..00000000
 --- /dev/null
 +++ b/submodules/AccountContext/Sources/AyuProfileSyncClient.swift
-@@ -0,0 +1,273 @@
+@@ -0,0 +1,280 @@
 +import Foundation
 +import Security
 +import TelegramCore
@@ -205,7 +205,7 @@ index 00000000..00000000
 +                  var profile = value["profile"] as? [String: Any] else { return }
 +            func restoreCustomEmoji(_ raw: Any) -> Any {
 +                guard var badge = raw as? [String: Any], let id = badge["customEmojiId"] as? String else { return raw }
-+                badge["documentId"] = Int64(id) as Any? ?? id
++                if let numericId = Int64(id) { badge["documentId"] = numericId } else { badge["documentId"] = id }
 +                return badge
 +            }
 +            if let badge = profile["badge"] { profile["badge"] = restoreCustomEmoji(badge) }
