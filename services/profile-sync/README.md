@@ -69,35 +69,28 @@ A manual deploy workflow is included. Add these repository Actions secrets:
 
 Then run Deploy 100gram profile sync from GitHub Actions. D1 must already exist and database_id must be set in wrangler.toml.
 
-## Telegram bot, roles and moderation
+## Telegram bot and manually assigned roles
 
-The bot replies in Russian and supports Telegram Stars for digital supporter roles. Role prices are intentionally unset by default; the owner configures them after deploying the D1 migration.
+The bot is fully localized in Russian. It does not accept or process payments. Donations happen through the project's external donation page; the owner checks the donation and manually confirms it by assigning a role.
 
 User commands:
 
 - `/start` or `/help` — instructions.
 - `/id` — show Telegram ID.
-- `/buy` — view available Sponsor and Donater roles.
-- `/roles` — view assigned roles.
+- `/donate` — open the project's donation page.
+- `/roles` — show assigned roles.
 
 Owner/admin commands (private chat):
 
 - `/admin` — inline administration panel.
-- `/stats` — profiles, active sessions, bans, paid orders and role counts.
-- `/user TELEGRAM_ID` — inspect account status, roles and purchases.
-- `/grant TELEGRAM_ID sponsor|donater|tester|admin` — grant a role.
+- `/stats` — profiles, active sessions and role counts.
+- `/user TELEGRAM_ID` — inspect account and roles.
+- `/grant TELEGRAM_ID sponsor|donater|tester|admin` — manually grant a role.
 - `/revoke TELEGRAM_ID sponsor|donater|tester|admin` — remove a role.
-- `/ban TELEGRAM_ID reason` and `/unban TELEGRAM_ID` — block or restore service access.
-- `/setprice sponsor 100` or `/setprice donater 250` — configure Stars prices.
-- `/sales on|off` — enable or disable sales.
 
-Only the configured owner may grant or revoke the admin role. Additional admins can be assigned with `/grant TELEGRAM_ID admin`; all admin actions are recorded in `admin_audit`.
+After verifying a donation outside Telegram, the owner uses `/grant TELEGRAM_ID donater`. Testers receive the `tester` role with `/grant TELEGRAM_ID tester`. Only the configured owner may grant or revoke the admin role. All role changes are written to `admin_audit`. There is no ban system and no automatic payment processing.
 
-Telegram Stars purchases are processed using invoice payload, sender ID, currency, amount and Telegram charge ID validation. Roles are granted only after a successful payment update. Purchases are lifetime roles; prices and sales are disabled until configured.
-
-Bans revoke active sync sessions and deny account linking, authenticated account access and public profile reads. This is server-side service enforcement; it does not remotely disable offline/local features already installed in the iOS app. A full app-wide lockout would require a mandatory account check in the native client.
-
-The deploy workflow applies `migrations/0002_roles_payments.sql` before publishing the Worker. The migration is safe to rerun.
+The iOS profile displays a styled role label for Donater/Sponsor and Tester. The label is derived from the server-assigned role, not from user-editable profile fields.
 
 ## API
 
