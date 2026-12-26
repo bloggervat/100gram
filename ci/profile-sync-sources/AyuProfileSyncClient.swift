@@ -218,6 +218,8 @@ public final class AyuProfileSyncClient {
                 profile["label"] = ["kind": "donor", "text": "Этот человек поддержал разработку 100gram"]
             } else if roleIds.contains("tester") {
                 profile["label"] = ["kind": "tester", "text": "Этот человек тестирует новые функции 100gram"]
+            } else if roleIds.contains("admin") {
+                profile["label"] = ["kind": "admin", "text": "Администратор 100gram"]
             } else if let existing = profile["label"] as? [String: Any],
                       ["donor", "tester"].contains(existing["kind"] as? String ?? "") {
                 profile.removeValue(forKey: "label")
