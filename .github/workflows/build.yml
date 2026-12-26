@@ -59,10 +59,24 @@ jobs:
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Select pinned Xcode and report resources
+      - name: Verify preselected Xcode 27 and report resources
+        shell: bash
         run: |
-          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          set -euo pipefail
+          # The xcode-27 hosted image selects its own toolchain. Do not search /Applications
+          # or switch paths: the image exposes versioned Xcode symlinks, and find -type d
+          # does not follow them.
+          echo "Runner: ${RUNNER_NAME:-unknown}"
+          echo "Developer directory: $(xcode-select -p)"
           xcodebuild -version
+          xcode_version="$(xcodebuild -version | awk '/^Xcode / { print $2 }')"
+          case "$xcode_version" in
+            27.*) ;;
+            *)
+              echo "::error::Expected Xcode 27.x from the xcode-27 runner, got $xcode_version"
+              exit 1
+              ;;
+          esac
           sw_vers
           df -h
       - name: Verify macOS build dependencies
