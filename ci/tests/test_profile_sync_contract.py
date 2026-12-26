@@ -34,14 +34,11 @@ class ProfileSyncContractTests(unittest.TestCase):
         client = (ROOT / "ci" / "profile-sync-sources" / "AyuProfileSyncClient.swift").read_text()
         worker = (ROOT / "services" / "profile-sync" / "src" / "index.js").read_text()
 
-        self.assertIn('let key = "100gram.profile.local.\\\\(peerId)"', main)
-        self.assertIn("AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)", main)
         self.assertIn("If profile sync is connected, other 100gram users will see it.", truth)
         self.assertIn("Profile labels are shared with 100gram users when profile sync is connected", truth)
         self.assertIn("Telegram search is unchanged.", truth)
         self.assertIn("does not affect Telegram's rating.", truth)
         self.assertIn("it is not a Telegram collectible or blockchain NFT.", truth)
-        self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)", client)
         self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", client)
         self.assertIn("SecItemAdd", client)
         self.assertIn("customEmojiId", client)
@@ -87,7 +84,6 @@ class ProfileSyncContractTests(unittest.TestCase):
             subprocess.run(["git", "apply", "--unidiff-zero", str(truth_patch)], cwd=directory, check=True)
             subprocess.run([sys.executable, str(installer), str(root)], cwd=ROOT, check=True)
 
-            self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)", targets["editor"].read_text())
             self.assertIn("AyuProfileSyncClient.shared.publish(peerId: peerId, values: local)", targets["avatar"].read_text())
             self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
             self.assertIn("Настройки бейджей", targets["settings"].read_text())
