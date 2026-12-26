@@ -73,9 +73,9 @@ class ProfileSyncContractTests(unittest.TestCase):
             for name in ("editor", "interface", "avatar", "verified", "settings", "actions"):
                 targets[name].write_text(added_file_from_patch(main_patch, source_paths[name]))
 
-            gift_lines = truth_patch.read_text().splitlines()
+            gift_text = truth_patch.read_text()
             gift_path = source_paths["gift"]
-            gift_diff = truth_patch.read_text()[truth_patch.read_text().index(f"diff --git a/{gift_path}"):]
+            gift_diff = gift_text[gift_text.index(f"diff --git a/{gift_path}"):]
             gift_lines = gift_diff.splitlines()
             gift_hunk = next(i for i, line in enumerate(gift_lines) if line.startswith("@@ -2372,1"))
             old_gift_line = next(line[1:] for line in gift_lines[gift_hunk + 1:] if line.startswith("-") and not line.startswith("---"))
@@ -92,7 +92,8 @@ class ProfileSyncContractTests(unittest.TestCase):
             self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
             self.assertIn("Настройки бейджей", targets["settings"].read_text())
             self.assertIn("100gram.local.profile.actions.changed", targets["actions"].read_text())
-            self.assertIn("AyuProfileSyncClient.swift", str(root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift"))
+            self.assertTrue((root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift").exists())
+            self.assertTrue((root / "submodules/SettingsUI/Sources/AyuBadgeSettingsHubController.swift").exists())
 
     def test_prepare_order_is_main_then_truthfulness_then_sync(self):
         prepare = (ROOT / "ci" / "prepare.py").read_text()
