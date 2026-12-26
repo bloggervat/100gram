@@ -77,7 +77,7 @@ jobs:
     name: Native arm64 IPA
     needs: source-validation
     if: github.event_name != 'workflow_dispatch' || inputs.native_build
-    runs-on: xcode-27
+    runs-on: xcode-27-xlarge
     timeout-minutes: 360
     permissions:
       contents: read
