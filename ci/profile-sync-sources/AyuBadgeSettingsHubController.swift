@@ -3,16 +3,18 @@ import UIKit
 import TelegramCore
 import AccountContext
 
-/// One entry point for all 100gram profile cosmetics.
+/// One entry point for the complete native 100gram profile editor.
 final class AyuBadgeSettingsHubController: UITableViewController {
     private let context: AccountContext
+    private let peerId: Int64
     private let russian: Bool
 
     init(context: AccountContext) {
         self.context = context
+        self.peerId = context.account.peerId.id._internalGetInt64Value()
         self.russian = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
         super.init(style: .insetGrouped)
-        self.title = self.russian ? "Настройки бейджей" : "Badge settings"
+        self.title = self.russian ? "Кастомизация профиля" : "Profile customization"
     }
 
     required init?(coder: NSCoder) {
@@ -20,13 +22,12 @@ final class AyuBadgeSettingsHubController: UITableViewController {
     }
 
     override func numberOfSections(in tableView: UITableView) -> Int { return 1 }
-
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { return 3 }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         return self.russian
-            ? "Здесь собраны оформление ника, бейджи, рамки, теги, локальные NFT и синхронизация профиля 100gram."
-            : "Nickname styling, badges, frames, tags, local collectibles and 100gram profile sync live here."
+            ? "Бейджи, подписи, эмодзи, локальные NFT, цвет и стиль ника, рамки и синхронизация профиля."
+            : "Badges, labels, emoji, local collectibles, nickname styling, frames and profile sync."
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -34,8 +35,8 @@ final class AyuBadgeSettingsHubController: UITableViewController {
         cell.accessoryType = .disclosureIndicator
         switch indexPath.row {
         case 0:
-            cell.textLabel?.text = self.russian ? "Бейджи, теги и локальные NFT" : "Badges, tags and local collectibles"
-            cell.detailTextLabel?.text = self.russian ? "Названия, эмодзи и оформление профиля" : "Labels, emoji and profile details"
+            cell.textLabel?.text = self.russian ? "Бейджи, теги и NFT" : "Badges, tags and collectibles"
+            cell.detailTextLabel?.text = self.russian ? "Редактор профиля и управление бейджами" : "Profile editor and badge management"
             cell.imageView?.image = UIImage(systemName: "rosette")
         case 1:
             cell.textLabel?.text = self.russian ? "Цвет ника и рамки" : "Nickname colour and frames"
@@ -53,24 +54,14 @@ final class AyuBadgeSettingsHubController: UITableViewController {
         tableView.deselectRow(at: indexPath, animated: true)
         switch indexPath.row {
         case 0:
-            let accountId = self.context.account.peerId.id._internalGetInt64Value()
-            guard let open = AyuBadgeAdminBridge.open else {
-                self.show(self.russian ? "Редактор бейджей пока недоступен." : "Badge editor is unavailable.")
-                return
-            }
-            open(self.context, accountId, { [weak self] controller in
-                self?.navigationController?.pushViewController(controller, animated: true)
-            })
+            // AyuBadgeEditor is part of the native TelegramUI port. Open its real ItemList
+            // controller directly; there is no optional bridge or placeholder alert.
+            let controller = ayuBadgeDeskController(context: self.context, peerId: self.peerId, selfEdit: true)
+            self.navigationController?.pushViewController(controller, animated: true)
         case 1:
             self.navigationController?.pushViewController(ayuAvatarFramePicker(context: self.context, ru: self.russian), animated: true)
         default:
             self.navigationController?.pushViewController(AyuProfileSyncSettingsController(context: self.context), animated: true)
         }
-    }
-
-    private func show(_ message: String) {
-        let alert = UIAlertController(title: "100gram", message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
-        self.present(alert, animated: true)
     }
 }
