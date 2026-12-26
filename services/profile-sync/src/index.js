@@ -239,6 +239,7 @@ async function webhook(request, env) {
     await handleTelegramUpdate(update, env);
   } catch (error) {
     console.error("Telegram webhook error:", error.message);
+    return fail("Webhook processing failed", 500);
   }
   return reply({ ok: true });
 }
@@ -251,6 +252,11 @@ export default {
     if (method === "POST" && url.pathname === "/telegram/webhook") return webhook(request, env);
     if (method === "POST" && url.pathname === "/v1/link/start") return startLink(request, env);
     if (method === "GET" && url.pathname === "/v1/link/poll") return pollLink(request, env);
+    if (method === "GET" && url.pathname === "/v1/account/me") {
+      const actor = await authenticate(request, env);
+      if (!actor) return fail("Unauthorized or account suspended", 401);
+      return reply({ ok: true, telegramId: actor.telegramId, roles: await getRoles(actor.telegramId, env), isAdmin: await isAdmin(actor.telegramId, env) });
+    }
     if (url.pathname === "/v1/session" && method === "DELETE") {
       const actor = await authenticate(request, env);
       if (!actor) return fail("Unauthorized", 401);
