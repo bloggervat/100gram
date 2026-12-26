@@ -7,12 +7,14 @@ test("accepts supported decorative profile fields", () => {
     nameStyle: { font: 1, color: "#8E5CF7", glow: true, glowMode: 2 },
     badge: { emoji: "🌙", customEmojiId: "5368324170671202286", text: "Founder" },
     badges: [{ emoji: "🪼" }, { text: "Developer", color: "#34C759" }],
+    badges: [{ emoji: "🪼" }, { text: "Developer", color: "#34C759" }],
     tags: ["creator", "music"],
     frame: "gold-orbit",
     frameScale: 1.2,
     messageFrame: true,
     usernames: ["my_alt_name"],
     nfts: [{ id: "local-1", title: "First collectible", emoji: "💎", model: "model-a" }],
+    giftActions: { wear: { worn: true, index: 4 }, upgrade: { model: "orb", backdrop: "blue" } },
     label: "100gram creator",
     labelKind: "badge",
     labelText: "Creator"
@@ -20,6 +22,7 @@ test("accepts supported decorative profile fields", () => {
   assert.equal(profile.nameStyle.color, "#8E5CF7");
   assert.equal(profile.badges.length, 2);
   assert.equal(profile.nfts[0].kind, "local");
+  assert.equal(profile.giftActions.wear.worn, true);
   assert.equal(profile.tags[0], "creator");
 });
 
@@ -27,6 +30,7 @@ test("rejects private, unknown and unsupported fields", () => {
   assert.throws(() => validateProfile({ phone: "+79990000000" }));
   assert.throws(() => validateProfile({ telegramSession: "secret" }));
   assert.throws(() => validateProfile({ unknown: true }));
+  assert.throws(() => validateProfile({ giftActions: { wear: { sessionToken: "secret" } } }));
 });
 
 test("rejects invalid colours, oversized lists and frame scales", () => {
