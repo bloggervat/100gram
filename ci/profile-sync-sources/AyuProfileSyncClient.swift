@@ -190,6 +190,10 @@ public final class AyuProfileSyncClient {
     /// Public reads are limited to one requested Telegram ID; the Worker exposes no user directory.
     public func fetch(peerId: Int64) {
         guard peerId > 0 else { return }
+        if self.isConnected(peerId: peerId) {
+            self.publishLocalProfile(peerId: peerId)
+            return
+        }
         self.lock.lock()
         if self.fetchingPeers.contains(peerId) || self.fetchedAt[peerId].map({ Date().timeIntervalSince($0) < 60 }) == true {
             self.lock.unlock()
