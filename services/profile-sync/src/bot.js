@@ -311,13 +311,11 @@ export async function handleTelegramUpdate(update, env) {
     return send(env, message.chat.id,
       "100gram — синхронизация профиля и поддержка проекта\n\n" +
       "/id — показать Telegram ID\n" +
-      "/buy — купить роль Спонсор или Донатер через Telegram Stars\n" +
-      "/buy — купить роль за Telegram Stars\n" +
+      "/buy — купить Спонсор или Донатер за Telegram Stars\n" +
       "/roles — мои роли\n" +
       "/help — помощь\n\n" +
       "В синхронизацию попадают только декоративные поля профиля. Номер телефона, сообщения и Telegram-сессия не загружаются.");
   }
-  if (/^\/buy(?:@\w+)?$/.test(text)) return showBuy(env, message.chat.id, telegramId);
   if (/^\/buy(?:@\w+)?$/.test(text)) return showBuy(env, message.chat.id, telegramId);
   if (/^\/donate(?:@\w+)?$/.test(text)) return send(env, message.chat.id, "Поддержать разработку 100gram можно через /buy (Telegram Stars) или на сайте: https://bloggervat.fun/donate.");
   if (/^\/roles(?:@\w+)?$/.test(text)) return showRoles(env, message.chat.id, telegramId);
