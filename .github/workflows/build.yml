@@ -59,9 +59,20 @@ jobs:
       TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - name: Select pinned Xcode and report resources
+      - name: Select installed Xcode 27 and report resources
+        shell: bash
         run: |
-          sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer
+          set -euo pipefail
+          # GitHub refreshes hosted images and may replace the Xcode 27 patch version.
+          # Select the newest installed stable Xcode 27 instead of pinning a stale path.
+          xcode_app="$(find /Applications -maxdepth 1 -type d -name 'Xcode_27*.app' ! -name '*Release_Candidate*' -print | sort -V | tail -n 1)"
+          if [[ -z "$xcode_app" ]]; then
+            echo "::error::No stable Xcode 27 installation was found on this runner."
+            find /Applications -maxdepth 1 -name 'Xcode*.app' -print | sort
+            exit 1
+          fi
+          echo "Selected Xcode: $xcode_app"
+          sudo xcode-select --switch "$xcode_app/Contents/Developer"
           xcodebuild -version
           sw_vers
           df -h
