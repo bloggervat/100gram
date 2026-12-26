@@ -1,4 +1,4 @@
-import { handleTelegramUpdate, isBanned, isAdmin, getRoles } from "./bot.js";
+import { handleTelegramUpdate, isAdmin, getRoles } from "./bot.js";
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -167,7 +167,7 @@ async function authenticate(request, env) {
   if (!match) return null;
   const tokenHash = await sha256(match[1]);
   const row = await env.DB.prepare("SELECT telegram_id, expires_at FROM sessions WHERE token_hash = ?").bind(tokenHash).first();
-  if (!row || Number(row.expires_at) <= now() || await isBanned(row.telegram_id, env)) return null;
+  if (!row || Number(row.expires_at) <= now()) return null;
   return { telegramId: String(row.telegram_id), tokenHash };
 }
 async function startLink(request, env) {
@@ -187,7 +187,6 @@ async function pollLink(request, env) {
   if (!row) return fail("Link code not found", 404);
   if (Number(row.expires_at) <= now()) return fail("Link code expired", 410);
   if (!row.linked_telegram_id) return reply({ ok: true, pending: true });
-  if (await isBanned(row.linked_telegram_id, env)) return fail("Account suspended", 403);
   if (row.consumed_at) return fail("Link code already used", 409);
   const token = randomToken(32);
   const tokenHash = await sha256(token);
@@ -202,7 +201,6 @@ async function pollLink(request, env) {
 }
 async function getProfile(id, env) {
   if (!validId(id)) return fail("Invalid Telegram ID");
-  if (await isBanned(id, env)) return fail("Account suspended", 403);
   const row = await env.DB.prepare("SELECT data, version, updated_at FROM profiles WHERE telegram_id = ?").bind(id).first();
   if (!row) return reply({ ok: true, telegramId: id, profile: null, version: 0, roles: await getRoles(id, env) });
   try {
