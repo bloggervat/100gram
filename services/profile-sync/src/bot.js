@@ -322,6 +322,7 @@ export async function handleTelegramUpdate(update, env) {
   const start = text.match(/^\/start(?:@\w+)?(?:\s+link_([A-Za-z0-9_-]{24,64}))?$/);
   if (start?.[1]) {
     if (await isBanned(telegramId, env)) return send(env, message.chat.id, "Доступ к 100gram приостановлен. Обратись к администратору.");
+    try { await setRussianCommands(env); } catch (error) { console.error("setMyCommands failed:", error.message); }
     const result = await env.DB.prepare("UPDATE link_codes SET linked_telegram_id = ? WHERE code_hash = ? AND linked_telegram_id IS NULL AND consumed_at IS NULL AND expires_at > ?")
       .bind(telegramId, await sha256(start[1]), now()).run();
     return send(env, message.chat.id, Number(result.meta?.changes ?? 0) === 1
