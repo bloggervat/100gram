@@ -20,15 +20,41 @@ index 00000000..00000000
 +    private static let endpointKey = "100gram.profileSync.endpoint"
 +    private static let keychainService = "one.100gram.profile-sync"
 +    private static let allowedFields: Set<String> = [
-+        "nameStyle", "badge", "badges", "tags", "frame", "frameScale",
++        "nameStyle", "badge", "badges", "tags", "frame", "frameScale", "giftActions",
 +        "messageFrame", "usernames", "nfts", "label", "labelKind", "labelText"
 +    ]
 +
 +    private let lock = NSLock()
 +    private var fetchingPeers = Set<Int64>()
 +    private var fetchedAt: [Int64: Date] = [:]
++    private var actionObserver: NSObjectProtocol?
 +
-+    private init() {}
++    private init() {
++        self.actionObserver = NotificationCenter.default.addObserver(
++            forName: Notification.Name("100gram.local.profile.actions.changed"),
++            object: nil,
++            queue: .main,
++            using: { [weak self] notification in
++                guard let self, let peerId = notification.userInfo?["peerId"] as? Int64 else { return }
++                self.publishLocalProfile(peerId: peerId)
++            }
++        )
++    }
++
++    deinit {
++        if let actionObserver = self.actionObserver {
++            NotificationCenter.default.removeObserver(actionObserver)
++        }
++    }
++
++    private func publishLocalProfile(peerId: Int64) {
++        var values = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\\(peerId)") ?? [:]
++        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
++        if !actions.isEmpty {
++            values["giftActions"] = actions
++        }
++        self.publish(peerId: peerId, values: values)
++    }
 +
 +    public var endpoint: String? {
 +        return UserDefaults.standard.string(forKey: Self.endpointKey)
@@ -189,6 +215,8 @@ index 00000000..00000000
 +            return
 +        }
 +        var safe = values.filter { Self.allowedFields.contains($0.key) }
++        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
++        if !actions.isEmpty { safe["giftActions"] = actions }
 +        if safe["messageFrame"] == nil, let frame = values["bubbleFrame"] as? Bool {
 +            safe["messageFrame"] = frame
 +        }
