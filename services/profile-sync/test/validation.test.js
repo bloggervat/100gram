@@ -7,7 +7,6 @@ test("accepts supported decorative profile fields", () => {
     nameStyle: { font: 1, color: "#8E5CF7", glow: true, glowMode: 2 },
     badge: { emoji: "🌙", customEmojiId: "5368324170671202286", text: "Founder" },
     badges: [{ emoji: "🪼" }, { text: "Developer", color: "#34C759" }],
-    badges: [{ emoji: "🪼" }, { text: "Developer", color: "#34C759" }],
     tags: ["creator", "music"],
     frame: "gold-orbit",
     frameScale: 1.2,
@@ -24,6 +23,11 @@ test("accepts supported decorative profile fields", () => {
   assert.equal(profile.nfts[0].kind, "local");
   assert.equal(profile.giftActions.wear.worn, true);
   assert.equal(profile.tags[0], "creator");
+});
+
+test("accepts a text-only badge", () => {
+  const profile = validateProfile({ badge: "Founder" });
+  assert.equal(profile.badge.text, "Founder");
 });
 
 test("rejects private, unknown and unsupported fields", () => {
