@@ -181,6 +181,7 @@ public final class AyuProfileSyncClient {
                     return
                 }
                 self.storeToken(token, peerId: expectedPeerId)
+                UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: expectedPeerId))
                 self.publishLocalProfile(peerId: expectedPeerId)
                 completion(.success(true))
             }
@@ -224,12 +225,17 @@ public final class AyuProfileSyncClient {
     /// Only decorative allow-listed fields are sent. Local phone/TON/rating placeholders and
     /// Telegram account credentials are deliberately excluded.
     public func publish(peerId: Int64, values: [String: Any], completion: ((Result<Void, Error>) -> Void)? = nil) {
+        UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: peerId))
+        self.sendProfile(peerId: peerId, values: values, completion: completion)
+    }
+
+    private func sendProfile(peerId: Int64, values: [String: Any], completion: ((Result<Void, Error>) -> Void)? = nil) {
         guard let token = self.readToken(peerId: peerId) else {
             completion?(.failure(self.error("Сначала подключи синхронизацию Telegram.")))
             return
         }
         var safe = values.filter { Self.allowedFields.contains($0.key) }
-        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\(peerId)") ?? [:]
+        let actions = UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\\(peerId)") ?? [:]
         if !actions.isEmpty { safe["giftActions"] = actions }
         if safe["messageFrame"] == nil, let frame = values["bubbleFrame"] as? Bool {
             safe["messageFrame"] = frame
@@ -255,6 +261,9 @@ public final class AyuProfileSyncClient {
             return
         }
         self.request(path: "v1/profile/me", method: "DELETE", token: token) { result in
+            if case .success = result {
+                UserDefaults.standard.set(true, forKey: self.deletedKey(peerId: peerId))
+            }
             completion?(result.map { _ in () })
         }
     }
@@ -269,6 +278,10 @@ public final class AyuProfileSyncClient {
             self.deleteToken(peerId: peerId)
             completion?(result.map { _ in () })
         }
+    }
+
+    private func deletedKey(peerId: Int64) -> String {
+        return "100gram.profileSync.deleted.\\(peerId)"
     }
 
     private func keychainQuery(peerId: Int64) -> [String: Any] {
