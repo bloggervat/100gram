@@ -8,8 +8,8 @@ diff --git a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/Ay
      var bubbleFrame = true
 @@ -607,3 +607,3 @@
              entries.append(.bubbleFrame(ru ? "Золотая рамка сообщений" : "Gold message frame", draft.bubbleFrame))
--            entries.append(.bubbleFrameInfo(ru ? "Без синхронизации рамка видна только на этом устройстве. После подключения её увидят пользователи 100gram." : "Without profile sync, the message frame is local to this device. Once connected, other 100gram users can see it."))
-+            entries.append(.bubbleFrameInfo(ru ? "Рамка сообщений отображается локально на этом устройстве. Другие пользователи не увидят это изменение." : "The message frame is displayed locally on this device. Other users will not see this change."))
+-            entries.append(.bubbleFrameInfo(ru ? "Рамка вокруг твоих сообщений — у тебя и у всех пользователей 100gram сразу. Без неё остаётся серый пузырь." : "The frame around your messages, for you and every 100gram user at once. Without it the grey bubble stays."))
++            entries.append(.bubbleFrameInfo(ru ? "Без синхронизации рамка видна только на этом устройстве. После подключения её увидят пользователи 100gram." : "Without profile sync, the message frame is local to this device. Once connected, other 100gram users can see it."))
          }
 @@ -661,3 +661,3 @@
          }
