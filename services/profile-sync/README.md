@@ -1,0 +1,94 @@
+# 100gram Profile Sync
+
+A Cloudflare Worker + D1 service for sharing decorative 100gram profile data between users of the mod. It is designed for Cloudflare's free tier; no paid database or always-on VPS is required. Free-plan limits and availability are controlled by Cloudflare and may change.
+
+## What is shared
+
+- Nickname styling: font, colour and glow.
+- Badge text, colour, Unicode emoji and Telegram custom-emoji document IDs.
+- Up to eight profile tags.
+- Avatar frame and scale, plus the 100gram message-frame preference.
+- Alternate display usernames.
+- Local 100gram collectibles (NFT-style display items).
+
+These are 100gram-only cosmetics. A local collectible is not a blockchain NFT or a Telegram collectible, and custom badge metadata does not grant Telegram verification, Premium or other server entitlements.
+
+The API deliberately rejects phone numbers, Telegram session data, messages, passwords and payment credentials. Public profile reads expose only allow-listed decorative fields. There is no endpoint to enumerate users.
+
+## Authentication model
+
+The app never gets to choose the Telegram ID it writes as. Pairing works as follows:
+
+1. The app asks the Worker for a one-time random link code.
+2. The app opens the configured Telegram bot deep link.
+3. The user starts the bot in a private chat. The Worker receives Telegram's webhook update and reads the actual sender ID from Telegram's message object.
+4. The app polls with the one-time code and receives a random bearer token bound to the Telegram ID proven by the bot.
+5. The app stores that token in iOS Keychain and uses it for profile writes.
+
+The Worker validates every write, applies rate limits and permits edits to another user's profile only to configured admin IDs. Do not put bot tokens, Cloudflare tokens or private signing keys in the iOS app.
+
+## Deploy on Cloudflare Free
+
+You need a free Cloudflare account and a Telegram bot created with @BotFather. No paid database or always-on process is used by this service. Check the current terms shown in your Cloudflare account before deploying.
+
+From this directory:
+
+~~~sh
+npm install
+npx wrangler login
+npx wrangler d1 create 100gram-profile-sync
+~~~
+
+Copy the returned D1 database ID into wrangler.toml. Then create the schema and deploy:
+
+~~~sh
+npx wrangler d1 execute 100gram-profile-sync --remote --file=./schema.sql
+npx wrangler secret put BOT_TOKEN
+npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
+npx wrangler deploy
+~~~
+
+Set BOT_USERNAME in wrangler.toml to the bot username without @. Set OWNER_TELEGRAM_ID to the owner's numeric Telegram ID. Optionally set ADMIN_TELEGRAM_IDS as a comma-separated Worker secret for additional administrators.
+
+Generate a random webhook secret (at least 32 characters) and save exactly the same value as TELEGRAM_WEBHOOK_SECRET. After deploy, register the webhook:
+
+~~~sh
+curl -X POST "https://api.telegram.org/bot< BOT_TOKEN >/setWebhook" \
+  -d "url=https://100gram-profile-sync.<your-subdomain>.workers.dev/telegram/webhook" \
+  -d "secret_token=<TELEGRAM_WEBHOOK_SECRET>"
+~~~
+
+Replace the placeholders; never commit real secrets. Verify the Worker health endpoint returns JSON with ok=true.
+
+## GitHub Actions deployment (optional)
+
+A manual deploy workflow is included. Add these repository Actions secrets:
+
+- CLOUDFLARE_API_TOKEN — token with Workers Scripts edit and D1 edit permissions.
+- CLOUDFLARE_ACCOUNT_ID — Cloudflare account ID.
+
+Then run Deploy 100gram profile sync from GitHub Actions. D1 must already exist and database_id must be set in wrangler.toml.
+
+## API
+
+- POST /v1/link/start — create a one-time pairing link.
+- GET /v1/link/poll?code=... — finish pairing and receive a bearer token.
+- GET /v1/profile/me — read the linked account's own profile.
+- PUT /v1/profile/me — publish the linked account's decorative profile.
+- GET /v1/profiles/{telegramId} — read one public profile.
+- PUT /v1/profiles/{telegramId} — owner/admin-only edit of another user's profile.
+- DELETE /v1/profile/me — delete the published profile.
+- DELETE /v1/session — revoke the current bearer token.
+
+The profile schema is validated and projected by src/index.js. The app should merge remote fields with local settings rather than overwrite unrelated local preferences.
+
+## Local checks
+
+~~~sh
+npm test
+node --check src/index.js
+~~~
+
+## Current integration status
+
+The Worker source and schema are in the repository. It is not live merely because these files exist in GitHub: deployment still needs the account-specific D1 ID, bot username and secrets. The iOS client must also be configured with the deployed Worker URL and its pairing/profile read-write UI before cross-user sync is available in an IPA.
