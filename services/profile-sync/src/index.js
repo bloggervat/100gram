@@ -1,3 +1,4 @@
+import { handleTelegramUpdate, isBanned, isAdmin, getRoles } from "./bot.js";
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
@@ -166,7 +167,7 @@ async function authenticate(request, env) {
   if (!match) return null;
   const tokenHash = await sha256(match[1]);
   const row = await env.DB.prepare("SELECT telegram_id, expires_at FROM sessions WHERE token_hash = ?").bind(tokenHash).first();
-  if (!row || Number(row.expires_at) <= now()) return null;
+  if (!row || Number(row.expires_at) <= now() || await isBanned(row.telegram_id, env)) return null;
   return { telegramId: String(row.telegram_id), tokenHash };
 }
 function isAdmin(id, env) {
@@ -190,6 +191,7 @@ async function pollLink(request, env) {
   if (!row) return fail("Link code not found", 404);
   if (Number(row.expires_at) <= now()) return fail("Link code expired", 410);
   if (!row.linked_telegram_id) return reply({ ok: true, pending: true });
+  if (await isBanned(row.linked_telegram_id, env)) return fail("Account suspended", 403);
   if (row.consumed_at) return fail("Link code already used", 409);
   const token = randomToken(32);
   const tokenHash = await sha256(token);
@@ -204,17 +206,18 @@ async function pollLink(request, env) {
 }
 async function getProfile(id, env) {
   if (!validId(id)) return fail("Invalid Telegram ID");
+  if (await isBanned(id, env)) return fail("Account suspended", 403);
   const row = await env.DB.prepare("SELECT data, version, updated_at FROM profiles WHERE telegram_id = ?").bind(id).first();
-  if (!row) return reply({ ok: true, telegramId: id, profile: null, version: 0 });
+  if (!row) return reply({ ok: true, telegramId: id, profile: null, version: 0, roles: await getRoles(id, env) });
   try {
-    return reply({ ok: true, telegramId: id, profile: validateProfile(JSON.parse(row.data)), version: Number(row.version), updatedAt: Number(row.updated_at) });
+    return reply({ ok: true, telegramId: id, profile: validateProfile(JSON.parse(row.data)), version: Number(row.version), updatedAt: Number(row.updated_at), roles: await getRoles(id, env) });
   } catch {
     return fail("Stored profile is invalid", 500);
   }
 }
 async function saveProfile(request, env, actor, targetId) {
   if (!validId(targetId)) return fail("Invalid Telegram ID");
-  if (targetId !== actor.telegramId && !isAdmin(actor.telegramId, env)) return fail("You may only edit your own profile", 403);
+  if (targetId !== actor.telegramId && !(await isAdmin(actor.telegramId, env))) return fail("You may only edit your own profile", 403);
   if (!(await rateLimit(env.DB, "write:" + actor.telegramId, 30))) return fail("Write rate limit exceeded", 429);
   const raw = await request.text();
   if (new TextEncoder().encode(raw).byteLength > MAX_PROFILE_BYTES) return fail("Profile too large", 413);
@@ -231,43 +234,19 @@ async function saveProfile(request, env, actor, targetId) {
     return fail(error.message || "Invalid profile");
   }
 }
-async function sendTelegram(env, chatId, text) {
-  const result = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true })
-  });
-  const data = await result.json();
-  if (!result.ok || !data.ok) throw new Error(data.description || "Telegram API error");
-}
 async function webhook(request, env) {
   if (!env.BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) return fail("Bot is not configured", 503);
   if ((request.headers.get("x-telegram-bot-api-secret-token") || "") !== env.TELEGRAM_WEBHOOK_SECRET) return fail("Unauthorized", 401);
   let update;
   try { update = await request.json(); } catch { return fail("Invalid update"); }
-  const message = update.message;
-  if (!message?.from || message.from.is_bot || message.chat?.type !== "private") return reply({ ok: true });
-  const senderId = String(message.from.id);
-  if (!validId(senderId)) return reply({ ok: true });
-  const text = String(message.text || "").trim();
-  const start = text.match(/^\/start(?:@\w+)?(?:\s+link_([A-Za-z0-9_-]{24,64}))?$/);
   try {
-    if (start?.[1]) {
-      const result = await env.DB.prepare("UPDATE link_codes SET linked_telegram_id = ? WHERE code_hash = ? AND linked_telegram_id IS NULL AND consumed_at IS NULL AND expires_at > ?")
-        .bind(senderId, await sha256(start[1]), now()).run();
-      await sendTelegram(env, message.chat.id, Number(result.meta?.changes ?? 0) === 1
-        ? "100gram: account linked. Return to the app to finish connecting."
-        : "This link is invalid, expired or already used. Start linking again in 100gram.");
-    } else if (/^\/id(?:@\w+)?$/.test(text)) {
-      await sendTelegram(env, message.chat.id, "Your Telegram ID: " + senderId);
-    } else if (/^\/start(?:@\w+)?$/.test(text) || /^\/help(?:@\w+)?$/.test(text)) {
-      await sendTelegram(env, message.chat.id, "100gram profile sync\n\nOpen Settings → 100gram → Badge settings → Sync to connect.\n\n/id — show your Telegram ID.\n\nOnly decorative profile fields are shared. Your phone number, messages and Telegram session are never uploaded.");
-    }
+    await handleTelegramUpdate(update, env);
   } catch (error) {
     console.error("Telegram webhook error:", error.message);
   }
   return reply({ ok: true });
 }
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
