@@ -2,6 +2,9 @@ name: Deploy 100gram profile sync
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/reliable-ios-build
 
 permissions:
   contents: read
