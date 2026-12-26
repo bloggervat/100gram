@@ -8,6 +8,14 @@ const PURCHASE_ROLES = new Set(["sponsor", "donater"]);
 const MANUAL_ROLES = new Set(["sponsor", "donater", "tester", "admin"]);
 
 function now() { return Math.floor(Date.now() / 1000); }
+async function rateLimit(env, key, limit) {
+  const windowStart = Math.floor(now() / 60) * 60;
+  const row = await env.DB.prepare(
+    "INSERT INTO rate_limits (rate_key, window_start, count) VALUES (?, ?, 1) " +
+    "ON CONFLICT(rate_key) DO UPDATE SET count = CASE WHEN rate_limits.window_start = excluded.window_start THEN rate_limits.count + 1 ELSE 1 END, window_start = excluded.window_start RETURNING count"
+  ).bind(key, windowStart).first();
+  return Number(row?.count ?? limit + 1) <= limit;
+}
 function validId(value) { return /^\d{1,19}$/.test(String(value ?? "")) && String(value) !== "0"; }
 async function sha256(value) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -92,6 +100,7 @@ async function showBuy(env, chatId, telegramId) {
 async function createInvoice(env, chatId, telegramId, role) {
   if (!PURCHASE_ROLES.has(role)) return;
   if (await isBanned(telegramId, env)) return send(env, chatId, "Доступ к 100gram приостановлен.");
+  if (!(await rateLimit(env, "invoice:" + telegramId, 3))) return send(env, chatId, "Слишком много запросов на покупку. Подожди минуту.");
   const prices = await rolePrices(env);
   if (!prices.enabled) return send(env, chatId, "Продажа ролей сейчас отключена.");
   const amount = prices[role];
@@ -235,6 +244,7 @@ async function adminCommand(env, chatId, adminId, text) {
 async function handlePreCheckout(query, env) {
   const purchase = await env.DB.prepare("SELECT telegram_id, role, stars, status FROM purchases WHERE invoice_payload = ?").bind(query.invoice_payload).first();
   const valid = purchase && purchase.status === "pending" &&
+    Number(purchase.created_at || 0) > now() - 1800 &&
     String(purchase.telegram_id) === String(query.from.id) &&
     query.currency === "XTR" && Number(query.total_amount) === Number(purchase.stars) &&
     !(await isBanned(query.from.id, env));
