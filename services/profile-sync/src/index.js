@@ -6,7 +6,7 @@ const JSON_HEADERS = {
 const LINK_TTL = 600;
 const SESSION_TTL = 15552000;
 const MAX_PROFILE_BYTES = 16384;
-const PROFILE_FIELDS = new Set(["nameStyle", "badge", "badges", "tags", "frame", "frameScale", "messageFrame", "usernames", "nfts", "label", "labelKind", "labelText"]);
+const PROFILE_FIELDS = new Set(["nameStyle", "badge", "badges", "tags", "frame", "frameScale", "messageFrame", "usernames", "nfts", "giftActions", "label", "labelKind", "labelText"]);
 
 function reply(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -40,6 +40,7 @@ function optionalString(value, max, pattern) {
 }
 function cleanBadge(value) {
   if (value === null) return null;
+  if (typeof value === "string") return { text: cleanString(value, 48) };
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("badge must be an object");
   const result = {};
   const emoji = optionalString(value.emoji, 32);
@@ -52,6 +53,30 @@ function cleanBadge(value) {
   if (color) result.color = color.toUpperCase();
   if (!Object.keys(result).length) throw new Error("Badge needs an emoji, custom emoji ID or text");
   return result;
+}
+function cleanGiftActions(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("giftActions must be an object");
+  const allowedRoutes = new Set(["badge", "tag", "nft", "upgrade", "wear", "signature", "grant", "revoke", "frame", "style"]);
+  const output = {};
+  for (const [route, body] of Object.entries(value)) {
+    if (!allowedRoutes.has(route)) throw new Error("Unsupported local collectible action");
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("Invalid local collectible action");
+    const fields = Object.entries(body);
+    if (fields.length > 16) throw new Error("Local collectible action has too many fields");
+    const clean = {};
+    for (const [key, item] of fields) {
+      if (!/^[A-Za-z][A-Za-z0-9_]{0,31}$/.test(key) || /(token|password|secret|session|phone|auth)/i.test(key)) {
+        throw new Error("Unsupported local collectible action field");
+      }
+      if (item === null || typeof item === "boolean") clean[key] = item;
+      else if (typeof item === "number" && Number.isFinite(item)) clean[key] = item;
+      else if (typeof item === "string") clean[key] = item.slice(0, 96);
+      else if (Array.isArray(item) && item.length <= 8 && item.every(entry => typeof entry === "string" && entry.length <= 64)) clean[key] = item;
+      else throw new Error("Unsupported local collectible action value");
+    }
+    output[route] = clean;
+  }
+  return output;
 }
 function cleanNft(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("NFT must be an object");
@@ -116,6 +141,7 @@ export function validateProfile(input) {
       return true;
     });
   }
+  if ("giftActions" in input) out.giftActions = cleanGiftActions(input.giftActions);
   if ("label" in input) out.label = optionalString(input.label, 48);
   if ("labelKind" in input) {
     const kind = cleanString(input.labelKind, 16);
