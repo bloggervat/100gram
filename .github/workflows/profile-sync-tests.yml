@@ -13,7 +13,7 @@ on:
       - ".github/workflows/profile-sync-tests.yml"
   push:
     branches:
-      - feature/profile-badges-sync
+      - feature/profile-badges-sync-final
     paths:
       - "services/profile-sync/**"
       - "ci/apply_profile_sync.py"
@@ -55,11 +55,11 @@ jobs:
           database = sqlite3.connect(":memory:")
           database.executescript(Path("schema.sql").read_text())
           database.executescript(Path("migrations/0002_roles_payments.sql").read_text())
-          database.executescript(Path("migrations/0003_remove_moderation_and_payments.sql").read_text())
+          database.executescript(Path("migrations/0003_remove_bans.sql").read_text())
           tables = {row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")}
           assert "user_roles" in tables and "admin_audit" in tables
-          assert "bans" not in tables and "purchases" not in tables
-          print("D1 schema and role-only migrations accepted by SQLite")
+          assert "bans" not in tables\n          assert "purchases" in tables and "bot_settings" in tables
+          print("D1 schema, Stars purchase tables and ban removal migration accepted by SQLite")
           PY
       - name: Test generated iOS source integration
         run: python -m unittest ci.tests.test_profile_sync_contract
