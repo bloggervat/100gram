@@ -69,15 +69,15 @@ replace_once(
 )
 replace_once(
     "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift",
-    "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\\n",
-    "        // Load the verified 100gram role before building the Mobile row.\\n"
-    "        let ayuRolePeerId = user.id.id._internalGetInt64Value()\\n"
-    "        AyuProfileSyncClient.shared.fetch(peerId: ayuRolePeerId)\\n"
-    "        if let role = AyuSupportersManager.shared.label(peerId: ayuRolePeerId) {\\n"
-    "            let roleTitle = role.kind == \\"donor\\" ? (presentationData.strings.baseLanguageCode.hasPrefix(\\"ru\\") ? \\"Поддержал 100gram\\" : \\"100gram supporter\\") : role.text\\n"
-    "            items[.info]!.append(PeerInfoScreenDisclosureItem(id: 105, label: .text(roleTitle), text: presentationData.strings.baseLanguageCode.hasPrefix(\\"ru\\") ? \\"Роль 100gram\\" : \\"100gram role\\", icon: UIImage(systemName: \\"rosette\\"), action: {}))\\n"
-    "        }\\n"
-    "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\\n",
+    "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\n",
+    "        // Load the verified 100gram role before building the Mobile row.\n"
+    "        let ayuRolePeerId = user.id.id._internalGetInt64Value()\n"
+    "        AyuProfileSyncClient.shared.fetch(peerId: ayuRolePeerId)\n"
+    "        if let role = AyuSupportersManager.shared.label(peerId: ayuRolePeerId) {\n"
+    "            let roleTitle = role.kind == \"donor\" ? (presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Поддержал 100gram\" : \"100gram supporter\") : role.text\n"
+    "            items[.info]!.append(PeerInfoScreenDisclosureItem(id: 105, label: .text(roleTitle), text: presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Роль 100gram\" : \"100gram role\", icon: UIImage(systemName: \"rosette\"), action: {}))\n"
+    "        }\n"
+    "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\n",
 )
  
 replace_once(
