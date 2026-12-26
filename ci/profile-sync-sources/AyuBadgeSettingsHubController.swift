@@ -68,4 +68,10 @@ final class AyuBadgeSettingsHubController: UITableViewController {
             self.navigationController?.pushViewController(AyuProfileSyncSettingsController(context: self.context), animated: true)
         }
     }
+
+    private func show(_ message: String) {
+        let alert = UIAlertController(title: "100gram", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        self.present(alert, animated: true)
+    }
 }
