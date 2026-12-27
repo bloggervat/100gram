@@ -85,6 +85,11 @@ class ProfileSyncContractTests(unittest.TestCase):
             app.parent.mkdir(parents=True, exist_ok=True)
             app.write_text("        self.logoutDisposable.set(logoutDataSignal.start(next: { accountManager, loggedOutAccountPeerIds in\n")
             profile = targets["editor"].with_name("PeerInfoProfileItems.swift")
+            screen = profile.with_name("PeerInfoScreen.swift")
+            screen.write_text("""    public let peerId: EnginePeer.Id
+    override public func viewDidAppear(_ animated: Bool) {
+    override public func viewWillDisappear(_ animated: Bool) {
+""")
             patch_lines = main_patch.splitlines()
             anchor, = [line[1:] for line in patch_lines if line.startswith("+        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(")]
             profile.write_text(anchor + "\n")
@@ -105,6 +110,7 @@ class ProfileSyncContractTests(unittest.TestCase):
             self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
             self.assertIn("Настройки бейджей", targets["settings"].read_text())
             self.assertIn("100gram.local.profile.actions.changed", targets["actions"].read_text())
+            self.assertIn("self.ayuRefreshTimer?.invalidate()", screen.read_text())
             self.assertIn("shared.logout(peerId:", app.read_text())
             self.assertIn("shared.roleTitles(", profile.read_text())
             self.assertNotIn("shared.label(", profile.read_text())

@@ -87,6 +87,28 @@ replace_once(
             }""",
 )
 
+screen = peer_sources + "PeerInfoScreen.swift"
+peer_declaration = "    public let peerId: EnginePeer.Id"
+replace_once(screen, peer_declaration, peer_declaration + """
+    private var ayuRefreshTimer: Timer?""")
+appear = "    override public func viewDidAppear(_ animated: Bool) {"
+replace_once(screen, appear, appear + """
+        self.ayuRefreshTimer?.invalidate()
+        if self.peerId.namespace == Namespaces.Peer.CloudUser {
+            let id = self.peerId.id._internalGetInt64Value()
+            AyuProfileSyncClient.shared.fetch(peerId: id)
+            let timer = Timer.scheduledTimer(withTimeInterval: 65, repeats: true) { [weak self] timer in
+                guard self != nil else { timer.invalidate(); return }
+                AyuProfileSyncClient.shared.fetch(peerId: id)
+            }
+            timer.tolerance = 5
+            self.ayuRefreshTimer = timer
+        }""")
+disappear = "    override public func viewWillDisappear(_ animated: Bool) {"
+replace_once(screen, disappear, disappear + """
+        self.ayuRefreshTimer?.invalidate()
+        self.ayuRefreshTimer = nil""")
+
 phone_anchor = "        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value()) : nil"
 replace_once(
     peer_sources + "PeerInfoProfileItems.swift",

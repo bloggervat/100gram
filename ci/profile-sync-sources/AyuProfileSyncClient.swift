@@ -98,20 +98,32 @@ public final class AyuProfileSyncClient {
             return false
         }
         let oldEndpoint = self.endpoint
-        if oldEndpoint != url.absoluteString {
+        guard oldEndpoint != url.absoluteString else { return true }
+        self.lock.lock()
+        do {
             let query: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
                 kSecAttrService as String: Self.keychainService
             ]
-            SecItemDelete(query as CFDictionary)
+            let status = SecItemDelete(query as CFDictionary)
+            guard status == errSecSuccess || status == errSecItemNotFound else {
+                self.lock.unlock()
+                return false
+            }
         }
         UserDefaults.standard.set(url.absoluteString, forKey: Self.endpointKey)
-        self.lock.lock()
+        let stale = Array(self.fetchedAt.keys)
         self.fetchedAt.removeAll()
         self.retryAfter.removeAll()
         self.verifiedRoles.removeAll()
         self.extras.removeAll()
         self.lock.unlock()
+        DispatchQueue.main.async {
+            for id in stale {
+                let local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(id)") ?? [:]
+                AyuSupportersManager.shared.applyLocalProfile(peerId: id, values: local)
+            }
+        }
         return true
     }
 
@@ -168,7 +180,7 @@ public final class AyuProfileSyncClient {
                 completion(.failure(networkError))
                 return
             }
-            guard let response = response as? HTTPURLResponse, let data else {
+            guard let response = response as? HTTPURLResponse, response.url == url, let data else {
                 completion(.failure(self.error("Сервер не вернул ответ.")))
                 return
             }
@@ -189,7 +201,9 @@ public final class AyuProfileSyncClient {
             case let .success(value):
                 guard let code = value["code"] as? String,
                       let rawURL = value["botUrl"] as? String,
-                      let botURL = URL(string: rawURL), botURL.scheme == "https" else {
+                      let botURL = URL(string: rawURL), botURL.scheme == "https",
+                      botURL.host?.lowercased() == "t.me", botURL.user == nil, botURL.password == nil,
+                      self.endpoint != Self.defaultEndpoint || botURL.path.lowercased() == "/stogramtg_bot" else {
                     completion(.failure(self.error("Сервер вернул некорректную ссылку.")))
                     return
                 }
@@ -298,7 +312,19 @@ public final class AyuProfileSyncClient {
             }
             guard case let .success(value) = result, value["telegramId"] as? String == String(peerId) else {
                 self.retryAfter[peerId] = Date().addingTimeInterval(15)
+                let expired = self.fetchedAt[peerId].map { Date().timeIntervalSince($0) >= 300 } ?? false
+                if expired {
+                    self.fetchedAt.removeValue(forKey: peerId)
+                    self.verifiedRoles.removeValue(forKey: peerId)
+                    self.extras.removeValue(forKey: peerId)
+                }
                 self.lock.unlock()
+                if expired {
+                    DispatchQueue.main.async {
+                        let local = UserDefaults.standard.dictionary(forKey: key) ?? [:]
+                        AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: local)
+                    }
+                }
                 return
             }
             self.fetchedAt[peerId] = Date()
