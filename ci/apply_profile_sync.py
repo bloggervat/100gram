@@ -77,6 +77,16 @@ replace_once(
     }""",
 )
 
+logout_anchor = "        self.logoutDisposable.set(logoutDataSignal.start(next: { accountManager, loggedOutAccountPeerIds in"
+replace_once(
+    "submodules/TelegramUI/Sources/AppDelegate.swift",
+    logout_anchor,
+    logout_anchor + """
+            for id in loggedOutAccountPeerIds {
+                AyuProfileSyncClient.shared.logout(peerId: id.id._internalGetInt64Value())
+            }""",
+)
+
 phone_anchor = "        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value()) : nil"
 replace_once(
     peer_sources + "PeerInfoProfileItems.swift",

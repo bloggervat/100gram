@@ -9,6 +9,7 @@ final class AyuProfileSyncSettingsController: UITableViewController {
     private let russian: Bool
     private var pollTimer: Timer?
     private var pendingCode: String?
+    private var polling = false
 
     init(context: AccountContext) {
         self.context = context
@@ -147,9 +148,13 @@ final class AyuProfileSyncSettingsController: UITableViewController {
                             timer.invalidate()
                             return
                         }
+                        guard !self.polling else { return }
+                        self.polling = true
                         AyuProfileSyncClient.shared.pollLink(code: code, expectedPeerId: self.peerId) { [weak self] pollResult in
                             DispatchQueue.main.async {
                                 guard let self else { timer.invalidate(); return }
+                                self.polling = false
+                                guard code == self.pendingCode else { return }
                                 switch pollResult {
                                 case let .failure(error):
                                     timer.invalidate()

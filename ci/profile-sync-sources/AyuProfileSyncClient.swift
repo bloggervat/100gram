@@ -20,6 +20,7 @@ public final class AyuProfileSyncClient {
     ]
 
     private let lock = NSLock()
+    private var generations: [Int64: UUID] = [:]
     private var fetchingPeers = Set<Int64>()
     private var fetchedAt: [Int64: Date] = [:]
     private var extras: [Int64: [String]] = [:]
@@ -34,7 +35,6 @@ public final class AyuProfileSyncClient {
             queue: .main,
             using: { [weak self] notification in
                 guard let self, let peerId = notification.userInfo?["peerId"] as? Int64 else { return }
-                UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: peerId))
                 self.publishLocalProfile(peerId: peerId)
             }
         )
@@ -43,6 +43,33 @@ public final class AyuProfileSyncClient {
     deinit {
         if let actionObserver = self.actionObserver {
             NotificationCenter.default.removeObserver(actionObserver)
+        }
+    }
+
+    private func generation(_ id: Int64) -> UUID? {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        return self.generations[id]
+    }
+
+    public func logout(peerId: Int64) {
+        self.lock.lock()
+        self.generations[peerId] = UUID()
+        self.verifiedRoles.removeValue(forKey: peerId)
+        self.extras.removeValue(forKey: peerId)
+        self.retryAfter.removeValue(forKey: peerId)
+        self.fetchedAt.removeValue(forKey: peerId)
+        let token = self.readToken(peerId: peerId)
+        self.deleteToken(peerId: peerId)
+        self.lock.unlock()
+        for key in ["100gram.profile.local.\(peerId)", "100gram.local.actions.\(peerId)", self.deletedKey(peerId: peerId)] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        if let token {
+            self.request(path: "v1/session", method: "DELETE", token: token) { _ in }
+        }
+        DispatchQueue.main.async {
+            AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: [:])
         }
     }
 
@@ -173,6 +200,8 @@ public final class AyuProfileSyncClient {
 
     /// Returns true once the bot has verified this exact Telegram account and a token is saved.
     public func pollLink(code: String, expectedPeerId: Int64, completion: @escaping (Result<Bool, Error>) -> Void) {
+        let origin = self.endpoint
+        let generation = self.generation(expectedPeerId)
         self.request(path: "v1/link/poll", method: "GET", query: [URLQueryItem(name: "code", value: code)]) { result in
             switch result {
             case let .failure(error):
@@ -188,12 +217,18 @@ public final class AyuProfileSyncClient {
                     completion(.failure(self.error("Бот подтвердил другой Telegram-аккаунт. Токен не сохранён.", code: 403)))
                     return
                 }
-                guard self.storeToken(token, peerId: expectedPeerId) else {
+                self.lock.lock()
+                let stored = origin == self.endpoint && generation == self.generations[expectedPeerId]
+                    && self.storeToken(token, peerId: expectedPeerId)
+                self.lock.unlock()
+                guard stored else {
                     completion(.failure(self.error("Keychain unavailable")))
                     return
                 }
-                UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: expectedPeerId))
-                self.publishLocalProfile(peerId: expectedPeerId)
+                if UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(expectedPeerId)") != nil ||
+                    UserDefaults.standard.dictionary(forKey: "100gram.local.actions.\(expectedPeerId)") != nil {
+                    self.publishLocalProfile(peerId: expectedPeerId)
+                }
                 completion(.success(true))
             }
         }
@@ -243,6 +278,7 @@ public final class AyuProfileSyncClient {
             return
         }
         self.fetchingPeers.insert(peerId)
+        let generation = self.generations[peerId]
         let origin = self.endpoint
         self.lock.unlock()
         let key = "100gram.profile.local.\(peerId)"
@@ -256,7 +292,10 @@ public final class AyuProfileSyncClient {
         self.request(path: "v1/profiles/\(peerId)", method: "GET") { result in
             self.lock.lock()
             self.fetchingPeers.remove(peerId)
-            guard origin == self.endpoint else { self.lock.unlock(); return }
+            guard origin == self.endpoint, generation == self.generations[peerId] else {
+                self.lock.unlock()
+                return
+            }
             guard case let .success(value) = result, value["telegramId"] as? String == String(peerId) else {
                 self.retryAfter[peerId] = Date().addingTimeInterval(15)
                 self.lock.unlock()
@@ -287,7 +326,7 @@ public final class AyuProfileSyncClient {
             }
             let remote = profile
             DispatchQueue.main.async {
-                guard origin == self.endpoint else { return }
+                guard origin == self.endpoint, generation == self.generation(peerId) else { return }
                 let current = UserDefaults.standard.dictionary(forKey: key) ?? remote
                 AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: current)
             }
@@ -297,8 +336,68 @@ public final class AyuProfileSyncClient {
     /// Only decorative allow-listed fields are sent. Local phone/TON/rating placeholders and
     /// Telegram account credentials are deliberately excluded.
     public func publish(peerId: Int64, values: [String: Any], completion: ((Result<Void, Error>) -> Void)? = nil) {
-        UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: peerId))
-        self.sendProfile(peerId: peerId, values: values, completion: completion)
+        self.enqueue(peerId: peerId, values: values, completion: completion)
+    }
+
+    private struct Edit {
+        let token: String
+        let origin: String?
+        let values: [String: Any]?
+        let completion: ((Result<Void, Error>) -> Void)?
+    }
+    // Only one write per account can be in flight. A later save replaces a waiting snapshot.
+    private var writing = Set<Int64>()
+    private var pending: [Int64: Edit] = [:]
+
+    private func enqueue(peerId: Int64, values: [String: Any]?, completion: ((Result<Void, Error>) -> Void)?) {
+        guard let token = self.readToken(peerId: peerId) else {
+            completion?(.failure(self.error("Telegram account is not connected.")))
+            return
+        }
+        let edit = Edit(token: token, origin: self.endpoint, values: values, completion: completion)
+        DispatchQueue.main.async {
+            if self.writing.insert(peerId).inserted {
+                self.perform(edit, peerId: peerId, attempt: 0)
+            } else {
+                let previous = self.pending.updateValue(edit, forKey: peerId)
+                previous?.completion?(.failure(URLError(.cancelled)))
+            }
+        }
+    }
+
+    private func perform(_ edit: Edit, peerId: Int64, attempt: Int) {
+        let finish: (Result<Void, Error>) -> Void = { result in
+            DispatchQueue.main.async {
+                if case let .failure(error) = result, attempt < 2, self.pending[peerId] == nil {
+                    let e = error as NSError
+                    if (e.domain == NSURLErrorDomain && e.code != NSURLErrorCancelled) ||
+                        (e.domain == "AyuProfileSync" && (500 ... 599).contains(e.code)) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 2.0 : 8.0)) {
+                            self.perform(edit, peerId: peerId, attempt: attempt + 1)
+                        }
+                        return
+                    }
+                }
+                edit.completion?(result)
+                if let next = self.pending.removeValue(forKey: peerId) {
+                    self.perform(next, peerId: peerId, attempt: 0)
+                } else {
+                    self.writing.remove(peerId)
+                }
+            }
+        }
+        guard edit.origin == self.endpoint, edit.token == self.readToken(peerId: peerId),
+              attempt == 0 || self.pending[peerId] == nil else {
+            finish(.failure(URLError(.cancelled)))
+            return
+        }
+        if let values = edit.values {
+            self.sendProfile(peerId: peerId, values: values, completion: finish)
+        } else {
+            self.request(path: "v1/profile/me", method: "DELETE", token: edit.token) { result in
+                finish(result.map { _ in () })
+            }
+        }
     }
 
     private func sendProfile(peerId: Int64, values: [String: Any], completion: ((Result<Void, Error>) -> Void)? = nil) {
@@ -338,16 +437,7 @@ public final class AyuProfileSyncClient {
     }
 
     public func deletePublishedProfile(peerId: Int64, completion: ((Result<Void, Error>) -> Void)? = nil) {
-        guard let token = self.readToken(peerId: peerId) else {
-            completion?(.failure(self.error("Сначала подключи синхронизацию Telegram.")))
-            return
-        }
-        self.request(path: "v1/profile/me", method: "DELETE", token: token) { result in
-            if case .success = result {
-                UserDefaults.standard.set(true, forKey: self.deletedKey(peerId: peerId))
-            }
-            completion?(result.map { _ in () })
-        }
+        self.enqueue(peerId: peerId, values: nil, completion: completion)
     }
 
     public func revoke(peerId: Int64, completion: ((Result<Void, Error>) -> Void)? = nil) {
@@ -356,8 +446,8 @@ public final class AyuProfileSyncClient {
             completion?(.success(()))
             return
         }
+        self.deleteToken(peerId: peerId)
         self.request(path: "v1/session", method: "DELETE", token: token) { result in
-            self.deleteToken(peerId: peerId)
             completion?(result.map { _ in () })
         }
     }
