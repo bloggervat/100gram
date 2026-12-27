@@ -199,12 +199,17 @@ async function pollLink(request, env) {
   if (Number(result[0]?.meta?.changes ?? 0) !== 1 || Number(result[1]?.meta?.changes ?? 0) !== 1) return fail("Link code already consumed", 409);
   return reply({ ok: true, pending: false, token, telegramId: String(row.linked_telegram_id), expiresAt });
 }
+// Public profiles expose only the entitlement names, never grant or payment metadata.
+async function publicRoles(id, env) {
+  const roles = await getRoles(id, env);
+  return roles.map(({ id }) => ({ id }));
+}
 async function getProfile(id, env) {
   if (!validId(id)) return fail("Invalid Telegram ID");
   const row = await env.DB.prepare("SELECT data, version, updated_at FROM profiles WHERE telegram_id = ?").bind(id).first();
-  if (!row) return reply({ ok: true, telegramId: id, profile: null, version: 0, roles: await getRoles(id, env) });
+  if (!row) return reply({ ok: true, telegramId: id, profile: null, version: 0, roles: await publicRoles(id, env) });
   try {
-    return reply({ ok: true, telegramId: id, profile: validateProfile(JSON.parse(row.data)), version: Number(row.version), updatedAt: Number(row.updated_at), roles: await getRoles(id, env) });
+    return reply({ ok: true, telegramId: id, profile: validateProfile(JSON.parse(row.data)), version: Number(row.version), updatedAt: Number(row.updated_at), roles: await publicRoles(id, env) });
   } catch {
     return fail("Stored profile is invalid", 500);
   }

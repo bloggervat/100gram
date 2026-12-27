@@ -81,6 +81,10 @@ class ProfileSyncContractTests(unittest.TestCase):
             for name in ("editor", "interface", "avatar", "verified", "settings", "actions"):
                 targets[name].write_text(added_file_from_patch(main_patch, source_paths[name]))
 
+            profile = targets["editor"].with_name("PeerInfoProfileItems.swift")
+            patch_lines = main_patch.splitlines()
+            anchor, = [line[1:] for line in patch_lines if line.startswith("+        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(")]
+            profile.write_text(anchor + "\n")
             gift_text = truth_patch.read_text()
             gift_path = source_paths["gift"]
             gift_diff = gift_text[gift_text.index(f"diff --git a/{gift_path}"):]
@@ -98,6 +102,9 @@ class ProfileSyncContractTests(unittest.TestCase):
             self.assertIn("AyuProfileSyncClient.shared.fetch(peerId: peerId)", targets["verified"].read_text())
             self.assertIn("Настройки бейджей", targets["settings"].read_text())
             self.assertIn("100gram.local.profile.actions.changed", targets["actions"].read_text())
+            self.assertIn("shared.roleTitles(", profile.read_text())
+            self.assertNotIn("shared.label(", profile.read_text())
+            self.assertIn("values: saved)", targets["editor"].read_text())
             client_path = root / "submodules/AccountContext/Sources/AyuProfileSyncClient.swift"
             self.assertTrue(client_path.exists())
             self.assertIn("customEmojiId", client_path.read_text())

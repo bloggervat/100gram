@@ -67,25 +67,38 @@ replace_once(
     "        UserDefaults.standard.set(actions, forKey: key)\n"
     "        NotificationCenter.default.post(name: Notification.Name(\"100gram.local.profile.actions.changed\"), object: nil, userInfo: [\"peerId\": accountId])\n",
 )
-if (source / "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift").is_file():
-    replace_once(
-        "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift",
-        "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\n",
-        "        // Load the verified 100gram role before building the Mobile row.\n"
-        "        let ayuRolePeerId = user.id.id._internalGetInt64Value()\n"
-        "        AyuProfileSyncClient.shared.fetch(peerId: ayuRolePeerId)\n"
-        "        if let role = AyuSupportersManager.shared.label(peerId: ayuRolePeerId) {\n"
-        "            let roleTitle: String\n"
-        "            switch role.kind {\n"
-        "            case \"donor\": roleTitle = presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Поддержал 100gram\" : \"100gram supporter\"\n"
-        "            case \"tester\": roleTitle = presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Тестер 100gram\" : \"100gram tester\"\n"
-        "            case \"admin\": roleTitle = presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Администратор 100gram\" : \"100gram administrator\"\n"
-        "            default: roleTitle = role.text\n"
-        "            }\n"
-        "            items[.info]!.append(PeerInfoScreenDisclosureItem(id: 105, label: .text(roleTitle), text: presentationData.strings.baseLanguageCode.hasPrefix(\"ru\") ? \"Роль 100gram\" : \"100gram role\", icon: UIImage(systemName: \"rosette\"), action: {}))\n"
-        "        }\n"
-        "        let ayuHidePhone = context.account.network.ayuGhostMode.current.interface.hidePhoneNumber\n",
-    )
+peer_sources = "submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/"
+replace_once(
+    peer_sources + "AyuBadgeEditor.swift",
+    "    AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)",
+    """    AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: saved)
+    if peerId == context.account.peerId.id._internalGetInt64Value() {
+        AyuProfileSyncClient.shared.publish(peerId: peerId, values: saved)
+    }""",
+)
+
+phone_anchor = "        let ayuGiven = user.botInfo == nil ? AyuSupportersManager.shared.cosmetics(peerId: user.id.id._internalGetInt64Value()) : nil"
+replace_once(
+    peer_sources + "PeerInfoProfileItems.swift",
+    phone_anchor,
+    """        let ayuRolePeerId = user.id.id._internalGetInt64Value()
+        let ayuRussian = presentationData.strings.baseLanguageCode.hasPrefix("ru")
+        AyuProfileSyncClient.shared.fetch(peerId: ayuRolePeerId)
+        let ayuExtras = AyuProfileSyncClient.shared.decorations(peerId: ayuRolePeerId)
+        for (index, detail) in ayuExtras.enumerated() {
+            items[currentPeerInfoSection]!.append(PeerInfoScreenDisclosureItem(
+                id: "100gram.extra." + String(index), label: .text(detail),
+                text: ayuRussian ? "Оформление 100gram" : "100gram cosmetics",
+                hasArrow: false, action: nil))
+        }
+        for role in AyuProfileSyncClient.shared.roleTitles(peerId: ayuRolePeerId, russian: ayuRussian) {
+            items[currentPeerInfoSection]!.append(PeerInfoScreenDisclosureItem(
+                id: "100gram.role." + role.id, label: .text(role.title),
+                text: ayuRussian ? "Роль 100gram" : "100gram role",
+                icon: UIImage(systemName: "rosette"), hasArrow: false, action: nil))
+        }
+""" + phone_anchor,
+)
 
 replace_once(
     "submodules/SettingsUI/Sources/AyuSettingsController.swift",
@@ -94,7 +107,8 @@ replace_once(
     "            guard let open = AyuBadgeAdminBridge.open else { return }\n"
     "            open(context, accountId, { push?($0) })",
     "        case .profileCustomization:\n"
-    "            context.sharedContext.applicationBindings.presentNativeController(UINavigationController(rootViewController: AyuBadgeSettingsHubController(context: context)))",
+    "            let hub = AyuBadgeSettingsHubController(context: context, openEditor: { controller in push?(controller) })\n"
+    "            context.sharedContext.applicationBindings.presentNativeController(UINavigationController(rootViewController: hub))",
 )
 replace_once(
     "submodules/SettingsUI/Sources/AyuSettingsController.swift",

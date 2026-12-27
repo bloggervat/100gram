@@ -22,6 +22,9 @@ public final class AyuProfileSyncClient {
     private let lock = NSLock()
     private var fetchingPeers = Set<Int64>()
     private var fetchedAt: [Int64: Date] = [:]
+    private var extras: [Int64: [String]] = [:]
+    private var verifiedRoles: [Int64: Set<String>] = [:]
+    private var retryAfter: [Int64: Date] = [:]
     private var actionObserver: NSObjectProtocol?
 
     private init() {
@@ -67,7 +70,7 @@ public final class AyuProfileSyncClient {
               let url = components.url else {
             return false
         }
-        let oldEndpoint = UserDefaults.standard.string(forKey: Self.endpointKey)
+        let oldEndpoint = self.endpoint
         if oldEndpoint != url.absoluteString {
             let query: [String: Any] = [
                 kSecClass as String: kSecClassGenericPassword,
@@ -78,6 +81,9 @@ public final class AyuProfileSyncClient {
         UserDefaults.standard.set(url.absoluteString, forKey: Self.endpointKey)
         self.lock.lock()
         self.fetchedAt.removeAll()
+        self.retryAfter.removeAll()
+        self.verifiedRoles.removeAll()
+        self.extras.removeAll()
         self.lock.unlock()
         return true
     }
@@ -182,7 +188,10 @@ public final class AyuProfileSyncClient {
                     completion(.failure(self.error("Бот подтвердил другой Telegram-аккаунт. Токен не сохранён.", code: 403)))
                     return
                 }
-                self.storeToken(token, peerId: expectedPeerId)
+                guard self.storeToken(token, peerId: expectedPeerId) else {
+                    completion(.failure(self.error("Keychain unavailable")))
+                    return
+                }
                 UserDefaults.standard.set(false, forKey: self.deletedKey(peerId: expectedPeerId))
                 self.publishLocalProfile(peerId: expectedPeerId)
                 completion(.success(true))
@@ -190,44 +199,79 @@ public final class AyuProfileSyncClient {
         }
     }
 
-    /// Public reads are limited to one requested Telegram ID; the Worker exposes no user directory.
-    public func fetch(peerId: Int64) {
-        guard peerId > 0 else { return }
-        if self.isConnected(peerId: peerId) {
-            self.publishLocalProfile(peerId: peerId)
+    private static func details(_ profile: [String: Any]) -> [String] {
+        var rows = (profile["tags"] as? [String] ?? []).prefix(8).map { "#" + String($0.prefix(24)) }
+        for nft in (profile["nfts"] as? [[String: Any]] ?? []).prefix(32) {
+            if let title = nft["title"] as? String { rows.append("💎 " + String(title.prefix(48))) }
+        }
+        return rows
+    }
+
+    public func decorations(peerId: Int64) -> [String] {
+        if let local = UserDefaults.standard.dictionary(forKey: "100gram.profile.local.\(peerId)") {
+            return Self.details(local)
         }
         self.lock.lock()
-        if self.fetchingPeers.contains(peerId) || self.fetchedAt[peerId].map({ Date().timeIntervalSince($0) < 60 }) == true {
+        defer { self.lock.unlock() }
+        return self.extras[peerId] ?? []
+    }
+
+    public func roleTitles(peerId: Int64, russian: Bool) -> [(id: String, title: String)] {
+        self.lock.lock()
+        defer { self.lock.unlock() }
+        guard let time = self.fetchedAt[peerId], Date().timeIntervalSince(time) < 300,
+              let ids = self.verifiedRoles[peerId] else { return [] }
+        var result: [(String, String)] = []
+        if ids.contains("donater") || ids.contains("sponsor") {
+            result.append(("donor", russian ? "Поддержал 100gram" : "100gram supporter"))
+        }
+        if ids.contains("tester") {
+            result.append(("tester", russian ? "Тестер 100gram" : "100gram tester"))
+        }
+        if ids.contains("admin") {
+            result.append(("admin", russian ? "Администратор 100gram" : "100gram administrator"))
+        }
+        return result
+    }
+
+    public func fetch(peerId: Int64) {
+        guard peerId > 0 else { return }
+        self.lock.lock()
+        if self.fetchingPeers.contains(peerId) || (self.retryAfter[peerId] ?? .distantPast) > Date()
+            || self.fetchedAt[peerId].map({ Date().timeIntervalSince($0) < 60 }) == true {
             self.lock.unlock()
             return
         }
         self.fetchingPeers.insert(peerId)
+        let origin = self.endpoint
         self.lock.unlock()
+        let key = "100gram.profile.local.\(peerId)"
+        if let local = UserDefaults.standard.dictionary(forKey: key) {
+            DispatchQueue.main.async {
+                if let current = UserDefaults.standard.dictionary(forKey: key), NSDictionary(dictionary: current).isEqual(to: local) {
+                    AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: current)
+                }
+            }
+        }
         self.request(path: "v1/profiles/\(peerId)", method: "GET") { result in
             self.lock.lock()
             self.fetchingPeers.remove(peerId)
-            if case .success = result {
-                self.fetchedAt[peerId] = Date()
+            guard origin == self.endpoint else { self.lock.unlock(); return }
+            guard case let .success(value) = result, value["telegramId"] as? String == String(peerId) else {
+                self.retryAfter[peerId] = Date().addingTimeInterval(15)
+                self.lock.unlock()
+                return
             }
+            self.fetchedAt[peerId] = Date()
+            self.retryAfter.removeValue(forKey: peerId)
+            self.extras[peerId] = Self.details(value["profile"] as? [String: Any] ?? [:])
+            let roles = value["roles"] as? [[String: Any]] ?? []
+            self.verifiedRoles[peerId] = origin == Self.defaultEndpoint ? Set(roles.compactMap { $0["id"] as? String }) : []
             self.lock.unlock()
-            guard case let .success(value) = result else { return }
             var profile = value["profile"] as? [String: Any] ?? [:]
-            let roles = (value["roles"] as? [[String: Any]]) ?? []
-            let roleIds = Set(roles.compactMap { $0["id"] as? String })
-            var roleLabels: [String] = []
-            if roleIds.contains("donater") || roleIds.contains("sponsor") {
-                roleLabels.append("Поддержал 100gram")
-            }
-            if roleIds.contains("tester") {
-                roleLabels.append("Тестер 100gram")
-            }
-            if roleIds.contains("admin") {
-                roleLabels.append("Администратор 100gram")
-            }
-            if !roleLabels.isEmpty {
-                profile["label"] = ["kind": "roles", "text": roleLabels.joined(separator: " · ")]
-            } else if let existing = profile["label"] as? [String: Any],
-                      ["donor", "tester", "admin", "roles"].contains(existing["kind"] as? String ?? "") {
+            if let text = profile["label"] as? String {
+                profile["label"] = ["kind": "custom", "text": text]
+            } else {
                 profile.removeValue(forKey: "label")
             }
             func restoreCustomEmoji(_ raw: Any) -> Any {
@@ -237,7 +281,16 @@ public final class AyuProfileSyncClient {
             }
             if let badge = profile["badge"] { profile["badge"] = restoreCustomEmoji(badge) }
             if let badges = profile["badges"] as? [Any] { profile["badges"] = badges.map(restoreCustomEmoji) }
-            AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: profile)
+            if let badge = profile["badge"] as? [String: Any] {
+                profile["documentId"] = badge["customEmojiId"]
+                profile["title"] = badge["text"]
+            }
+            let remote = profile
+            DispatchQueue.main.async {
+                guard origin == self.endpoint else { return }
+                let current = UserDefaults.standard.dictionary(forKey: key) ?? remote
+                AyuSupportersManager.shared.applyLocalProfile(peerId: peerId, values: current)
+            }
         }
     }
 
@@ -258,6 +311,16 @@ public final class AyuProfileSyncClient {
         if !actions.isEmpty { safe["giftActions"] = actions }
         if safe["messageFrame"] == nil, let frame = values["bubbleFrame"] as? Bool {
             safe["messageFrame"] = frame
+        }
+        if let id = values["documentId"] as? String {
+            var badge = ["customEmojiId": id]
+            if let title = values["title"] as? String, !title.isEmpty {
+                badge["text"] = String(decoding: title.utf16.prefix(48), as: UTF16.self)
+            }
+            safe["badge"] = badge
+        }
+        if let label = values["label"] as? [String: Any] {
+            safe["label"] = (label["text"] as? String).map { String(decoding: $0.utf16.prefix(48), as: UTF16.self) }
         }
         func normalizeBadge(_ value: Any) -> Any {
             guard var badge = value as? [String: Any] else { return value }
@@ -321,12 +384,12 @@ public final class AyuProfileSyncClient {
         return String(data: data, encoding: .utf8)
     }
 
-    private func storeToken(_ token: String, peerId: Int64) {
+    private func storeToken(_ token: String, peerId: Int64) -> Bool {
         self.deleteToken(peerId: peerId)
         var query = self.keychainQuery(peerId: peerId)
         query[kSecValueData as String] = Data(token.utf8)
         query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(query as CFDictionary, nil)
+        return SecItemAdd(query as CFDictionary, nil) == errSecSuccess
     }
 
     private func deleteToken(peerId: Int64) {
