@@ -1,12 +1,14 @@
 # Native build baseline
 
+[Сборка в Codemagic с нуля](docs/CODEMAGIC_PREFLIGHT.md)
+
 The iOS port targets Telegram-iOS 13.2 at commit `24638bc69bd083981b178dd1e7f921eebbf7fc46`. Source preparation and portable checks were verified on Linux on 2026-11-30. Native compilation requires macOS and Xcode; results are tracked in TEST_RESULTS.md.
 
 ## Configured GitHub pipeline
 
-Repository: https://github.com/neosay-dev/100gram . The pipeline uses the xcode-27 ARM runner and explicitly selects Xcode_27.1.app. The runner-images manifest lists macOS 27 and Xcode 27.1; the actual job independently checks these versions.
+Repository: [bloggervat/100gram](https://github.com/bloggervat/100gram) uses the xcode-27-xlarge runner and checks macOS 27 and Xcode 27.1 before compilation.
 
-Run `Native iOS port` from Actions. It applies the port, runs Python tests, checks changed Swift and actual model sources, then builds the patched app. Device release_arm64 is the default; debug_arm64 and debug_sim_arm64 are available manually. Changes to the port on main also trigger the release build. TELEGRAM_API_ID and TELEGRAM_API_HASH must be configured in Actions Secrets. Outputs are unsigned native compilation artifacts; installation requires a separate signing process.
+Run `Native iOS build` from Actions. It applies the port, runs Python tests, checks changed Swift and actual model sources, then builds the patched app. Device release_arm64 is the default; debug_arm64 and debug_sim_arm64 are available manually. Changes to the port on main also trigger the release build. TELEGRAM_API_ID and TELEGRAM_API_HASH must be configured in Actions Secrets. Outputs are unsigned native compilation artifacts; installation requires a separate signing process.
 
 The repository contains upstream.json plus the consolidated patches/100gram-port.patch; ci/prepare.py checks the pinned commit before applying it and copies the app resources. The patch replaces the earlier sequence of feature patches. Port Make.py exposes unsigned packaging through --disableProvisioningProfiles.
 

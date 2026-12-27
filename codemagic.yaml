@@ -1,5 +1,5 @@
-# Manual builds only. Both workflows run the cheap source checks before the large
-# native dependency download, so most source errors fail within a few minutes.
+# Manual builds from main. See docs/CODEMAGIC_PREFLIGHT.md for setup.
+# Start with 100gram-ios-checks (no credentials or IPA). Never paste secrets here.
 definitions:
   environment: &environment
     xcode: "27.1"
@@ -44,6 +44,15 @@ definitions:
         set -euo pipefail
         export RUNNER_TEMP="$CM_BUILD_DIR/.ayu-temp"
         mkdir -p "$RUNNER_TEMP"
+        python3 - <<'PY'
+        import json, subprocess
+        pin = json.load(open('telegram/versions.json'))
+        xcode = subprocess.check_output(['xcodebuild', '-version'], text=True).splitlines()[0].split()[1]
+        macos = subprocess.check_output(['sw_vers', '-productVersion'], text=True).strip()
+        print(f"macOS {macos}, Xcode {xcode}, pinned Bazel {pin['bazel'].split(':')[0]}")
+        if xcode != pin['xcode'] or macos.split('.')[0] != pin['macos'].split('.')[0]:
+            raise SystemExit(f"Select the Codemagic image for Xcode {pin['xcode']} and macOS {pin['macos']}")
+        PY
         python3 ci/prepare.py telegram
         git -C telegram diff --check
         python3 -m unittest discover -s ci/tests -p 'test_*.py'
@@ -66,6 +75,20 @@ definitions:
     - .ayu-temp/ayu-tests.log
 
 workflows:
+  100gram-ios-checks:
+    name: 100gram iOS Checks (no IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: "27.1"
+      vars:
+        PYTHONUNBUFFERED: "1"
+    scripts:
+      - *fetch_source
+      - *checks
+    artifacts:
+      - .ayu-temp/ayu-tests.log
+
   ayugram-ios-unsigned:
     name: 100gram iOS Release (unsigned)
     instance_type: mac_mini_m2
@@ -73,8 +96,8 @@ workflows:
     environment: *environment
     cache: *cache
     scripts:
-      - *prepare_macos
       - *validate_credentials
+      - *prepare_macos
       - *fetch_source
       - *checks
       - *fetch_dependencies
@@ -98,8 +121,8 @@ workflows:
     environment: *environment
     cache: *cache
     scripts:
-      - *prepare_macos
       - *validate_credentials
+      - *prepare_macos
       - *fetch_source
       - *checks
       - *fetch_dependencies

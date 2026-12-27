@@ -1,6 +1,10 @@
 # Состояние 100gram iOS
 
-[Черновик PR №13](https://github.com/bloggervat/100gram/pull/13) · feature/100gram-stabilization-legacy · последний коммит кода `305bceb`. Текущий HEAD с документацией доступен через `git log -1 --oneline`.
+[PR №13](https://github.com/bloggervat/100gram/pull/13) · feature/100gram-stabilization-legacy · последний коммит кода iOS `305bceb`. Текущий HEAD с документацией доступен через `git log -1 --oneline`.
+
+## Сборка через Codemagic
+
+[Инструкция для main](docs/CODEMAGIC_PREFLIGHT.md) описывает проверку без секретов, Debug и Release. Все три workflow прошли проверку по JSON-схеме Codemagic и синтаксическую проверку Bash и Python. Сборка в Codemagic не запускалась.
 
 ## Изменения
 
@@ -15,7 +19,7 @@
 - 91 тест Python, 10 тестов Node, compileall и git diff --check прошли. На Windows для проверки патчей использована выборка файлов из архива с проверенным pin. Некоторые символьные ссылки сторонних библиотек не извлеклись в полном архиве. На локальной копии прошла проверка PostboxImportCheck.py.
 - [Linux CI для 305bceb](https://github.com/bloggervat/100gram/actions/runs/52062367570/job/160978118379) успешно подготовил настоящий checkout вместе с ресурсами и выполнил swiftc -frontend -parse. Profile sync contract, Profile sync service tests и Plugin API tests прошли.
 - Native arm64 IPA не стартовал. [Аннотация GitHub](https://github.com/bloggervat/100gram/actions/runs/52061654694/job/160975964159) сообщает о проблеме оплаты или лимите расходов. Проверки типов UIKit, линковки, подписи и IPA отсутствуют.
-- Никаких изменений production, публикации релиза и слияния в main.
+- Владелец запросил перенос в main. Развёртывание Worker и публикация IPA не выполнялись.
 
 ## Дальнейшая проверка
 
