@@ -60,18 +60,6 @@
              self.edgeEffectViewImpl.isHidden = true
          } else {
              self.edgeEffectViewImpl.isHidden = false
-@@ -970,7 +973,10 @@
-         }
-         let theme = self.presentationData.theme
-         var backdropColor: UIColor? = theme.edgeEffectColor ?? .white
--        if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
-+        if AyuLegacy.active(.bars) {
-+            self.edgeEffectViewImpl.isHidden = true
-+            AyuLegacy.paint(.bar, on: self.backdropHost.layer, size: backgroundFrame.size, dark: theme.overallDarkAppearance)
-+        } else if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
-             backdropColor = nil
-         }
-         return NavigationBarComponentTransitionState(content: content, theme: theme, strings: self.presentationData.strings, rowFrame: self.currentRowFrame, rowAlpha: self.transitionRowAlpha, leftInset: layout.leftInset + 16.0, rightInset: layout.rightInset + 16.0, trailingButtonsInset: self.trailingButtonsInset, sideColumnFrame: self.appliedSideColumn?.frame, hidesSideColumnButtons: self.currentHidesSideColumnButtons, backdropHeight: layout.size.height + layout.additionalBackgroundHeight, backdropColor: backdropColor, backdropAlpha: self.backdropAlpha, backdropExtension: self.edgeEffectExtension, leadingPressScale: self.rowView?.detachedLeftPressScale ?? 1.0, leadingPressGlow: self.rowView?.detachedLeftPressGlow ?? 0.0, trailingPressScales: self.rowView?.detachedRightPressScales ?? [], trailingPressGlows: self.rowView?.detachedRightPressGlows ?? [], titlePill: self.transitionTitlePill)
 --- a/submodules/TabBarUI/Sources/TabBarNode.swift
 +++ b/submodules/TabBarUI/Sources/TabBarNode.swift
 @@ -67,6 +67,7 @@

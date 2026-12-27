@@ -18,6 +18,17 @@ class LegacyContractTests(unittest.TestCase):
         self.assertIn("AyuAppearancePlus.launchClassicDesign && parts.contains(part)", display)
         self.assertIn("UserDefaults.standard.bool(forKey: classicDesignKey)", patch)
 
+    def test_navigation_background_only_drawn_in_layout(self):
+        patch = (ROOT / "patches/100gram-legacy.patch").read_text()
+        navigation = patch.split("+++ b/submodules/TelegramUI/Components/NavigationBarNode/Sources/NavigationBarNode.swift", 1)[1].split("--- a/", 1)[0]
+        # The transition state getter has the same edgeEffectColor condition,
+        # but no layout-local backgroundFrame and must not mutate views.
+        self.assertEqual(navigation.count("AyuLegacy.paint(.bar,"), 1)
+        layout = next(hunk for hunk in re.split(r"^@@ .*@@", navigation, flags=re.M)
+                      if "AyuLegacy.paint(.bar," in hunk)
+        self.assertIn("transition.updateFrame(view: self.titleHost", layout)
+        self.assertNotIn("backdropColor =", layout)
+
     def test_rendering_overlay_after_profile_integration(self):
         prepare = (ROOT / "ci/prepare.py").read_text()
         self.assertLess(prepare.index("apply_profile_sync.py"), prepare.index("100gram-legacy.patch"))
