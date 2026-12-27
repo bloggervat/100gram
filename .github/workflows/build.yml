@@ -73,6 +73,21 @@ jobs:
       - name: Run repository tests
         run: python -m unittest discover -s ci/tests -p 'test_*.py' -v
 
+      - name: Prepare pinned sources and parse modified Swift without the iOS SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=$(python -c 'import json; print(json.load(open("upstream.json"))["commit"])')
+          git init -q "$RUNNER_TEMP/telegram"
+          git -C "$RUNNER_TEMP/telegram" fetch --depth=1 --no-tags https://github.com/TelegramMessenger/Telegram-iOS.git "$pin"
+          git -C "$RUNNER_TEMP/telegram" checkout -q --detach FETCH_HEAD
+          python ci/prepare.py "$RUNNER_TEMP/telegram"
+          cd "$RUNNER_TEMP/telegram"
+          {
+            git diff --name-only --diff-filter=ACMR -z HEAD -- '*.swift'
+            git ls-files --others --exclude-standard -z -- '*.swift'
+          } | xargs -0 -r -n 1 -P 3 swiftc -frontend -parse
+
   build:
     name: Native arm64 IPA
     needs: source-validation
