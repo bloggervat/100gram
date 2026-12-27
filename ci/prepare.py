@@ -39,6 +39,13 @@ subprocess.run(
     check=True,
 )
 
+# The legacy overlay depends on the profile settings row installed above.
+legacy = root / "patches" / "100gram-legacy.patch"
+for flags in (["--check"], []):
+    subprocess.run(["git", "apply", *flags, str(legacy)], cwd=source, check=True)
+for name, folder in (("AyuLegacy.swift", "Display/Source"), ("AyuLegacySettings.swift", "SettingsUI/Sources")):
+    shutil.copy2(root / "ci" / "legacy" / name, source / "submodules" / folder / name)
+
 # The largest in-app logo is 100 pt (AyuSettingsHeaderItem); the icon picker is
 # at most 72 pt. Ship 300 px previews for 3x screens instead of decoding 1254 px
 # launcher artwork in these rows. Icon Composer keeps its full-size originals.

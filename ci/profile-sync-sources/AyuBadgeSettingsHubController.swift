@@ -98,6 +98,18 @@ final class AyuBadgeSettingsHubController: UITableViewController {
         }
     }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        self.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(closeHub))
+        if AyuLegacy.active(.grouped) {
+            self.tableView.backgroundColor = UIColor { traits in
+                AyuLegacy.grouped(.systemGroupedBackground, dark: traits.userInterfaceStyle == .dark)
+            }
+        }
+    }
+
+    @objc private func closeHub() { self.dismiss(animated: true) }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         self.tableView.reloadData()
