@@ -1,4 +1,9 @@
 [
+  "submodules/AccountContext/Sources/AyuProfileSyncClient.swift",
+  "submodules/Display/Source/AyuLegacy.swift",
+  "submodules/SettingsUI/Sources/AyuLegacySettings.swift",
+  "submodules/SettingsUI/Sources/AyuBadgeSettingsHubController.swift",
+  "submodules/SettingsUI/Sources/AyuProfileSyncSettingsController.swift",
   "Telegram/AyuIntents/AyuAppIntents.swift",
   "Telegram/WidgetKitWidget/AyuSystemWidgets.swift",
   "submodules/AccountContext/Sources/AyuAdvancedControllers.swift",

@@ -1,13 +1,47 @@
-Manual Codemagic builds
+# Сборка 100gram для iOS в Codemagic
 
-GitHub Actions (`.github/workflows/build.yml`) mirrors these steps: a push to `main` that changes `patches/`, `ci/`, `upstream.json` or the workflow builds the optimized `release_arm64` IPA; manual runs can choose `debug_arm64` for a faster compile check (its IPA is about 500 MB). Documentation-only pushes do not build. The IPA, manifest and build log are uploaded as a 7-day artifact. Two Codemagic workflows run on Mac M2 with Xcode 27.1: `ayugram-ios-unsigned` (release_arm64) and `ayugram-ios-fast` (debug_arm64: no Swift optimization, no whole-module optimization, no Rust LTO and no release export-list scans, so it compiles much faster; the binary is larger and slower and is meant for compile checks and test installs).
+Для запуска из браузера подойдёт Windows. Код компилируется на Mac в Codemagic. Сборки запускаются вручную и расходуют минуты вашего тарифа. Перед запуском проверьте доступный лимит.
 
-Speed measures: the source checks run on the main Telegram checkout before the native submodules are fetched, so source errors fail before the multi-gigabyte download; submodules are fetched shallowly (with a full-history fallback); `AYU_SKIP_DSYM=1` passes the patched `Make.py --skipDsym`, skipping dSYM generation, which unsigned test IPAs do not need. None of these change the compiled app code. Actual time savings have not been measured yet.
+## 1. Подключить репозиторий
 
-Before the full Telegram target, the workflow installs/probes Metal, checks ccache/sysctl in Bazel's restricted PATH, validates Telegram API variables, applies the patch to the exact pinned source revision, checks patch whitespace, executes CI helper tests, parses all changed Swift sources and checks known UI-import/API contracts. It then compiles and runs the actual Foundation settings/history/regex/archive model sources with warnings treated as errors. The same fast host test also builds the pinned Postbox serialization implementation and round-trips the actual history schema, covering the raw-enum crash that JSONEncoder did not detect.
+1. В [Codemagic](https://codemagic.io/apps) откройте **Applications**. Если проекта ещё нет, выберите **Add application**, подключите GitHub и дайте доступ к `bloggervat/100gram`.
+2. Выберите конфигурацию через **codemagic.yaml**. В корне ветки `main` уже есть [готовый файл](../codemagic.yaml). Codemagic должен читать именно этот репозиторий. Исходники Telegram-iOS загрузит скрипт из [upstream.json](../upstream.json).
+3. Нажмите **Start new build**, выберите **main**, затем нужный workflow и **Start build**. Если список пуст, проверьте ветку и обновите конфигурацию из репозитория.
 
-Preflight does not type-check UIKit/Postbox integration against all Telegram dependencies. That happens during the full native build. This limitation must be stated when reporting uncompiled changes; source checks are not proof that an IPA will build or work.
+| Цель | Workflow | Результат |
+| --- | --- | --- |
+| Проверить исходники без секретов | `100gram-ios-checks` | Проверка патчей, Swift и моделей. IPA не создаётся |
+| Впервые скомпилировать приложение | `ayugram-ios-fast` | Debug для arm64 без подписи |
+| Собрать оптимизированную версию | `ayugram-ios-unsigned` | Release для arm64 без подписи |
 
-The native wrapper uses --continueOnError to collect independent compilation failures in one pass. Artifacts include a redacted build.log, the IPA/manifest when packaging succeeds, and model-test output. No API values are intentionally printed into the build log. The existing personal-tier cache is bounded at 2.5 GB and is populated by successful Codemagic builds; speed gains are not guaranteed.
+Для первой полноценной сборки выберите **100gram iOS Fast Debug (unsigned)** после шага 2. Предварительный запуск Checks необязателен. Обе полные сборки повторяют проверки.
 
-The Release 4 artifact passed the full native Actions build. Current local CI checks pass 48 Python tests.
+## 2. Добавить ключи для Debug и Release
+
+В настройках приложения Codemagic откройте **Environment variables**. Создайте группу `telegram_credentials` и добавьте в неё две переменные с включённой опцией **Secure**. При использовании группы команды предоставьте доступ этому приложению.
+
+| Имя | Значение |
+| --- | --- |
+| `TELEGRAM_API_ID` | Положительное число из настроек своего Telegram API приложения |
+| `TELEGRAM_API_HASH` | 32 шестнадцатеричных символа из того же приложения |
+
+Ключи своего приложения доступны в [Telegram API development tools](https://my.telegram.org/apps). Вводите значения без кавычек. Секреты из GitHub Actions автоматически не переносятся. Не добавляйте ключи в Git, сообщения или скриншоты. Токен бота и доступ Cloudflare для компиляции не требуются.
+
+## 3. Получить результат
+
+1. Запустите Debug или Release на `main`. Конфигурация выбирает Mac mini M2 и [образ Xcode 27.1](https://docs.codemagic.io/specs-macos/xcode-27-1/). Сейчас нужны macOS 27 и Bazel 9.2.0. Версии сверяются с `telegram/versions.json`.
+2. Дождитесь подготовки Metal, применения патчей, проверки исходников и загрузки зависимостей. Команду сборки выполняет [ci/build.py](../ci/build.py). Папку `telegram` вручную создавать не нужно.
+3. Откройте **Artifacts** завершённой сборки. Ожидаемые файлы — `100gram.ipa`, `manifest.json`, `build.log` и `ayu-tests.log`. При ранней ошибке часть файлов может отсутствовать.
+
+**IPA не подписана.** Для установки на iPhone нужна отдельная подпись и подходящий профиль Apple. Автоматической публикации в App Store или TestFlight нет.
+
+## Если сборка остановилась
+
+- **Validate Telegram login credentials** — проверьте регистр имён, группу, доступ приложения и длину хеша. Не печатайте значения в лог.
+- **Verify macOS build dependencies** — проверьте доступность Metal Toolchain, ccache и sysctl в журнале шага.
+- **Apply port and run source checks** — найдите первое сообщение об ошибке в журнале. Проверьте версии Xcode и macOS, исходную ревизию и имя файла, где не применился патч.
+- **Fetch pinned native dependencies** — при сбое сети скрипт повторяет загрузку с полной историей. Проверьте свободное место и доступность исходного репозитория.
+- **Build optimized port** или **Build unoptimized port** — откройте `build.log` и найдите первую ошибку Swift, Clang или Bazel. Для полных сборок задано 120 минут. Если времени не хватает, проверьте ограничения тарифа перед изменением `max_build_duration`. Повторный запуск может использовать кеш Bazel.
+- **Checks прошёл, IPA нет** — для создания IPA выберите один из двух полных workflow.
+
+Официальные инструкции Codemagic по [запуску YAML](https://docs.codemagic.io/getting-started/yaml/) и [группам переменных](https://docs.codemagic.io/building/environment-variable-groups/).

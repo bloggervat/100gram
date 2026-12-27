@@ -1,0 +1,234 @@
+--- a/submodules/Display/Source/AyuAppearancePlus.swift
++++ b/submodules/Display/Source/AyuAppearancePlus.swift
+@@ -42,6 +42,7 @@
+ 
+     /// Called once at launch so the saved factor is active before the first transition.
+     public static func applyAtLaunch() {
++        _ = AyuLegacy.active(.bars)
+         ayuSetAnimationSlowMotionFactor(AyuAppearancePlus.slowMotionFactor)
+     }
+ 
+@@ -97,8 +98,7 @@
+ 
+     /// The pre-Liquid-Glass look: a full-width opaque tab bar and Telegram's flat glass.
+     public static var classicDesign: Bool {
+-        // The classic Telegram design is hidden for now; it always stays off.
+-        get { return false }
++        get { return UserDefaults.standard.bool(forKey: classicDesignKey) }
+         set { set(newValue, forKey: classicDesignKey) }
+     }
+ 
+--- a/submodules/SettingsUI/Sources/AyuSettingsController.swift
++++ b/submodules/SettingsUI/Sources/AyuSettingsController.swift
+@@ -25,6 +25,7 @@
+     case other
+     case donation = 18
+     case profileCustomization = 19
++    case legacyInterface = 20
+ }
+ 
+ /// exteraGram preferences (MainPreferencesActivity): the logo header, then Categories
+@@ -51,6 +52,9 @@
+             push?(ayuOtherSettingsController(context: context, navigation: navigation?()))
+         case .donation:
+             context.sharedContext.applicationBindings.openUrl("https://bloggervat.fun/donate")
++        case .legacyInterface:
++            let ru = context.sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode.hasPrefix("ru")
++            context.sharedContext.applicationBindings.presentNativeController(UINavigationController(rootViewController: AyuLegacySettings(ru: ru)))
+         case .profileCustomization:
+             let hub = AyuBadgeSettingsHubController(context: context, openEditor: { controller in push?(controller) })
+             context.sharedContext.applicationBindings.presentNativeController(UINavigationController(rootViewController: hub))
+@@ -80,6 +84,7 @@
+             .link(1, ExteraGramRow.materialDesign.rawValue, icons[.materialDesign] ?? nil, AyuStrings.materialDesignToggle.text(ru), ""),
+             .link(1, ExteraGramRow.other.rawValue, icons[.other] ?? nil, AyuStrings.other.text(ru), "")
+         ]
++        entries.append(.link(1, ExteraGramRow.legacyInterface.rawValue, AyuSettingsIcons.symbol("rectangle.stack", color: UIColor(rgb: 0x54769B)), ru ? "Интерфейс 100gram" : "100gram interface", ""))
+         entries.append(.link(1, ExteraGramRow.donation.rawValue, icons[.donation] ?? nil, ru ? "Пожертвование" : "Donate", ""))
+         entries.append(.link(1, ExteraGramRow.profileCustomization.rawValue, icons[.profileCustomization] ?? nil, ru ? "Настройки бейджей" : "Badge settings", ""))
+         let data = ItemListPresentationData(presentationData)
+--- a/submodules/TelegramUI/Components/NavigationBarNode/Sources/NavigationBarNode.swift
++++ b/submodules/TelegramUI/Components/NavigationBarNode/Sources/NavigationBarNode.swift
+@@ -418,7 +418,10 @@
+         transition.updateFrame(view: self.rowHost, frame: glassContentBounds)
+         transition.updateFrame(view: self.titleHost, frame: glassContentBounds)
+ 
+-        if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
++        if AyuLegacy.active(.bars) {
++            self.edgeEffectViewImpl.isHidden = true
++            AyuLegacy.paint(.bar, on: self.backdropHost.layer, size: backgroundFrame.size, dark: theme.overallDarkAppearance)
++        } else if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
+             self.edgeEffectViewImpl.isHidden = true
+         } else {
+             self.edgeEffectViewImpl.isHidden = false
+@@ -970,7 +973,10 @@
+         }
+         let theme = self.presentationData.theme
+         var backdropColor: UIColor? = theme.edgeEffectColor ?? .white
+-        if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
++        if AyuLegacy.active(.bars) {
++            self.edgeEffectViewImpl.isHidden = true
++            AyuLegacy.paint(.bar, on: self.backdropHost.layer, size: backgroundFrame.size, dark: theme.overallDarkAppearance)
++        } else if let edgeEffectColor = theme.edgeEffectColor, edgeEffectColor.alpha == 0.0 {
+             backdropColor = nil
+         }
+         return NavigationBarComponentTransitionState(content: content, theme: theme, strings: self.presentationData.strings, rowFrame: self.currentRowFrame, rowAlpha: self.transitionRowAlpha, leftInset: layout.leftInset + 16.0, rightInset: layout.rightInset + 16.0, trailingButtonsInset: self.trailingButtonsInset, sideColumnFrame: self.appliedSideColumn?.frame, hidesSideColumnButtons: self.currentHidesSideColumnButtons, backdropHeight: layout.size.height + layout.additionalBackgroundHeight, backdropColor: backdropColor, backdropAlpha: self.backdropAlpha, backdropExtension: self.edgeEffectExtension, leadingPressScale: self.rowView?.detachedLeftPressScale ?? 1.0, leadingPressGlow: self.rowView?.detachedLeftPressGlow ?? 0.0, trailingPressScales: self.rowView?.detachedRightPressScales ?? [], trailingPressGlows: self.rowView?.detachedRightPressGlows ?? [], titlePill: self.transitionTitlePill)
+--- a/submodules/TabBarUI/Sources/TabBarNode.swift
++++ b/submodules/TabBarUI/Sources/TabBarNode.swift
+@@ -67,6 +67,7 @@
+                 context.clip(to: imageRect, mask: image.cgImage!)
+                 context.setFillColor(tintColor.cgColor)
+                 context.fill(imageRect)
++                if AyuLegacy.active(.icons) { AyuLegacy.emboss(context, rect: imageRect) }
+             }
+             context.restoreGState()
+         }
+@@ -661,6 +662,9 @@
+ 
+         transition.updateFrame(node: self.backgroundNode, frame: CGRect(origin: CGPoint(), size: size))
+         self.backgroundNode.update(size: size, transition: transition)
++        if AyuLegacy.active(.bars) {
++            AyuLegacy.paint(.tabs, on: self.backgroundNode.backgroundView.layer, size: size, dark: self.theme.overallDarkAppearance)
++        }
+         
+         let horizontal = !leftInset.isZero
+         if self.horizontal != horizontal {
+--- a/submodules/TelegramUI/Sources/ChatControllerNode.swift
++++ b/submodules/TelegramUI/Sources/ChatControllerNode.swift
+@@ -2234,6 +2234,9 @@
+             displayMode = .aspectFit
+         }
+         self.backgroundNode.updateLayout(size: wallpaperBounds.size, displayMode: displayMode, transition: transition)
++        if AyuLegacy.active(.wallpaper) {
++            AyuLegacy.paint(.paper, on: self.backgroundNode.layer, size: wallpaperBounds.size, dark: self.chatPresentationInterfaceState.theme.overallDarkAppearance)
++        }
+         // Plugin backgrounds live under the app-wide snow overlay; add the background only once.
+         if !self.backgroundNode.view.subviews.contains(where: { $0 is AyuPluginChatBackgroundView }) {
+             self.backgroundNode.view.addSubview(AyuPluginChatBackgroundView(frame: CGRect(origin: CGPoint(), size: wallpaperBounds.size)))
+@@ -2884,13 +2887,14 @@
+         transition.updateFrame(node: self.inputPanelBackgroundNode, frame: apparentInputBackgroundFrame, beginWithCurrentState: true)
+         // 100gram classic design: the input area sits on an opaque full-width bar with a hairline on
+         // top, as in Telegram before Liquid Glass.
+-        if AyuAppearancePlus.launchClassicDesign {
++        if AyuLegacy.active(.composer) {
+             let inputTheme = self.chatPresentationInterfaceState.theme.chat.inputPanel
+             // The bar runs down to the bottom edge, under the home indicator.
+             let classicFrame = CGRect(x: 0.0, y: apparentInputBackgroundFrame.minY, width: layout.size.width, height: max(apparentInputBackgroundFrame.height, layout.size.height - apparentInputBackgroundFrame.minY))
+             transition.updateFrame(node: self.inputPanelBackgroundNode, frame: classicFrame, beginWithCurrentState: true)
+             self.inputPanelBackgroundNode.updateColor(color: inputTheme.panelBackgroundColor, transition: .immediate)
+             self.inputPanelBackgroundNode.update(size: classicFrame.size, transition: transition)
++            AyuLegacy.paint(.input, on: self.inputPanelBackgroundNode.backgroundView.layer, size: classicFrame.size, dark: self.chatPresentationInterfaceState.theme.overallDarkAppearance)
+             let separatorNode: ASDisplayNode
+             if let current = self.ayuClassicInputSeparatorNode {
+                 separatorNode = current
+--- a/submodules/TelegramUI/Components/Chat/ChatTextInputPanelNode/Sources/ChatTextInputPanelNode.swift
++++ b/submodules/TelegramUI/Components/Chat/ChatTextInputPanelNode/Sources/ChatTextInputPanelNode.swift
+@@ -3834,6 +3834,15 @@
+         self.attachmentButtonBackground.update(size: attachmentButtonFrame.size, cornerRadius: 40.0 * 0.5, isDark: interfaceState.theme.overallDarkAppearance, tintColor: defaultGlassTintColor, isInteractive: true, transition: ComponentTransition(transition))
+ 
+         transition.updateFrame(layer: self.attachmentButtonBackground.layer, frame: attachmentButtonFrame)
++        if AyuLegacy.active(.buttons) {
++            let attachment = self.attachmentButtonBackground.contentView.layer
++            attachment.cornerRadius = min(attachmentButtonFrame.width, attachmentButtonFrame.height) * 0.5
++            AyuLegacy.paint(.input, on: attachment, size: attachmentButtonFrame.size, dark: interfaceState.theme.overallDarkAppearance)
++            self.sendActionButtons.layer.shadowColor = UIColor.black.cgColor
++            self.sendActionButtons.layer.shadowOffset = CGSize(width: 0, height: 1)
++            self.sendActionButtons.layer.shadowRadius = 1
++            self.sendActionButtons.layer.shadowOpacity = 0.4
++        }
+         // + tap target + disabled overlay + icon are pinned to the BOTTOM 40x40 slot of the capsule.
+         transition.updateFrame(layer: self.attachmentButton.layer, frame: CGRect(origin: CGPoint(x: 0.0, y: attachmentButtonFrame.height - 40.0), size: CGSize(width: 40.0, height: 40.0)))
+         transition.updateFrame(node: self.attachmentButtonDisabledNode, frame: CGRect(origin: CGPoint(x: attachmentButtonFrame.minX, y: attachmentButtonFrame.maxY - 40.0), size: CGSize(width: 40.0, height: 40.0)))
+--- a/submodules/ChatListUI/Sources/Node/ChatListItem.swift
++++ b/submodules/ChatListUI/Sources/Node/ChatListItem.swift
+@@ -2223,7 +2223,7 @@
+             
+             var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
+             // 100gram classic design: the old list's smaller avatars; the text starts at 70 pt.
+-            if AyuAppearancePlus.launchClassicDesign, !item.useCommunityViewLayout {
++            if AyuLegacy.active(.chats), !item.useCommunityViewLayout {
+                 avatarDiameter = min(46.0, avatarDiameter)
+             }
+             
+@@ -2802,7 +2802,7 @@
+             // if changed, adjust setupItem accordingly
+             var avatarDiameter = min(60.0, floor(item.presentationData.fontSize.baseDisplaySize * 60.0 / 17.0))
+             // 100gram classic design: the old list's smaller avatars; the text starts at 70 pt.
+-            if AyuAppearancePlus.launchClassicDesign, !item.useCommunityViewLayout {
++            if AyuLegacy.active(.chats), !item.useCommunityViewLayout {
+                 avatarDiameter = min(46.0, avatarDiameter)
+             }
+             let avatarLeftEdgeInset: CGFloat = item.useCommunityViewLayout ? 10.0 : 16.0
+@@ -5870,6 +5870,9 @@
+                         transition.updateBackgroundColor(node: strongSelf.backgroundNode, color: backgroundColor)
+                     } else {
+                         strongSelf.backgroundNode.backgroundColor = backgroundColor
++                    if AyuLegacy.active(.chats) {
++                        AyuLegacy.paint(.row, on: strongSelf.backgroundNode.layer, size: CGSize(width: layout.contentSize.width, height: itemHeight), dark: item.presentationData.theme.overallDarkAppearance, hidden: item.selected || isPinned || item.useCommunityViewLayout)
++                    }
+                     }
+                     
+                     if let inlineNavigationLocation = item.interaction.inlineNavigationLocation {
+--- a/submodules/TelegramPresentationData/Sources/ChatMessageBubbleImages.swift
++++ b/submodules/TelegramPresentationData/Sources/ChatMessageBubbleImages.swift
+@@ -413,6 +413,12 @@
+                 context.clip(to: CGRect(origin: CGPoint(), size: rawSize), mask: formImage.cgImage!)
+                 context.fill(CGRect(origin: CGPoint(), size: rawSize))
+                 
++                if !mask && !drawWithClearColor && AyuLegacy.active(.bubbles) {
++                    AyuLegacy.shade(context, size: rawSize, incoming: incoming, fill: fillColor)
++                    context.clip(to: CGRect(origin: .zero, size: rawSize), mask: outlineImage.cgImage!)
++                    context.setFillColor(UIColor(white: 0, alpha: 0.24).cgColor)
++                    context.fill(CGRect(origin: .zero, size: rawSize))
++                }
+                 if alwaysFillColor && drawWithClearColor {
+                     context.setBlendMode(.normal)
+                     context.setFillColor(fillColor.cgColor)
+--- a/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
++++ b/submodules/TelegramUI/Components/PeerInfo/PeerInfoScreen/Sources/PeerInfoScreen.swift
+@@ -6205,11 +6205,12 @@
+         } else {
+             color = self.presentationData.theme.list.blocksBackgroundColor.mixedWith(self.presentationData.theme.list.plainBackgroundColor, alpha: self.effectiveAreaExpansionFraction)
+         }
++        let surface = AyuLegacy.grouped(color, dark: self.presentationData.theme.overallDarkAppearance)
+         if let expansionBackgroundView = self.expansionBackgroundView {
+-            expansionBackgroundView.backgroundColor = color
++            expansionBackgroundView.backgroundColor = surface
+             return
+         }
+-        self.backgroundColor = color
++        self.backgroundColor = surface
+     }
+         
+     private var hasQrButton = false
+--- a/submodules/ItemListUI/Sources/ItemListControllerNode.swift
++++ b/submodules/ItemListUI/Sources/ItemListControllerNode.swift
+@@ -977,10 +977,10 @@
+                             self.leftOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
+                             self.rightOverlayNode.backgroundColor = transition.theme.list.plainBackgroundColor
+                         case .blocks:
+-                            self.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.listNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.leftOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.rightOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
++                            self.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.listNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.leftOverlayNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.rightOverlayNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
+                     }
+                 }
+                 
+@@ -1005,10 +1005,10 @@
+                             self.leftOverlayNode.isHidden = true
+                             self.rightOverlayNode.isHidden = true
+                         case .blocks:
+-                            self.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.listNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.leftOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
+-                            self.rightOverlayNode.backgroundColor = transition.theme.list.blocksBackgroundColor
++                            self.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.listNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.leftOverlayNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
++                            self.rightOverlayNode.backgroundColor = AyuLegacy.grouped(transition.theme.list.blocksBackgroundColor, dark: transition.theme.overallDarkAppearance)
+                         
+                             self.leftOverlayNode.isHidden = false
+                             self.rightOverlayNode.isHidden = false

@@ -1,0 +1,66 @@
+name: Profile sync service tests
+
+on:
+  pull_request:
+    paths:
+      - "services/profile-sync/**"
+      - "ci/apply_profile_sync.py"
+      - "ci/profile-sync-sources/**"
+      - "ci/tests/test_profile_sync_contract.py"
+      - "ci/prepare.py"
+      - "patches/100gram-profile-truthfulness.patch"
+      - "patches/100gram-port.patch"
+      - ".github/workflows/profile-sync-tests.yml"
+  push:
+    branches:
+      - feature/profile-badges-sync-final
+    paths:
+      - "services/profile-sync/**"
+      - "ci/apply_profile_sync.py"
+      - "ci/profile-sync-sources/**"
+      - "ci/tests/test_profile_sync_contract.py"
+      - "ci/prepare.py"
+      - "patches/100gram-profile-truthfulness.patch"
+      - "patches/100gram-port.patch"
+      - ".github/workflows/profile-sync-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run profile schema tests
+        working-directory: services/profile-sync
+        run: node --test
+      - name: Check Worker and bot syntax
+        working-directory: services/profile-sync
+        run: |
+          node --check src/index.js
+          node --check src/bot.js
+      - name: Validate D1 schema
+        working-directory: services/profile-sync
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          database = sqlite3.connect(":memory:")
+          database.executescript(Path("schema.sql").read_text())
+          database.executescript(Path("migrations/0002_roles_payments.sql").read_text())
+          database.executescript(Path("migrations/0003_remove_bans.sql").read_text())
+          tables = {row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          assert "user_roles" in tables and "admin_audit" in tables
+          assert "bans" not in tables
+          assert "purchases" in tables and "bot_settings" in tables
+          print("D1 schema, Stars purchase tables and ban removal migration accepted by SQLite")
+          PY
+      - name: Test generated iOS source integration
+        run: python -m unittest ci.tests.test_profile_sync_contract

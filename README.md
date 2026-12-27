@@ -1,5 +1,7 @@
 # 100gram
 
+[Как собрать iOS в Codemagic](docs/CODEMAGIC_PREFLIGHT.md) · [Конфигурация сборки](codemagic.yaml)
+
 **100gram** — неофициальный модифицированный клиент Telegram для iOS, созданный на базе официального открытого исходного кода [Telegram-iOS](https://github.com/TelegramMessenger/Telegram-iOS).
 
 ## ✨ Основные возможности

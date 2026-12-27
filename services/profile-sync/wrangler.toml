@@ -1,0 +1,12 @@
+name = "100gram-profile-sync"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+keep_vars = true
+
+[vars]
+BOT_USERNAME = "stogramtg_bot"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "100gram-profile-sync"
+database_id = "2f93dbe5-1ec3-4715-9189-aaacfe7ab14a"
